@@ -25,7 +25,7 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
    - Altında “Ya da bütün turları haritada gör” bağlantısı.
    - Harita ana sayfada değil, Turlar sayfasında.
 4. **Güven şeridi:** satış yapmıyoruz, belgesi görünen acentalar, her şey dahil fiyat, son kontrol tarihi.
-5. **Popüler rotalar:** her kartta rotanın yakından haritası, tur sayısı, gece sayısı, sezon ve en düşük başlangıç fiyatı. Telefonda yana kayar.
+5. **Popüler rotalar:** her kartta rotanın yakından haritası, tur sayısı, gece sayısı, sezon ve en düşük her şey dahil tahmini fiyat. Telefonda yana kayar.
 6. **Örnek karşılaştırma:** aynı rota, farklı acentalar. Başlangıç fiyatı, fiyata dahil olanlar ve her şey dahil tahmini fiyat yan yana.
 7. **Gezilecek yerler:** solda harita, sağda liste. Listede bir yerin üstüne gelince haritada noktası öne çıkar.
 8. **Nasıl çalışır:** üç adım (Ara, Karşılaştır, Acentada incele).
@@ -35,11 +35,11 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 
 ## Turlar sayfası (Zillow'un arama sayfası gibi)
 
-- **Üstte:** arama kutusu ve filtreler: bölge, bütçe, süre, “Neyi seversin?” (tema), kalkış şehri, “Temizle”.
+- **Üstte:** arama kutusu ve filtreler: bölge, bütçe (her şey dahil fiyata göre), süre, “Neyi seversin?” (tema), kalkış şehri, “Temizle”.
 - **Solda harita, sağda tur kartları.** Geniş ekranda sayfa kaymaz, liste kendi içinde kayar.
 - **Harita:** sadece Türkiye, 7 bölge renkli, il sınırları belli. Bir ile tıklayınca o ile yakınlaşır, ilçe ve kasaba adları çıkar, liste o ilin turlarına iner. Rotalar çizgi, en düşük fiyatları etiket; etikete tıklayınca liste o rotaya iner. “Gezilecek yerler” düğmesi yerleri haritada gösterir.
-- **Kart:** rotanın küçük haritası, kişi başı fiyat, gece sayısı, kalkış şehri, ulaşım, her şey dahil tahmini fiyat, sıradaki kalkış tarihleri, acenta adı ve son kontrol. Karta tıklayınca harita rotaya yakınlaşır.
-- **Sıralama:** önerilen, fiyat (önce en uygun ya da en yüksek), süre, en yakın kalkış.
+- **Kart:** rotanın küçük haritası; büyük rakam kişi başı her şey dahil tahmini fiyat, altında acentanın başlangıç fiyatı; gece sayısı, kalkış şehri, ulaşım, durak adları tek satırda, sıradaki kalkış tarihleri, acenta adı ve son kontrol. Telefonda yatay, kısa kart. Karta tıklayınca harita rotaya yakınlaşır. Haritadaki fiyat etiketleri de her şey dahil fiyatı gösterir.
+- **Sıralama:** önerilen, her şey dahil fiyat (önce en uygun ya da en yüksek), süre, en yakın kalkış.
 - **Adres:** arama ve filtreler adrese yazılır, paylaşılan adres aynı görünümü açar.
 - **Telefonda:** önce liste; alttaki “Haritada gör” düğmesiyle harita tam ekran açılır.
 - **Sonra:** tarih filtresi, fiyata dahil olanlara göre filtre, haritayı kaydırınca listenin de değişmesi, her tur için ayrı sayfa.
