@@ -19,15 +19,31 @@ type Props = {
 export function AcilirMenu({ etiket, etkin, baslik, children }: Props) {
   const [acik, setAcik] = useState(false);
   const kokRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const kimlik = useId();
+  const dugmeKimligi = `${kimlik}-dugme`;
+
+  /** Menüyü kapatır; klavye ve ekran okuyucu kullananlar kaldıkları yerden devam etsin diye odak düğmeye döner. */
+  const kapat = () => {
+    setAcik(false);
+    document.getElementById(dugmeKimligi)?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!acik) return;
+    // Açılınca odak menünün içine geçer: önce seçili seçeneğe, yoksa ilk düğmeye.
+    const panel = panelRef.current;
+    const hedef =
+      panel?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? panel?.querySelector<HTMLElement>("button, a[href], input, select");
+    hedef?.focus({ preventScroll: true });
+
     const disariTiklandi = (olay: PointerEvent) => {
       if (!kokRef.current?.contains(olay.target as Node)) setAcik(false);
     };
     const tusaBasildi = (olay: KeyboardEvent) => {
-      if (olay.key === "Escape") setAcik(false);
+      if (olay.key !== "Escape") return;
+      setAcik(false);
+      document.getElementById(dugmeKimligi)?.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", disariTiklandi);
     document.addEventListener("keydown", tusaBasildi);
@@ -35,13 +51,12 @@ export function AcilirMenu({ etiket, etkin, baslik, children }: Props) {
       document.removeEventListener("pointerdown", disariTiklandi);
       document.removeEventListener("keydown", tusaBasildi);
     };
-  }, [acik]);
-
-  const kapat = () => setAcik(false);
+  }, [acik, dugmeKimligi]);
 
   return (
     <div ref={kokRef} className="relative shrink-0">
       <button
+        id={dugmeKimligi}
         type="button"
         aria-expanded={acik}
         aria-controls={kimlik}
@@ -57,6 +72,7 @@ export function AcilirMenu({ etiket, etkin, baslik, children }: Props) {
         <>
           <div className="fixed inset-0 z-40 bg-ink/30 lg:hidden" aria-hidden="true" onClick={kapat} />
           <div
+            ref={panelRef}
             id={kimlik}
             role="dialog"
             aria-label={baslik}

@@ -56,7 +56,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
           <span className="mx-1.5 text-line">|</span>
           {ulasimAdlari[tur.ulasim]}
         </p>
-        <h3 className="mt-1 truncate text-sm text-ink-soft">{tur.ad}</h3>
+        <h2 className="mt-1 truncate text-sm text-ink-soft">{tur.ad}</h2>
         <p className="mt-2 text-xs text-ink-soft">
           Her şey dahil yaklaşık <strong className="font-semibold text-ink">{tl(tur.herSeyDahil)}</strong>
         </p>

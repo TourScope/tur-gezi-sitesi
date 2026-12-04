@@ -12,6 +12,7 @@ import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
 import { kalkisSehirleri } from "@/data/turlar";
 import { yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
+import { site } from "@/lib/site";
 import {
   adresiOku,
   adresiYaz,
@@ -260,6 +261,9 @@ export function TurAramasi() {
       </div>
 
       <div className={`${gorunum === "harita" ? "flex min-h-0 flex-1" : ""} lg:flex lg:min-h-0 lg:flex-1`}>
+        {/* Telefonda harita görünümünde listenin başlığı gizli; ekran okuyucular için sayfanın başlığı burada. */}
+        {gorunum === "harita" && <h1 className="sr-only lg:hidden">{baslik}, harita görünümü</h1>}
+
         {/* Harita: geniş ekranda solda; telefonda "Harita" düğmesiyle açılır ve ekranı doldurur. */}
         <TurHaritasi
           className={`${gorunum === "harita" ? "flex-1" : "hidden"} lg:block lg:min-w-0 lg:flex-1`}
@@ -398,7 +402,10 @@ export function TurAramasi() {
   );
 }
 
-/** Geniş ekranda sayfa kaymadığı için sitenin alt bilgisi listenin sonunda durur (Zillow'daki gibi). */
+/**
+ * Geniş ekranda sayfa kaymadığı için sitenin alt bilgisi gizlenir, kısa hali listenin sonunda durur
+ * (Zillow'daki gibi). Turla'nın acenta olmadığı cümlesi burada da yazmalı.
+ */
 function ListeAltligi() {
   const baglantilar = [
     { href: "/nasil-calisir", label: "Nasıl çalışır" },
@@ -410,6 +417,10 @@ function ListeAltligi() {
   ];
   return (
     <footer className="hidden border-t border-line bg-paper px-5 py-5 lg:block">
+      <p className="mb-3 text-sm leading-relaxed text-ink-soft">
+        {site.name}, Türkiye’deki turları karşılaştıran bağımsız bir rehberdir. Seyahat acentası değildir ve satış
+        yapmaz; satın alma her zaman acentanın kendi sitesinde olur.
+      </p>
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
         {baglantilar.map((b) => (
           <li key={b.href}>
