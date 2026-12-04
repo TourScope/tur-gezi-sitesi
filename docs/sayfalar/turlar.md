@@ -1,8 +1,8 @@
 # Turlar (/turlar)
 
-Sahibi: Harita ve Turlar ekibi. Bugünkü hali PR #3 ile geldi (Zillow düzeni: üstte arama ve filtreler, solda tam ekran Türkiye haritası, sağda kartlar; telefonda önce liste, "Haritada gör" ile harita). Bu tarif, o halin üstüne gelecek eklemeleri anlatır. Kaynak: Fikir ekibinin önerileri F1, F4, F7, F9 (Ürün ve UX kabul etti, 4 Aralık 2026).
+Sahibi: Harita ve Turlar ekibi. Bugünkü hali PR #3 ile geldi (Zillow düzeni: üstte arama ve filtreler, solda tam ekran Türkiye haritası, sağda kartlar; telefonda önce liste, "Haritada gör" ile harita). Bu tarif, o halin üstüne gelecek eklemeleri anlatır. Kaynak: Fikir ekibinin önerileri F1, F4, F5 (yalnızca kaydet), F7, F9 (Ürün ve UX kabul etti, 4 Aralık 2026).
 
-Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı. Her biri ayrı PR olabilir.
+Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı, 5) kaydet. Her biri ayrı PR olabilir.
 
 ## 1. Rotaya göre gruplu liste (F1)
 
