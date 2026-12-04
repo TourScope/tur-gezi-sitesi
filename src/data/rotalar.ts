@@ -1,4 +1,5 @@
 // ÖRNEK VERİ: Tasarım için uyduruldu. Gerçek turlar ve fiyatlar sonra eklenecek.
+import type { IlAdi } from "@/data/iller";
 import type { Konum } from "@/lib/cizim";
 
 export type Tema = "tarih" | "doga" | "kis" | "deniz" | "lezzet" | "inanc";
@@ -12,7 +13,8 @@ export const temaAdlari: Record<Tema, string> = {
   inanc: "İnanç",
 };
 
-export type Durak = { ad: string; konum: Konum };
+/** Rotadaki bir durak. `il`, haritada o ile tıklayınca turun listelenmesini sağlar. */
+export type Durak = { ad: string; il: IlAdi; konum: Konum };
 
 export type Rota = {
   slug: string;
@@ -41,12 +43,12 @@ export const rotalar: Rota[] = [
     sezon: "Aralık-Mart",
     temalar: ["kis", "tarih"],
     duraklar: [
-      { ad: "Ankara", konum: [32.86, 39.93] },
-      { ad: "Kayseri", konum: [35.48, 38.72] },
-      { ad: "Sivas", konum: [37.02, 39.75] },
-      { ad: "Erzincan", konum: [39.49, 39.75] },
-      { ad: "Erzurum", konum: [41.27, 39.9] },
-      { ad: "Kars", konum: [43.1, 40.6] },
+      { ad: "Ankara", il: "Ankara", konum: [32.86, 39.93] },
+      { ad: "Kayseri", il: "Kayseri", konum: [35.48, 38.72] },
+      { ad: "Sivas", il: "Sivas", konum: [37.02, 39.75] },
+      { ad: "Erzincan", il: "Erzincan", konum: [39.49, 39.75] },
+      { ad: "Erzurum", il: "Erzurum", konum: [41.27, 39.9] },
+      { ad: "Kars", il: "Kars", konum: [43.1, 40.6] },
     ],
     etiket: [40.35, 39.2],
   },
@@ -61,12 +63,12 @@ export const rotalar: Rota[] = [
     sezon: "Mayıs-Ekim",
     temalar: ["doga", "lezzet"],
     duraklar: [
-      { ad: "Trabzon", konum: [39.72, 41.0] },
-      { ad: "Sümela", konum: [39.66, 40.69] },
-      { ad: "Uzungöl", konum: [40.29, 40.62] },
-      { ad: "Rize", konum: [40.52, 41.02] },
-      { ad: "Ayder", konum: [41.1, 40.95] },
-      { ad: "Artvin", konum: [41.82, 41.18] },
+      { ad: "Trabzon", il: "Trabzon", konum: [39.72, 41.0] },
+      { ad: "Sümela", il: "Trabzon", konum: [39.66, 40.69] },
+      { ad: "Uzungöl", il: "Trabzon", konum: [40.29, 40.62] },
+      { ad: "Rize", il: "Rize", konum: [40.52, 41.02] },
+      { ad: "Ayder", il: "Rize", konum: [41.1, 40.95] },
+      { ad: "Artvin", il: "Artvin", konum: [41.82, 41.18] },
     ],
     etiket: [40.6, 41.75],
   },
@@ -81,12 +83,12 @@ export const rotalar: Rota[] = [
     sezon: "Mart-Kasım",
     temalar: ["tarih", "lezzet", "inanc"],
     duraklar: [
-      { ad: "Gaziantep", konum: [37.38, 37.07] },
-      { ad: "Şanlıurfa", konum: [38.79, 37.16] },
-      { ad: "Göbeklitepe", konum: [38.92, 37.22] },
-      { ad: "Harran", konum: [39.03, 36.86] },
-      { ad: "Mardin", konum: [40.73, 37.31] },
-      { ad: "Midyat", konum: [41.34, 37.42] },
+      { ad: "Gaziantep", il: "Gaziantep", konum: [37.38, 37.07] },
+      { ad: "Şanlıurfa", il: "Şanlıurfa", konum: [38.79, 37.16] },
+      { ad: "Göbeklitepe", il: "Şanlıurfa", konum: [38.92, 37.22] },
+      { ad: "Harran", il: "Şanlıurfa", konum: [39.03, 36.86] },
+      { ad: "Mardin", il: "Mardin", konum: [40.73, 37.31] },
+      { ad: "Midyat", il: "Mardin", konum: [41.34, 37.42] },
     ],
     etiket: [39.9, 36.45],
   },
@@ -101,12 +103,12 @@ export const rotalar: Rota[] = [
     sezon: "Tüm yıl",
     temalar: ["tarih", "doga"],
     duraklar: [
-      { ad: "Ankara", konum: [32.86, 39.93] },
-      { ad: "Tuz Gölü", konum: [33.54, 38.94] },
-      { ad: "Ihlara Vadisi", konum: [34.3, 38.25] },
-      { ad: "Derinkuyu", konum: [34.73, 38.37] },
-      { ad: "Göreme", konum: [34.83, 38.64] },
-      { ad: "Avanos", konum: [34.85, 38.72] },
+      { ad: "Ankara", il: "Ankara", konum: [32.86, 39.93] },
+      { ad: "Tuz Gölü", il: "Ankara", konum: [33.54, 38.94] },
+      { ad: "Ihlara Vadisi", il: "Aksaray", konum: [34.3, 38.25] },
+      { ad: "Derinkuyu", il: "Nevşehir", konum: [34.73, 38.37] },
+      { ad: "Göreme", il: "Nevşehir", konum: [34.83, 38.64] },
+      { ad: "Avanos", il: "Nevşehir", konum: [34.85, 38.72] },
     ],
     etiket: [34.2, 37.82],
   },
@@ -121,10 +123,10 @@ export const rotalar: Rota[] = [
     sezon: "Nisan-Kasım",
     temalar: ["tarih"],
     duraklar: [
-      { ad: "İzmir", konum: [27.14, 38.42] },
-      { ad: "Efes", konum: [27.34, 37.94] },
-      { ad: "Afrodisias", konum: [28.72, 37.71] },
-      { ad: "Pamukkale", konum: [29.12, 37.92] },
+      { ad: "İzmir", il: "İzmir", konum: [27.14, 38.42] },
+      { ad: "Efes", il: "İzmir", konum: [27.34, 37.94] },
+      { ad: "Afrodisias", il: "Aydın", konum: [28.72, 37.71] },
+      { ad: "Pamukkale", il: "Denizli", konum: [29.12, 37.92] },
     ],
     etiket: [28.15, 38.9],
   },
@@ -139,12 +141,12 @@ export const rotalar: Rota[] = [
     sezon: "Nisan-Ekim",
     temalar: ["deniz", "tarih"],
     duraklar: [
-      { ad: "Fethiye", konum: [29.12, 36.62] },
-      { ad: "Kaş", konum: [29.64, 36.2] },
-      { ad: "Kekova", konum: [29.86, 36.19] },
-      { ad: "Demre", konum: [29.99, 36.25] },
-      { ad: "Olimpos", konum: [30.47, 36.4] },
-      { ad: "Antalya", konum: [30.71, 36.9] },
+      { ad: "Fethiye", il: "Muğla", konum: [29.12, 36.62] },
+      { ad: "Kaş", il: "Antalya", konum: [29.64, 36.2] },
+      { ad: "Kekova", il: "Antalya", konum: [29.86, 36.19] },
+      { ad: "Demre", il: "Antalya", konum: [29.99, 36.25] },
+      { ad: "Olimpos", il: "Antalya", konum: [30.47, 36.4] },
+      { ad: "Antalya", il: "Antalya", konum: [30.71, 36.9] },
     ],
     etiket: [30.0, 35.8],
   },
