@@ -23,10 +23,10 @@ export type Siralama = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "sure" | "t
 
 export const siralamaAdlari: Record<Siralama, string> = {
   onerilen: "Önerilen",
-  "fiyat-artan": "Her şey dahil fiyat (önce en uygun)",
-  "fiyat-azalan": "Her şey dahil fiyat (önce en yüksek)",
-  sure: "Süre (önce en kısa)",
-  tarih: "Kalkış (önce en yakın)",
+  "fiyat-artan": "En uygun fiyat (tahmini toplam)",
+  "fiyat-azalan": "En yüksek fiyat (tahmini toplam)",
+  sure: "En kısa süre",
+  tarih: "En yakın kalkış",
 };
 
 export type Filtreler = {
@@ -82,13 +82,23 @@ export function turlariSirala(liste: Tur[], siralama: Siralama): Tur[] {
   }
 }
 
+/** Bir rotanın haritadaki fiyat etiketi: en uygun her şey dahil fiyat ve bu rakamın bizim tahminimiz olup olmadığı. */
+export type RotaFiyati = { fiyat: number; tahmini: boolean };
+
 /**
  * Listede kalan turların rotaları ve her rotanın en uygun her şey dahil fiyatı (haritadaki fiyat
  * etiketleri için). Kartlardaki büyük rakamla aynı olsun diye başlangıç fiyatına değil buna bakılır.
+ * Aynı rakamda biri tahmin biri acentanın fiyatıysa acentanın fiyatı seçilir.
  */
-export function rotaFiyatlari(liste: Tur[]): Map<string, number> {
-  const fiyatlar = new Map<string, number>();
-  for (const tur of liste) fiyatlar.set(tur.rota, Math.min(tur.herSeyDahil, fiyatlar.get(tur.rota) ?? Infinity));
+export function rotaFiyatlari(liste: Tur[]): Map<string, RotaFiyati> {
+  const fiyatlar = new Map<string, RotaFiyati>();
+  for (const tur of liste) {
+    const tahmini = tur.herSeyDahil > tur.fiyat;
+    const onceki = fiyatlar.get(tur.rota);
+    if (!onceki || tur.herSeyDahil < onceki.fiyat || (tur.herSeyDahil === onceki.fiyat && !tahmini)) {
+      fiyatlar.set(tur.rota, { fiyat: tur.herSeyDahil, tahmini });
+    }
+  }
   return fiyatlar;
 }
 

@@ -22,7 +22,7 @@ import {
   type Kutu,
   type Yerlesim,
 } from "@/lib/harita-verisi";
-import { secimAdi, type Secim } from "@/lib/tur-aramasi";
+import { secimAdi, type RotaFiyati, type Secim } from "@/lib/tur-aramasi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -35,8 +35,11 @@ export type KameraIstegi = { slug: string; sayac: number };
 type Props = {
   secim: Secim;
   onSecim: (secim: Secim) => void;
-  /** Filtrelere uyan turların rotaları ve her birinin en uygun her şey dahil fiyatı. Listede olmayan rota haritada çizilmez. */
-  fiyatlar: Map<string, number>;
+  /**
+   * Filtrelere uyan turların rotaları ve her birinin en uygun her şey dahil fiyatı (tahminse etikette "≈" yazar).
+   * Listede olmayan rota haritada çizilmez.
+   */
+  fiyatlar: Map<string, RotaFiyati>;
   seciliRota: string | null;
   onRotaSec: (slug: string | null) => void;
   vurguluRota: string | null;
@@ -384,8 +387,12 @@ export function TurHaritasi({
         fiyat.className = "font-semibold";
         const ad = document.createElement("span");
         ad.className = "tg-fiyat-ad";
-        ad.textContent = rota.kisaAd;
-        etiket.append(fiyat, ad);
+        // Baştaki boşluk görünmez; ekran okuyucu fiyatla adı ayrı okusun diye.
+        ad.textContent = ` ${rota.kisaAd}`;
+        // Görünen yazı düğmenin adının başında kalsın diye (WCAG 2.5.3) açıklama aria-label yerine gizli yazıyla.
+        const aciklama = document.createElement("span");
+        aciklama.className = "sr-only";
+        etiket.append(fiyat, ad, aciklama);
         etiket.addEventListener("click", (olay) => {
           olay.stopPropagation();
           const secili = seciliRotaRef.current === rota.slug;
@@ -547,13 +554,12 @@ export function TurHaritasi({
       el.style.display = fiyat === undefined ? "none" : "";
       if (fiyat === undefined || !rota) continue;
       const secili = seciliRota === slug;
-      el.firstElementChild!.textContent = tl(fiyat);
+      el.firstElementChild!.textContent = `${fiyat.tahmini ? "≈ " : ""}${tl(fiyat.fiyat)}`;
+      el.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${
+        secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"
+      }`;
       el.classList.toggle("tg-fiyat-secili", secili);
       el.setAttribute("aria-pressed", String(secili));
-      el.setAttribute(
-        "aria-label",
-        `${rota.ad}: her şey dahil en uygun ${tl(fiyat)}. ${secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"}`,
-      );
       isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
     }
     yerlestirRef.current();

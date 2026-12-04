@@ -175,7 +175,7 @@ export function TurAramasi() {
               )}
             </AcilirMenu>
             <AcilirMenu
-              baslik="Bütçe (kişi başı, her şey dahil)"
+              baslik="Bütçe (kişi başı, tahmini toplam)"
               etiket={filtreler.butce ? `${tl(filtreler.butce)}’ye kadar` : "Bütçe"}
               etkin={filtreler.butce !== null}
             >
@@ -379,10 +379,11 @@ export function TurAramasi() {
             )}
 
             <p className="mt-8 text-xs leading-relaxed text-ink-soft">
-              Kartlardaki büyük rakam kişi başı “her şey dahil yaklaşık” fiyattır: acentanın başlangıç fiyatına, turda
-              dahil olmayan akşam yemekleri, müze girişleri, rehber ve dönüş yolunun tahmini eklenir. Sıralama, bütçe
-              filtresi ve haritadaki fiyatlar da bu rakama göredir. Fiyat ve tarihler değişebilir; her kartta bilginin
-              en son ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
+              Kartlardaki büyük rakam kişi başı tahmini toplam fiyattır (≈): acentanın başlangıç fiyatına, turda dahil
+              olmayan akşam yemekleri, müze girişleri, rehber ve dönüş yolunun tahmini eklenir. Bu tahmin bizimdir,
+              acentanın teklifi değildir; acentanın kendi fiyatı her kartta ayrıca yazar. Sıralama, bütçe filtresi ve
+              haritadaki fiyatlar da tahmini toplama göredir. Fiyat ve tarihler değişebilir; her kartta bilginin en son
+              ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
               acentanın kendi sitesinde olur.
             </p>
           </div>

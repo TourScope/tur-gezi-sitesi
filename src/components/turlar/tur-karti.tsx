@@ -20,13 +20,15 @@ type Props = {
 };
 
 /**
- * Zillow'daki ilan kartı gibi: rotanın haritası, büyük rakamla her şey dahil fiyat, süre, kalkış, duraklar
+ * Zillow'daki ilan kartı gibi: rotanın haritası, büyük rakamla her şey dahil fiyat (tahminse "≈" ile), süre, kalkış, duraklar
  * ve acenta. Geniş ekranda harita üstte (dikey kart); telefonda harita solda küçük, kart kısa (yatay kart),
  * böylece ilk ekranda birden fazla tur görünür.
  */
 export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Props) {
   const duraklar = rota.duraklar.map((d) => d.ad).join(" › ");
   const kontrol = sonKontrol(tur.sonKontrol);
+  // Acentanın fiyatına dahil olmayan kalemleri biz tahmin edip ekliyorsak büyük rakam bizim tahminimizdir.
+  const tahmini = tur.herSeyDahil > tur.fiyat;
   return (
     <article
       onMouseEnter={() => onVurgula(tur.rota)}
@@ -51,24 +53,32 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         </span>
       </div>
 
-      {/* Büyük rakam her şey dahil tahmini fiyat; sıralama, bütçe ve haritadaki etiketler de buna bakar. */}
+      {/*
+        Büyük rakam her şey dahil fiyat; sıralama, bütçe ve haritadaki etiketler de buna bakar. Bizim tahminimizse
+        rakamın önünde "≈" ve hemen altında "Tahmini" yazar, acentanın kendi fiyatı ayrı satırda durur: tahmin
+        acentanın teklifi gibi okunmasın (Denetim ve Araştırma, ön değerlendirme).
+      */}
       <div className="min-w-0 sm:px-3.5 sm:pt-3">
         <p className="text-xl font-bold leading-tight tracking-tight text-ink sm:text-[1.4rem]">
+          {tahmini && (
+            <>
+              <span aria-hidden="true">≈ </span>
+              <span className="sr-only">yaklaşık </span>
+            </>
+          )}
           {tl(tur.herSeyDahil)}
           <span className="ml-1.5 text-sm font-normal text-ink-soft">kişi başı</span>
         </p>
-        <p className="mt-0.5 text-xs leading-4 text-ink-soft">
-          {tur.herSeyDahil === tur.fiyat ? (
-            "Her şey dahil, acentanın fiyatı"
-          ) : (
-            <>
-              Her şey dahil yaklaşık
-              <span className="hidden sm:inline"> · </span>
-              <br className="sm:hidden" />
-              Başlangıç <strong className="font-semibold text-ink">{tl(tur.fiyat)}</strong>
-            </>
-          )}
-        </p>
+        {tahmini ? (
+          <>
+            <p className="mt-0.5 text-xs leading-4 text-ink-soft">Tahmini, her şey dahil</p>
+            <p className="text-xs leading-4 text-ink-soft">
+              Acentanın fiyatı: <strong className="font-semibold text-ink">{tl(tur.fiyat)}</strong>’den başlıyor
+            </p>
+          </>
+        ) : (
+          <p className="mt-0.5 text-xs leading-4 text-ink-soft">Acentanın fiyatı, her şey dahil</p>
+        )}
       </div>
 
       <div className="col-span-2 mt-1.5 min-w-0 sm:mt-1 sm:flex-1 sm:px-3.5">
@@ -109,7 +119,8 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <span className="sr-only">
-          {tur.ad}, {tur.acenta}, her şey dahil yaklaşık {tl(tur.herSeyDahil)}: rotayı haritada göster
+          {tur.ad}, {tur.acenta}, {tahmini ? "tahmini toplam yaklaşık" : "her şey dahil"} {tl(tur.herSeyDahil)}: rotayı
+          haritada göster
         </span>
       </button>
     </article>
