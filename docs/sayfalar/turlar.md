@@ -58,7 +58,20 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 - Açılan karşılaştırma tablosunun ve tek tur kartının altında küçük bir "Yanlış bilgi bildir" bağlantısı.
 - Bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır (bkz. [iletisim.md](iletisim.md)).
 
+## 5. Kaydet (F5'in ilk yarısı)
+
+- Her tur kartında, karşılaştırma tablosunun her satırında ve tur sayfasında bir kalp düğmesi ("Kaydet" / "Kaydedildi").
+- Üst menüde kalp simgesi ve kaydedilen tur sayısı; tıklayınca kaydedilenler Turlar sayfasında açılır (`?kayitli=1`), tek tek görünümde.
+- Hesap yok. Kayıt tarayıcının yerel deposunda (localStorage) durur.
+- **Araştırma'nın şartları (ön değerlendirme):** yalnızca tur kimlikleri tutulur; kişisel veri tutulmaz ve hiçbir sunucuya gönderilmez; listenin başında "Listeyi temizle" düğmesi var; ziyaretçinin kendi kullandığı, kesinlikle gerekli bir özellik olduğu için onay bandı gerekmez. Çerez politikasına bunu anlatan bir satır eklenir (Bilgi sayfaları ekibi).
+- Kaydedilen tur artık yoksa listede "Bu tur kaldırıldı" diye görünür ve tek tıkla listeden çıkar.
+
+**Kabul ölçütleri:**
+
+- [ ] Yerel depoda yalnızca tur kimlikleri var; ağ isteği yok.
+- [ ] "Listeyi temizle" her şeyi siler; sayfa yenilenince liste boş.
+- [ ] Kalp düğmesi klavyeyle çalışır ve ekran okuyucuya durumunu söyler.
+
 ## Bu tarifte olmayanlar
 
-- **Kaydet (kalp):** tarayıcıda, hesapsız. Araştırma'nın çerez ve yerel kayıt notu gelince ayrı tarifle gelir.
 - **Farklı rotalardaki turları yan yana karşılaştırma:** şimdilik yok; aynı rotadaki karşılaştırmayı gruplu görünüm yapıyor. Gerçek kullanımda istenirse yeniden ele alınır.
