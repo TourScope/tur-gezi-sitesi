@@ -40,3 +40,45 @@ body {
 [data-nokta] {
   transition: opacity 0.2s ease;
 }
+
+/* Keşif haritası tam ekrandayken kart bütün ekranı kaplar, harita kalan yeri doldurur. */
+.tg-kesif:fullscreen,
+.tg-kesif.maplibregl-pseudo-fullscreen {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+}
+
+.tg-kesif:fullscreen .tg-kesif-govde,
+.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-govde {
+  flex: 1;
+  min-height: 0;
+}
+
+.tg-kesif:fullscreen .tg-kesif-harita,
+.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-harita {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.tg-kesif:fullscreen .tg-kesif-panel,
+.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-panel {
+  height: auto;
+  max-height: 38vh;
+  overflow-y: auto;
+}
+
+@media (min-width: 64rem) {
+  .tg-kesif:fullscreen .tg-kesif-panel,
+  .tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-panel {
+    max-height: none;
+  }
+}
+
+/* Harita düğmeleri sitenin yazı tipini kullansın. */
+.tg-kesif .maplibregl-ctrl-attrib,
+.tg-kesif .maplibregl-cooperative-gesture-screen {
+  font-family: var(--font-sans);
+}

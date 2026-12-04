@@ -1,18 +1,8 @@
-import Link from "next/link";
 import { AramaKutusu } from "@/components/anasayfa/arama-kutusu";
+import { KesifHaritasi } from "@/components/harita/kesif-haritasi";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { rotalar, toplamAcenta, toplamTur } from "@/data/rotalar";
-import { tl } from "@/lib/bicim";
-import { yuzdeKonum } from "@/lib/cizim";
 import { site } from "@/lib/site";
-import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/turkiye-harita";
-
-// Bir fiyat etiketinin üstüne gelince o rota öne çıkar, diğerleri soluklaşır (JavaScript gerekmez).
-const vurguKurallari =
-  ".tg-harita:has([data-etiket]:hover) [data-rota]{opacity:.22}" +
-  rotalar
-    .map((rota) => `.tg-harita:has([data-etiket="${rota.slug}"]:hover) [data-rota="${rota.slug}"]{opacity:1}`)
-    .join("");
 
 export function Kahraman() {
   return (
@@ -28,47 +18,16 @@ export function Kahraman() {
 
         <AramaKutusu className="mt-8" />
 
-        <div className="tg-harita mt-8 rounded-3xl border border-line bg-surface p-3 shadow-sm sm:p-5">
-          <style>{vurguKurallari}</style>
-          <div className="relative" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
+        <KesifHaritasi
+          className="mt-8"
+          yedek={
             <TurkiyeHaritasi
               baslik="Türkiye haritası üzerinde altı tur rotası"
               rotalar={rotalar.map((rota) => ({ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }))}
-              className="absolute inset-0 h-full w-full"
+              className="h-auto w-full"
             />
-            {rotalar.map((rota) => (
-              <Link
-                key={rota.slug}
-                href={`/turlar?rota=${rota.slug}`}
-                data-etiket={rota.slug}
-                style={yuzdeKonum(rota.etiket)}
-                className="absolute hidden -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-sm shadow-md transition hover:z-10 hover:border-brand hover:shadow-lg md:inline-flex"
-              >
-                <span className="font-semibold text-ink">{tl(rota.enDusukFiyat)}</span>
-                <span className="text-ink-soft">{rota.kisaAd}</span>
-              </Link>
-            ))}
-          </div>
-
-          <ul className="mt-4 flex flex-wrap gap-2 md:hidden">
-            {rotalar.map((rota) => (
-              <li key={rota.slug}>
-                <Link
-                  href={`/turlar?rota=${rota.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm"
-                >
-                  <span className="text-ink-soft">{rota.kisaAd}</span>
-                  <span className="font-semibold text-ink">{tl(rota.enDusukFiyat)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <p className="mt-3 px-1 text-xs leading-relaxed text-ink-soft">
-            Her çizgi bir tur rotası. Etikette o rotadaki en uygun başlangıç fiyatı yazıyor; üstüne gelince rota öne
-            çıkar.
-          </p>
-        </div>
+          }
+        />
       </div>
     </section>
   );

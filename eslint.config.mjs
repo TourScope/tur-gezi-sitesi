@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // MapLibre'den kopyalanan hazır (sıkıştırılmış) dosya; bizim kodumuz değil.
+    "public/harita/maplibre-gl-worker.js",
   ]),
 ]);
 

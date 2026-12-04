@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# MapLibre worker: npm run dev/build sırasında node_modules içinden kopyalanır
+/public/harita/maplibre-gl-worker.js

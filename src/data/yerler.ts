@@ -1,10 +1,11 @@
 // ÖRNEK VERİ: Tur sayıları uydurma. Yer bilgileri kısa ve genel tutuldu.
+import type { IlAdi } from "@/data/iller";
 import type { Konum } from "@/lib/cizim";
 
 export type Yer = {
   slug: string;
   ad: string;
-  il: string;
+  il: IlAdi;
   kategoriler: string[];
   unesco?: boolean;
   ozet: string;
