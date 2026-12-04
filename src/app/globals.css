@@ -7,10 +7,10 @@
   --color-ink: #16202e;
   --color-ink-soft: #4a5565;
   --color-line: #e4e0d6;
-  --color-brand: #0e7c6b;
+  --color-brand: #0d7666; /* açık yeşil zeminde (brand-soft) 4,5:1 kontrast için koyulaştırıldı */
   --color-brand-strong: #0a5c50;
   --color-brand-soft: #e3f1ee;
-  --color-accent: #b84a17;
+  --color-accent: #b04514; /* accent-soft zeminde 4,5:1 kontrast için */
   --color-accent-soft: #fbe9df;
   --color-land: #ebe6da;
   --color-land-edge: #d2cab8;
