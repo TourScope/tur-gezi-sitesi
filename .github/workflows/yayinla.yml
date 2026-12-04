@@ -1,0 +1,60 @@
+# Siteyi kontrol eder ve GitHub Pages'te yayınlar.
+# - Her inceleme isteğinde (pull request): denetim (lint) ve derleme (build) çalışır, hata varsa kırmızı görünür.
+# - Ana dala (main) her eklemede: aynı kontroller, ardından site https://tourscope.github.io/tur-gezi-sitesi/ adresinde güncellenir.
+name: Kontrol et ve yayınla
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  derle:
+    name: Denetle ve derle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Kod denetimi
+        run: npm run lint
+
+      - name: Siteyi derle
+        run: npm run build
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Yayın dosyalarını hazırla
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  yayinla:
+    name: GitHub Pages'te yayınla
+    if: github.event_name != 'pull_request'
+    needs: derle
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v5

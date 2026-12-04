@@ -2,7 +2,7 @@
 
 Türkiye’deki turları tek haritada karşılaştıran site. Turla tur satmaz: farklı acentaların turlarını rota, fiyat ve fiyata dahil olanlarla yan yana gösterir, kullanıcıyı acentanın kendi sitesine yönlendirir.
 
-> **Durum: tasarım aşaması.** Sitedeki bütün turlar, fiyatlar, acentalar ve notlar örnektir. Site yayında değil ve arama motorlarına kapalı (`noindex`).
+> **Durum: tasarım aşaması.** Sitedeki bütün turlar, fiyatlar, acentalar ve notlar örnektir. İnceleme için <https://tourscope.github.io/tur-gezi-sitesi/> adresinde açık ama arama motorlarına kapalı (`noindex`).
 
 ## Bilgisayarında çalıştırma
 
@@ -19,8 +19,8 @@ Diğer komutlar:
 
 | Komut | Ne yapar |
 | --- | --- |
-| `npm run build` | Yayına hazır sürümü üretir; tür ve derleme hatalarını da yakalar |
-| `npm run start` | `build` ile üretilen sürümü çalıştırır |
+| `npm run build` | Yayına hazır statik siteyi `out/` klasörüne üretir; tür ve derleme hatalarını da yakalar |
+| `npm run start` | `out/` klasörünü <http://localhost:3000> adresinde açar (önce `build`) |
 | `npm run lint` | Kod denetimi |
 
 ## Klasörler
@@ -49,6 +49,14 @@ docs/
 **Yazı tipleri:** `src/app/layout.tsx`. Metinlerde Inter, başlıklarda Fraunces (Google Fonts, Türkçe karakter destekli).
 
 **Örnek veriler:** `src/data/` altındaki dosyalar. Gerçek veri gelince bunların yerini alacak.
+
+## Yayın (GitHub Pages)
+
+Ana dala (`main`) eklenen her değişiklik GitHub Actions ile denetlenir, derlenir ve <https://tourscope.github.io/tur-gezi-sitesi/> adresinde yayınlanır. Ayarlar `.github/workflows/yayinla.yml` dosyasında. İnceleme isteklerinde (pull request) aynı denetim ve derleme çalışır ama yayın yapılmaz; hata varsa istekte kırmızı işaret görünür.
+
+Site şimdilik tamamen statik (`next.config.ts` içinde `output: "export"`). Veritabanı ya da üyelik gibi sunucu gerektiren bir özellik eklenince site Vercel gibi bir yere taşınır.
+
+Depo herkese açık: koda asla şifre, API anahtarı ya da kişisel bilgi yazılmaz.
 
 ## Harita
 

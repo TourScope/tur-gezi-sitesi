@@ -1,6 +1,6 @@
 # Sayfa planı
 
-Çalışma sırası: önce ana sayfa, sonra sekmeler. Her adım ayrı bir dalda hazırlanır ve inceleme isteğiyle (pull request) gelir; beğenilince ana dala eklenir.
+Çalışma sırası: önce ana sayfa, sonra sekmeler. Her adım ayrı bir dalda hazırlanır ve inceleme isteğiyle (pull request) gelir; beğenilince ana dala eklenir. Ana dala eklenen her şey <https://tourscope.github.io/tur-gezi-sitesi/> adresinde kendiliğinden yayınlanır.
 
 | Sayfa | Adres | Durum |
 | --- | --- | --- |
@@ -44,3 +44,4 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 - **Her şey dahil tahmini fiyat:** başlangıç fiyatına, fiyata dahil olmayan kalemlerin (akşam yemekleri, müze girişleri, dönüş ulaşımı gibi) tahmini eklenir. Ana sıralama buna göre yapılır.
 - **Son kontrol tarihi:** her ilanda bilginin en son ne zaman kontrol edildiği yazar.
 - **Arama motorlarına kapalı:** site tamamlanana kadar `noindex`.
+- **Yayın yeri:** şimdilik GitHub Pages (ücretsiz). Bunun için depo herkese açık; koda şifre ya da gizli anahtar yazılmaz. Site statik olarak derleniyor; sunucu gerektiren özellikler gelince Vercel gibi bir yere taşınacak.

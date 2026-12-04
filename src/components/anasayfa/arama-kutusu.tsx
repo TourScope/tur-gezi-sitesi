@@ -24,12 +24,13 @@ const ayrac = <span aria-hidden="true" className="mx-1 hidden h-10 w-px shrink-0
 
 /**
  * Üç soruluk arama: Nereye? Bütçe? Neyi seversin?
- * Şimdilik /turlar sayfasına adres satırındaki parametrelerle gider; JavaScript gerektirmez.
+ * Şimdilik /turlar sayfasına adres satırındaki değerlerle gider; JavaScript gerektirmez.
+ * Site GitHub Pages'te bir alt klasörde yayınlandığı için adresin başına o klasör eklenir.
  */
 export function AramaKutusu({ className = "" }: { className?: string }) {
   return (
     <form
-      action="/turlar"
+      action={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turlar/`}
       method="get"
       role="search"
       aria-label="Tur ara"

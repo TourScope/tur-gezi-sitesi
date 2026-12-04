@@ -4,6 +4,8 @@ import { SiradakiSayfa } from "@/components/siradaki-sayfa";
 import { yerler } from "@/data/yerler";
 
 // Örnek yerlerin sayfaları önceden hazırlanır. Listede olmayan bir adres 404 sayfasına düşer.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return yerler.map((yer) => ({ slug: yer.slug }));
 }
