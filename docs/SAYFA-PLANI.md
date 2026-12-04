@@ -1,16 +1,17 @@
 # Sayfa planı
 
-Çalışma sırası: önce ana sayfa, sonra sekmeler. Her adım ayrı bir dalda hazırlanır ve inceleme isteğiyle (pull request) gelir; beğenilince ana dala eklenir. Ana dala eklenen her şey <https://tourscope.github.io/tur-gezi-sitesi/> adresinde kendiliğinden yayınlanır.
+Çalışma sırası: önce ana sayfa, sonra sekmeler. Her adım ayrı bir dalda hazırlanır ve inceleme isteğiyle (pull request) gelir; Denetim geçince sahibi ekip ana dala ekler (kurallar: [EKIP.md](EKIP.md)). Her sayfanın ayrıntılı tarifi [sayfalar/](sayfalar/) klasöründe. Ana dala eklenen her şey <https://tourscope.github.io/tur-gezi-sitesi/> adresinde kendiliğinden yayınlanır.
 
 | Sayfa | Adres | Durum |
 | --- | --- | --- |
 | Ana sayfa | `/` | Tasarlandı (örnek veriyle) |
 | Turlar | `/turlar` | Tasarlandı (örnek veriyle) |
-| Gezilecek yerler | `/yerler`, `/yerler/[yer]` | Yer tutucu |
+| Gezilecek yerler | `/yerler`, `/yerler/[yer]` | Yer tutucu; [tarif hazır](sayfalar/yerler.md) |
 | Gezgin notları | `/notlar` | Yer tutucu |
-| Nasıl çalışır | `/nasil-calisir` | Yer tutucu |
-| Acentalar için | `/acentalar` | Yer tutucu |
-| İletişim | `/iletisim` | Yer tutucu |
+| Nasıl çalışır | `/nasil-calisir` | Yer tutucu; [tarif hazır](sayfalar/nasil-calisir.md) |
+| Acentalar için | `/acentalar` | Yer tutucu; [tarif hazır](sayfalar/acentalar.md) |
+| İletişim | `/iletisim` | Yer tutucu; [tarif hazır](sayfalar/iletisim.md) |
+| Tur sayfası | `/turlar/[tur]` | [Öneri](sayfalar/tur-detay.md), Emre'nin kararını bekliyor |
 | Kullanım şartları, KVKK, Çerezler | `/kullanim-sartlari`, `/kvkk`, `/cerezler` | Yer tutucu; metinler hukukçuyla hazırlanacak |
 
 Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütün bağlantılar şimdiden çalışır.
@@ -52,3 +53,8 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 - **Arama motorlarına kapalı:** site tamamlanana kadar `noindex`.
 - **Harita:** MapLibre (açık kaynak) ile sadece Türkiye çizilir; dışarıdan altlık harita çekilmez, harita hiçbir hizmete bağlı değil. İl sınırları Natural Earth (kamu malı). Şehir, ilçe ve kasaba adları OpenStreetMap verisinden (ODbL: haritada kaynak yazısı durur). Büyük harita ana sayfada değil, Turlar sayfasında. Ayrıntılar README’de.
 - **Yayın yeri:** şimdilik GitHub Pages (ücretsiz). Bunun için depo herkese açık; koda şifre ya da gizli anahtar yazılmaz. Site statik olarak derleniyor; sunucu gerektiren özellikler gelince Vercel gibi bir yere taşınacak.
+- **Ekip düzeni (4 Aralık 2026):** işler ekipler arasında bölünür; Denetim'den geçen PR'ı sahibi ekip ekler. Emre'ye yalnızca ad ve marka, büyük yön değişikliği, para ve hukuki taahhüt gider. Ayrıntı: [EKIP.md](EKIP.md).
+
+## Bekleyen düzeltmeler
+
+- **Rozet kontrastı (Çekirdek):** ana sayfadaki açık yeşil zeminli rozetlerde yazı kontrastı düşük (Denetim, axe: 10 öğe).
