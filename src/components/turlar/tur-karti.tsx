@@ -63,9 +63,11 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         <p className="mt-0.5 text-xs text-ink-soft">
           Kalkış: {tur.tarihler.map((t) => gunAy.format(new Date(`${t}T12:00:00Z`))).join(" · ")}
         </p>
-        <p className="mt-3 border-t border-line pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
-          {tur.acenta}
-        </p>
+        <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2 text-[11px] text-ink-soft">
+          <p className="truncate font-semibold uppercase tracking-wide">{tur.acenta}</p>
+          {/* Fiyat ve tarih değişebilir: her ilanda son kontrol tarihiyle birlikte bu not durur (docs/DENETIM.md). */}
+          <p className="shrink-0">Fiyatı acentadan teyit et</p>
+        </div>
       </div>
       {/* Kartın tamamı tıklanır: harita bu turun rotasına yakınlaşır. */}
       <button

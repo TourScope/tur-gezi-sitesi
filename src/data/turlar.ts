@@ -146,7 +146,13 @@ function turlariUret(): Tur[] {
       });
       const ek = dahilSirasi.filter((kalem) => !dahil.includes(kalem)).reduce((t, kalem) => t + ekTutar(kalem, gece, ulasim), 0);
 
-      const ilkHafta = Math.floor(rastgele() * 6);
+      // Kalkışlar haftada bir ya da iki haftada bir; tarihler hep ileri gider, aynı tarih iki kez yazılmaz.
+      let hafta = Math.floor(rastgele() * 6);
+      const tarihler = [0, 1, 2].map((k) => {
+        const aralik = 1 + Math.floor(rastgele() * 2);
+        if (k > 0) hafta += aralik;
+        return gunEkle(ayar.ilkKalkis, hafta * 7);
+      });
       liste.push({
         id: `${rota.slug}-${i + 1}`,
         rota: rota.slug,
@@ -158,7 +164,7 @@ function turlariUret(): Tur[] {
         fiyat,
         herSeyDahil: Math.round((fiyat + ek) / 100) * 100,
         dahil,
-        tarihler: [0, 1, 2].map((k) => gunEkle(ayar.ilkKalkis, (ilkHafta + k * (1 + Math.floor(rastgele() * 2))) * 7)),
+        tarihler,
         sonKontrol: Math.floor(rastgele() * rastgele() * 12),
         sira: 0,
       });

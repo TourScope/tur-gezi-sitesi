@@ -379,8 +379,9 @@ export function TurAramasi() {
 
             <p className="mt-8 text-xs leading-relaxed text-ink-soft">
               Fiyatlar kişi başı başlangıç fiyatıdır. “Her şey dahil yaklaşık” fiyata, turda dahil olmayan akşam
-              yemekleri, müze girişleri, rehber ve dönüş yolu eklenir. Satın alma her zaman acentanın kendi sitesinde
-              olur.
+              yemekleri, müze girişleri, rehber ve dönüş yolu eklenir. Fiyat ve tarihler değişebilir; her kartta bilginin
+              en son ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
+              acentanın kendi sitesinde olur.
             </p>
           </div>
           <ListeAltligi />
