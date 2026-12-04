@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Turla renkleri. Bir rengi değiştirmek için sadece buradaki değeri değiştirmek yeter. */
+@theme {
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-ink: #16202e;
+  --color-ink-soft: #4a5565;
+  --color-line: #e4e0d6;
+  --color-brand: #0e7c6b;
+  --color-brand-strong: #0a5c50;
+  --color-brand-soft: #e3f1ee;
+  --color-accent: #b84a17;
+  --color-accent-soft: #fbe9df;
+  --color-land: #ebe6da;
+  --color-land-edge: #d2cab8;
 }
 
+/* Yazı tipleri layout.tsx içinde yükleniyor. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-brand-soft);
+}
+
+/* Haritadaki rota çizgileri, etiketin üstüne gelince öne çıkar. */
+[data-rota],
+[data-nokta] {
+  transition: opacity 0.2s ease;
 }
