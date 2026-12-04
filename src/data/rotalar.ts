@@ -27,7 +27,7 @@ export type Rota = {
   sezon: string;
   temalar: Tema[];
   duraklar: Durak[];
-  /** Ana sayfa haritasında fiyat etiketinin duracağı yer. */
+  /** Haritada fiyat etiketinin duracağı yer. */
   etiket: Konum;
 };
 
@@ -151,6 +151,3 @@ export const rotalar: Rota[] = [
     etiket: [30.0, 35.8],
   },
 ];
-
-export const toplamTur = rotalar.reduce((toplam, rota) => toplam + rota.turSayisi, 0);
-export const toplamAcenta = 38;

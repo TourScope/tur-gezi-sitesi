@@ -1,0 +1,219 @@
+// Tur arama sayfasının (Turlar) durumu: harita seçimi, filtreler, sıralama ve adres satırı.
+import { bolgeBul, bolgeler, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId } from "@/data/iller";
+import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
+import { turlar, type Tur } from "@/data/turlar";
+import { yerler } from "@/data/yerler";
+
+/** Haritada neyin seçili olduğu: bütün Türkiye, bir bölge ya da bir il. */
+export type Secim = { tur: "turkiye" } | { tur: "bolge"; bolge: BolgeId } | { tur: "il"; kod: number };
+
+export const TURKIYE: Secim = { tur: "turkiye" };
+
+export type Sure = "kisa" | "orta" | "uzun";
+
+export const sureSecenekleri: { deger: Sure; etiket: string; uyar: (gece: number) => boolean }[] = [
+  { deger: "kisa", etiket: "1-3 gece", uyar: (gece) => gece <= 3 },
+  { deger: "orta", etiket: "4-5 gece", uyar: (gece) => gece >= 4 && gece <= 5 },
+  { deger: "uzun", etiket: "6 gece ve üstü", uyar: (gece) => gece >= 6 },
+];
+
+export const butceSecenekleri = [10000, 15000, 20000, 30000] as const;
+
+export type Siralama = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "sure" | "tarih";
+
+export const siralamaAdlari: Record<Siralama, string> = {
+  onerilen: "Önerilen",
+  "fiyat-artan": "Fiyat (önce en uygun)",
+  "fiyat-azalan": "Fiyat (önce en yüksek)",
+  sure: "Süre (önce en kısa)",
+  tarih: "Kalkış (önce en yakın)",
+};
+
+export type Filtreler = {
+  /** Seçili rota (haritadaki fiyat etiketine tıklayınca). */
+  rota: string | null;
+  butce: number | null;
+  sure: Sure | null;
+  tema: Tema | null;
+  kalkis: string | null;
+};
+
+export const BOS_FILTRELER: Filtreler = { rota: null, butce: null, sure: null, tema: null, kalkis: null };
+
+/** Bir rotanın seçili il ya da bölgeden geçip geçmediği. */
+export function rotaSecimdenGeciyor(slug: string, secim: Secim): boolean {
+  if (secim.tur === "turkiye") return true;
+  const rota = rotalar.find((r) => r.slug === slug);
+  if (!rota) return false;
+  return rota.duraklar.some((durak) => {
+    const il = ilAdiylaBul.get(durak.il);
+    return secim.tur === "il" ? il?.kod === secim.kod : il?.bolge === secim.bolge;
+  });
+}
+
+const rotaBul = new Map(rotalar.map((rota) => [rota.slug, rota]));
+
+export function turlariSuz(secim: Secim, filtreler: Filtreler): Tur[] {
+  const sure = sureSecenekleri.find((s) => s.deger === filtreler.sure);
+  return turlar.filter(
+    (tur) =>
+      rotaSecimdenGeciyor(tur.rota, secim) &&
+      (!filtreler.rota || tur.rota === filtreler.rota) &&
+      (!filtreler.butce || tur.fiyat <= filtreler.butce) &&
+      (!sure || sure.uyar(tur.gece)) &&
+      (!filtreler.tema || (rotaBul.get(tur.rota)?.temalar.includes(filtreler.tema) ?? false)) &&
+      (!filtreler.kalkis || tur.kalkis === filtreler.kalkis),
+  );
+}
+
+export function turlariSirala(liste: Tur[], siralama: Siralama): Tur[] {
+  const kopya = [...liste];
+  switch (siralama) {
+    case "fiyat-artan":
+      return kopya.sort((a, b) => a.fiyat - b.fiyat);
+    case "fiyat-azalan":
+      return kopya.sort((a, b) => b.fiyat - a.fiyat);
+    case "sure":
+      return kopya.sort((a, b) => a.gece - b.gece || a.fiyat - b.fiyat);
+    case "tarih":
+      return kopya.sort((a, b) => a.tarihler[0].localeCompare(b.tarihler[0]) || a.fiyat - b.fiyat);
+    default:
+      return kopya.sort((a, b) => a.sira - b.sira);
+  }
+}
+
+/** Listede kalan turların rotaları ve her rotanın en düşük fiyatı (haritadaki fiyat etiketleri için). */
+export function rotaFiyatlari(liste: Tur[]): Map<string, number> {
+  const fiyatlar = new Map<string, number>();
+  for (const tur of liste) fiyatlar.set(tur.rota, Math.min(tur.fiyat, fiyatlar.get(tur.rota) ?? Infinity));
+  return fiyatlar;
+}
+
+/** Türkçe harfleri ve büyük-küçük farkını yok sayarak karşılaştırmak için. */
+export function sadelestir(metin: string): string {
+  return metin
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[çğıöşüâîû’']/g, (h) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" })[h] ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Arama kutusundaki bir öneri: il, bölge, rota ya da bir yer (yer seçilince ili seçilir). */
+export type Oneri =
+  | { tur: "il"; ad: string; ek: string; kod: number }
+  | { tur: "bolge"; ad: string; ek: string; bolge: BolgeId }
+  | { tur: "rota"; ad: string; ek: string; slug: string }
+  | { tur: "yer"; ad: string; ek: string; kod: number };
+
+const ONERILER: Oneri[] = (() => {
+  const liste: Oneri[] = [];
+  for (const il of iller) {
+    liste.push({ tur: "il", ad: il.ad, ek: `${bolgeBul.get(il.bolge)?.ad} Bölgesi`, kod: il.kod });
+  }
+  for (const bolge of bolgeler) {
+    liste.push({ tur: "bolge", ad: `${bolge.ad} Bölgesi`, ek: `${iller.filter((il) => il.bolge === bolge.id).length} il`, bolge: bolge.id });
+  }
+  for (const rota of rotalar) {
+    liste.push({ tur: "rota", ad: rota.ad, ek: `Rota · ${rota.turSayisi} tur`, slug: rota.slug });
+  }
+  const eklenenYerler = new Set<string>();
+  const yerEkle = (ad: string, ilAdi: string) => {
+    const il = ilAdiylaBul.get(ilAdi);
+    const anahtar = sadelestir(ad);
+    if (!il || eklenenYerler.has(anahtar) || iller.some((i) => sadelestir(i.ad) === anahtar)) return;
+    eklenenYerler.add(anahtar);
+    liste.push({ tur: "yer", ad, ek: il.ad, kod: il.kod });
+  };
+  for (const yer of yerler) yerEkle(yer.ad, yer.il);
+  for (const rota of rotalar) for (const durak of rota.duraklar) yerEkle(durak.ad, durak.il);
+  return liste;
+})();
+
+/** Yazılan metne uyan öneriler: önce adı metinle başlayanlar, sonra içinde geçenler. */
+export function onerileriBul(metin: string, enCok = 8): Oneri[] {
+  const aranan = sadelestir(metin);
+  if (!aranan) return [];
+  const baslayanlar: Oneri[] = [];
+  const icerenler: Oneri[] = [];
+  for (const oneri of ONERILER) {
+    const ad = sadelestir(oneri.ad);
+    if (ad.startsWith(aranan) || ad.split(" ").some((kelime) => kelime.startsWith(aranan))) baslayanlar.push(oneri);
+    else if (ad.includes(aranan)) icerenler.push(oneri);
+  }
+  return [...baslayanlar, ...icerenler].slice(0, enCok);
+}
+
+/** Aramada Enter'a basılınca: metne tam uyan (yoksa ilk) öneri. */
+export function metniCoz(metin: string): Oneri | null {
+  const aranan = sadelestir(metin);
+  if (!aranan) return null;
+  const tamUyan = ONERILER.find((oneri) => {
+    const ad = sadelestir(oneri.ad);
+    return ad === aranan || ad.replace(/ bolgesi$/, "") === aranan;
+  });
+  return tamUyan ?? onerileriBul(metin, 1)[0] ?? null;
+}
+
+/** Seçimin kısa adı (liste başlığı ve haritadaki kutu için). */
+export function secimAdi(secim: Secim): string {
+  if (secim.tur === "il") return ilKoduylaBul.get(secim.kod)?.ad ?? "";
+  if (secim.tur === "bolge") return `${bolgeBul.get(secim.bolge)?.ad ?? ""} Bölgesi`;
+  return "Türkiye";
+}
+
+export type AramaDurumu = { secim: Secim; filtreler: Filtreler; siralama: Siralama };
+
+/**
+ * Adres satırındaki değerleri okur. Ana sayfadaki aramadan `nereye`, rota kartlarından `rota` gelir.
+ * Tanınmayan bir `nereye` metni `bulunamayan` olarak döner (kullanıcıya söylenir).
+ */
+export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan: string; bulunamayan: string | null } {
+  let secim: Secim = TURKIYE;
+  const filtreler: Filtreler = { ...BOS_FILTRELER };
+  let bulunamayan: string | null = null;
+
+  const nereye = parametreler.get("nereye")?.trim() ?? "";
+  if (nereye) {
+    const oneri = metniCoz(nereye);
+    if (!oneri) bulunamayan = nereye;
+    else if (oneri.tur === "il" || oneri.tur === "yer") secim = { tur: "il", kod: oneri.kod };
+    else if (oneri.tur === "bolge") secim = { tur: "bolge", bolge: oneri.bolge };
+    else filtreler.rota = oneri.slug;
+  }
+
+  const rota = parametreler.get("rota");
+  if (rota && rotaBul.has(rota)) filtreler.rota = rota;
+
+  const butce = Number(parametreler.get("butce"));
+  if (butce > 0) filtreler.butce = butce;
+
+  const sure = parametreler.get("sure");
+  if (sureSecenekleri.some((s) => s.deger === sure)) filtreler.sure = sure as Sure;
+
+  const tema = parametreler.get("tema");
+  if (tema && tema in temaAdlari) filtreler.tema = tema as Tema;
+
+  const kalkis = parametreler.get("kalkis");
+  if (kalkis && turlar.some((tur) => tur.kalkis === kalkis)) filtreler.kalkis = kalkis;
+
+  const sirala = parametreler.get("sirala");
+  const siralama: Siralama = sirala && sirala in siralamaAdlari ? (sirala as Siralama) : "onerilen";
+
+  const aranan = secim.tur !== "turkiye" ? secimAdi(secim) : filtreler.rota ? (rotaBul.get(filtreler.rota)?.ad ?? "") : nereye;
+  return { secim, filtreler, siralama, aranan, bulunamayan };
+}
+
+/** Durumu adres satırına yazılacak hale getirir (paylaşılan bağlantı aynı aramayı açsın). */
+export function adresiYaz({ secim, filtreler, siralama }: AramaDurumu): string {
+  const p = new URLSearchParams();
+  if (secim.tur === "il") p.set("nereye", ilKoduylaBul.get(secim.kod)?.ad ?? "");
+  if (secim.tur === "bolge") p.set("nereye", secimAdi(secim));
+  if (filtreler.rota) p.set("rota", filtreler.rota);
+  if (filtreler.butce) p.set("butce", String(filtreler.butce));
+  if (filtreler.sure) p.set("sure", filtreler.sure);
+  if (filtreler.tema) p.set("tema", filtreler.tema);
+  if (filtreler.kalkis) p.set("kalkis", filtreler.kalkis);
+  if (siralama !== "onerilen") p.set("sirala", siralama);
+  const metin = p.toString();
+  return metin ? `?${metin}` : "";
+}

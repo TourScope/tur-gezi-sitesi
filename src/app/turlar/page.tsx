@@ -1,27 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SiradakiSayfa } from "@/components/siradaki-sayfa";
-import { GelenArama } from "@/components/turlar/gelen-arama";
+import { TurAramasi, TurAramasiIskeleti } from "@/components/turlar/tur-aramasi";
 
-export const metadata: Metadata = { title: "Turlar" };
+export const metadata: Metadata = {
+  title: "Turlar",
+  description: "Türkiye’deki turları haritada gör: bölge, il, bütçe, süre ve kalkış şehrine göre süz, fiyatları karşılaştır.",
+};
 
 export default function TurlarSayfasi() {
   return (
-    <SiradakiSayfa
-      baslik="Turlar"
-      aciklama="Solda tur kartları, sağda harita. Haritayı kaydırdıkça liste de değişecek."
-      planlananlar={[
-        "Solda tur kartları, sağda rotaların çizildiği gerçek harita (yakınlaştırılabilir)",
-        "Filtreler: kalkış şehri, tarih, gece sayısı, bütçe, tema, fiyata dahil olanlar",
-        "Sıralama: her şey dahil tahmini fiyat, başlangıç fiyatı, süre",
-        "Aynı rotadaki turları yan yana koyan karşılaştırma tablosu",
-        "Telefonda harita ile liste arasında tek düğmeyle geçiş",
-      ]}
-    >
-      {/* Adres satırındaki arama değerleri tarayıcıda okunur; o ana kadar bu kutu boş kalır. */}
-      <Suspense fallback={null}>
-        <GelenArama />
-      </Suspense>
-    </SiradakiSayfa>
+    // Arama adres satırından okunduğu için sayfa tarayıcıda kurulur; o ana kadar aynı düzende bir iskelet görünür.
+    <Suspense fallback={<TurAramasiIskeleti />}>
+      <TurAramasi />
+    </Suspense>
   );
 }

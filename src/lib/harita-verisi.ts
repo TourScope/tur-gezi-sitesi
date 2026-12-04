@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPolygon, Point, Polygon, Position } from "geojson";
+import polylabel from "polylabel";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, GeometryObject, Topology } from "topojson-specification";
 import { bolgeBul, ilKoduylaBul, type BolgeId } from "@/data/iller";
@@ -20,12 +21,18 @@ type IllerTopolojisi = Topology<{ iller: GeometryCollection<IlOzellikleri> }>;
 
 export type IlOzelligi = { kod: number; ad: string; bolge: BolgeId; renk: string };
 
+/** Haritada il adının yazılacağı yer. `yaricap`: o noktanın ilin kenarına uzaklığı (derece), yazı sığıyor mu diye. */
+export type IlEtiketi = { kod: number; ad: string; konum: [number, number]; yaricap: number };
+
 export type HaritaVerisi = {
   iller: FeatureCollection<Polygon | MultiPolygon, IlOzelligi>;
   /** İki ili ayıran bütün sınırlar. */
   ilSinirlari: Feature<MultiLineString>;
   /** Sadece iki bölgeyi ayıran sınırlar (daha kalın çizilir). */
   bolgeSinirlari: Feature<MultiLineString>;
+  /** Türkiye'nin dış çizgisi: kıyılar ve komşu ülkelerle sınır. */
+  ulkeSiniri: Feature<MultiLineString>;
+  ilEtiketleri: IlEtiketi[];
   ilKutulari: Map<number, Kutu>;
   bolgeKutulari: Map<BolgeId, Kutu>;
   /** Seçili ilin ya da bölgenin komşularıyla olan sınırını çizmek için. */
@@ -47,6 +54,15 @@ function kutulariBirlestir(a: Kutu | undefined, b: Kutu): Kutu {
     [Math.min(a[0][0], b[0][0]), Math.min(a[0][1], b[0][1])],
     [Math.max(a[1][0], b[1][0]), Math.max(a[1][1], b[1][1])],
   ];
+}
+
+/** Bir halkanın kabaca alanı (derece kare); sadece parçaları büyüklüğe göre sıralamak için. */
+function halkaAlani(halka: Position[]): number {
+  let alan = 0;
+  for (let i = 0, j = halka.length - 1; i < halka.length; j = i++) {
+    alan += (halka[j][0] - halka[i][0]) * (halka[j][1] + halka[i][1]);
+  }
+  return Math.abs(alan / 2);
 }
 
 function kutuHesapla(geometri: Polygon | MultiPolygon): Kutu {
@@ -82,6 +98,7 @@ export function topolojidenUret(topo: IllerTopolojisi): HaritaVerisi {
   };
   const ilKutulari = new Map<number, Kutu>();
   const bolgeKutulari = new Map<BolgeId, Kutu>();
+  const ilEtiketleri: IlEtiketi[] = [];
   for (const parca of feature(topo, nesne).features) {
     const il = parca.properties ? ilKoduylaBul.get(parca.properties.kod) : undefined;
     const geometri = parca.geometry;
@@ -94,6 +111,12 @@ export function topolojidenUret(topo: IllerTopolojisi): HaritaVerisi {
     const kutu = kutuHesapla(geometri);
     ilKutulari.set(il.kod, kutu);
     bolgeKutulari.set(il.bolge, kutulariBirlestir(bolgeKutulari.get(il.bolge), kutu));
+
+    // İl adı, ilin en büyük parçasının "en iç" noktasına yazılır (kıvrık illerde bile karada kalır).
+    const parcalar = geometri.type === "Polygon" ? [geometri.coordinates] : geometri.coordinates;
+    const enBuyuk = parcalar.reduce((a, b) => (halkaAlani(b[0]) > halkaAlani(a[0]) ? b : a));
+    const nokta = polylabel(enBuyuk, 0.01);
+    ilEtiketleri.push({ kod: il.kod, ad: il.ad, konum: [nokta[0], nokta[1]], yaricap: nokta.distance });
   }
 
   return {
@@ -104,16 +127,15 @@ export function topolojidenUret(topo: IllerTopolojisi): HaritaVerisi {
       properties: {},
       geometry: mesh(topo, nesne, (a, b) => a !== b && ilBolgesi(a) !== ilBolgesi(b)),
     },
+    ulkeSiniri: { type: "Feature", properties: {}, geometry: mesh(topo, nesne, (a, b) => a === b) },
+    ilEtiketleri,
     ilKutulari,
     bolgeKutulari,
     topoloji: topo,
   };
 }
 
-/**
- * Seçili ilin ya da bölgenin komşu illerle olan sınırı. Kıyı çizgisi bilerek çizilmez:
- * kıyıyı altlık harita daha doğru gösteriyor, kaba bir çizgi denizin üstüne taşmasın.
- */
+/** Seçili ilin ya da bölgenin dış çizgisi (komşu illerle sınırı ve kıyısı). */
 export function secimSiniri(
   veri: HaritaVerisi,
   secim: { tur: "il"; kod: number } | { tur: "bolge"; bolge: BolgeId },
@@ -125,7 +147,7 @@ export function secimSiniri(
   return {
     type: "Feature",
     properties: {},
-    geometry: mesh(veri.topoloji, veri.topoloji.objects.iller, (a, b) => a !== b && icinde(a) !== icinde(b)),
+    geometry: mesh(veri.topoloji, veri.topoloji.objects.iller, (a, b) => (a === b ? icinde(a) : icinde(a) !== icinde(b))),
   };
 }
 
@@ -184,3 +206,37 @@ export const yerNoktalari: FeatureCollection<Point, { slug: string; ad: string; 
     geometry: { type: "Point", coordinates: [yer.konum[0], yer.konum[1]] },
   })),
 };
+
+/** Her rotanın duraklarını içine alan kutu: bir tur kartına tıklayınca harita oraya yakınlaşır. */
+export const rotaKutulari = new Map<string, Kutu>(
+  rotalar.map((rota) => {
+    const boylamlar = rota.duraklar.map((durak) => durak.konum[0]);
+    const enlemler = rota.duraklar.map((durak) => durak.konum[1]);
+    return [
+      rota.slug,
+      [
+        [Math.min(...boylamlar), Math.min(...enlemler)],
+        [Math.max(...boylamlar), Math.max(...enlemler)],
+      ],
+    ];
+  }),
+);
+
+/** Haritada yazılan şehir ve ilçe adları (OpenStreetMap). `sehir`: il merkezi ya da büyükşehir. */
+export type Yerlesim = { ad: string; sehir: boolean; il: number; konum: [number, number]; nufus: number };
+
+type YerlesimDosyasi = { yerler: [string, number, number, number, number, number][] };
+
+/** public/harita/yerlesimler.json dosyasını okur (scripts/yerlesimleri-cikar.mjs üretir). */
+export async function yerlesimleriYukle(adres: string, signal?: AbortSignal): Promise<Yerlesim[]> {
+  const yanit = await fetch(adres, { signal });
+  if (!yanit.ok) throw new Error(`Yerleşim adları yüklenemedi (${yanit.status})`);
+  const dosya = (await yanit.json()) as YerlesimDosyasi;
+  return dosya.yerler.map(([ad, tur, il, boylam, enlem, nufus]) => ({
+    ad,
+    sehir: tur === 0,
+    il,
+    konum: [boylam, enlem],
+    nufus,
+  }));
+}

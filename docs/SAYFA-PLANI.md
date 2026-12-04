@@ -5,7 +5,7 @@
 | Sayfa | Adres | Durum |
 | --- | --- | --- |
 | Ana sayfa | `/` | Tasarlandı (örnek veriyle) |
-| Turlar | `/turlar` | Sırada |
+| Turlar | `/turlar` | Tasarlandı (örnek veriyle) |
 | Gezilecek yerler | `/yerler`, `/yerler/[yer]` | Yer tutucu |
 | Gezgin notları | `/notlar` | Yer tutucu |
 | Nasıl çalışır | `/nasil-calisir` | Yer tutucu |
@@ -19,11 +19,10 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 
 1. **Tasarım şeridi:** “örnek veri” uyarısı. Yayından önce kalkacak.
 2. **Üst menü:** logo, Turlar, Gezilecek yerler, Gezgin notları, Nasıl çalışır, Acentalar için. Telefonda “Menü” düğmesi.
-3. **Karşılama:** başlık, üç soruluk arama (Nereye? Bütçe? Neyi seversin?) ve etkileşimli Türkiye haritası (Zillow tarzı keşif haritası):
-   - 7 coğrafi bölge renkli, il sınırları belli. Üstteki düğmelerle bölge seçilir.
-   - Bir ile tıklayınca (ya da listeden seçince) harita o ile yakınlaşır; yandaki panelde o ilde durağı olan turlar, gezilecek yerler ve “o ilin turlarını göster” düğmesi çıkar.
-   - Tur rotaları çizgi, fiyat etiketleri harita üstünde; etiketin üstüne gelince o rota öne çıkar.
-   - Telefonda panel haritanın altında; seçilen ilin adı haritanın köşesinde görünür. Harita tam ekrana alınabilir.
+3. **Karşılama (Zillow'un ana sayfası gibi):** tam genişlikte gün batımı Kapadokya resmi (kodla çizildi), büyük başlık ve tek bir büyük arama çubuğu (“Nereye gitmek istersin?”).
+   - Yazdıkça il, bölge, rota ve gezilecek yer önerilir. Seçince Turlar sayfası o seçimle açılır (bir gezilecek yer seçilirse bulunduğu ille).
+   - Altında “Ya da bütün turları haritada gör” bağlantısı.
+   - Harita ana sayfada değil, Turlar sayfasında.
 4. **Güven şeridi:** satış yapmıyoruz, belgesi görünen acentalar, her şey dahil fiyat, son kontrol tarihi.
 5. **Popüler rotalar:** her kartta rotanın yakından haritası, tur sayısı, gece sayısı, sezon ve en düşük başlangıç fiyatı. Telefonda yana kayar.
 6. **Örnek karşılaştırma:** aynı rota, farklı acentalar. Başlangıç fiyatı, fiyata dahil olanlar ve her şey dahil tahmini fiyat yan yana.
@@ -33,13 +32,16 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 10. **Acentalara çağrı:** ilanını ücretsiz sahiplen.
 11. **Alt bilgi:** Turla’nın acenta olmadığı ve satış yapmadığı; hukuki sayfalar.
 
-## Turlar sayfası (sıradaki adım)
+## Turlar sayfası (Zillow'un arama sayfası gibi)
 
-- Solda tur kartları, sağda harita (Zillow düzeni). Haritayı kaydırınca liste de değişir.
-- Filtreler: kalkış şehri, tarih, gece sayısı, bütçe, tema, fiyata dahil olanlar.
-- Sıralama: her şey dahil tahmini fiyat, başlangıç fiyatı, süre.
-- Telefonda harita ile liste arasında tek düğmeyle geçiş.
-- Harita: ana sayfadaki keşif haritası burada liste ile birlikte kullanılacak.
+- **Üstte:** arama kutusu ve filtreler: bölge, bütçe, süre, “Neyi seversin?” (tema), kalkış şehri, “Temizle”.
+- **Solda harita, sağda tur kartları.** Geniş ekranda sayfa kaymaz, liste kendi içinde kayar.
+- **Harita:** sadece Türkiye, 7 bölge renkli, il sınırları belli. Bir ile tıklayınca o ile yakınlaşır, ilçe ve kasaba adları çıkar, liste o ilin turlarına iner. Rotalar çizgi, en düşük fiyatları etiket; etikete tıklayınca liste o rotaya iner. “Gezilecek yerler” düğmesi yerleri haritada gösterir.
+- **Kart:** rotanın küçük haritası, kişi başı fiyat, gece sayısı, kalkış şehri, ulaşım, her şey dahil tahmini fiyat, sıradaki kalkış tarihleri, acenta adı ve son kontrol. Karta tıklayınca harita rotaya yakınlaşır.
+- **Sıralama:** önerilen, fiyat (önce en uygun ya da en yüksek), süre, en yakın kalkış.
+- **Adres:** arama ve filtreler adrese yazılır, paylaşılan adres aynı görünümü açar.
+- **Telefonda:** önce liste; alttaki “Haritada gör” düğmesiyle harita tam ekran açılır.
+- **Sonra:** tarih filtresi, fiyata dahil olanlara göre filtre, haritayı kaydırınca listenin de değişmesi, her tur için ayrı sayfa.
 
 ## Alınan kararlar
 
@@ -48,5 +50,5 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 - **Her şey dahil tahmini fiyat:** başlangıç fiyatına, fiyata dahil olmayan kalemlerin (akşam yemekleri, müze girişleri, dönüş ulaşımı gibi) tahmini eklenir. Ana sıralama buna göre yapılır.
 - **Son kontrol tarihi:** her ilanda bilginin en son ne zaman kontrol edildiği yazar.
 - **Arama motorlarına kapalı:** site tamamlanana kadar `noindex`.
-- **Harita:** MapLibre (açık kaynak) ve OpenFreeMap altlığı (ücretsiz, anahtarsız, ticari kullanıma açık ama garantisiz; ulaşılamazsa harita altlıksız açılır). İl sınırları Natural Earth (kamu malı). Ayrıntılar README’de.
+- **Harita:** MapLibre (açık kaynak) ile sadece Türkiye çizilir; dışarıdan altlık harita çekilmez, harita hiçbir hizmete bağlı değil. İl sınırları Natural Earth (kamu malı). Şehir, ilçe ve kasaba adları OpenStreetMap verisinden (ODbL: haritada kaynak yazısı durur). Büyük harita ana sayfada değil, Turlar sayfasında. Ayrıntılar README’de.
 - **Yayın yeri:** şimdilik GitHub Pages (ücretsiz). Bunun için depo herkese açık; koda şifre ya da gizli anahtar yazılmaz. Site statik olarak derleniyor; sunucu gerektiren özellikler gelince Vercel gibi bir yere taşınacak.

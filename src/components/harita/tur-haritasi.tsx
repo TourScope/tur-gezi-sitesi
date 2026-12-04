@@ -1,0 +1,641 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import type { GeoJSONSource, Map as MaplibreHaritasi, Marker } from "maplibre-gl";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
+import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
+import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
+import { rotalar } from "@/data/rotalar";
+import { yerler } from "@/data/yerler";
+import { tl } from "@/lib/bicim";
+import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
+import {
+  haritaVerisiniYukle,
+  rotaKutulari,
+  secimSiniri,
+  TURKIYE_KUTUSU,
+  yerlesimleriYukle,
+  type HaritaVerisi,
+  type Kutu,
+  type Yerlesim,
+} from "@/lib/harita-verisi";
+import { secimAdi, type Secim } from "@/lib/tur-aramasi";
+
+// Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
+const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+type Durum = "bekliyor" | "yukleniyor" | "hazir" | "hata";
+
+/** Dışarıdan "şu rotaya yakınlaş" isteği (tur kartına tıklayınca). `sayac` aynı karta tekrar tıklanınca da çalışsın diye. */
+export type KameraIstegi = { slug: string; sayac: number };
+
+type Props = {
+  secim: Secim;
+  onSecim: (secim: Secim) => void;
+  /** Filtrelere uyan turların rotaları ve her birinin en düşük fiyatı. Listede olmayan rota haritada çizilmez. */
+  fiyatlar: Map<string, number>;
+  seciliRota: string | null;
+  onRotaSec: (slug: string | null) => void;
+  vurguluRota: string | null;
+  onRotaVurgula: (slug: string | null) => void;
+  kameraIstegi: KameraIstegi | null;
+  className?: string;
+};
+
+/** Yakınlaşırken haritanın kenarında bırakılan boşluk (piksel). */
+const kenarPayi = (kap: HTMLElement) => Math.round(Math.min(64, Math.max(20, kap.clientWidth * 0.06)));
+
+const ilinRotaSayisi = (ad: string) => rotalar.filter((rota) => rota.duraklar.some((durak) => durak.il === ad)).length;
+
+/** Haritada bir ilin üstüne gelince çıkan kısa bilgi. */
+function ilOzeti(il: Il): string {
+  const parcalar = [`${bolgeBul.get(il.bolge)?.ad ?? ""} Bölgesi`];
+  const rotaSayisi = ilinRotaSayisi(il.ad);
+  parcalar.push(rotaSayisi ? `${rotaSayisi} rota` : "yakınlaşmak için tıkla");
+  return parcalar.join(" · ");
+}
+
+/** Haritadaki yazılar (il, ilçe ve yer adları) sitenin yazı tipiyle, haritanın üstünde ayrı bir katmanda durur. */
+type Etiket = {
+  /** İl adları noktanın ortasına, ilçe ve yer adları noktanın sağına yazılır. */
+  tur: "il" | "ilce" | "yer";
+  el: HTMLElement;
+  konum: [number, number];
+  genislik: number;
+  yukseklik: number;
+  /** Aynı türdeki yazılar arasındaki sıra: küçük olan önce yazılır, yer kalmazsa büyük olan gizlenir. */
+  sira: number;
+  /** Harita bundan daha uzaktayken yazılmaz. */
+  enAzZoom: number;
+  ilKodu?: number;
+};
+
+const IL_ETIKETI_SINIFI =
+  "tg-harita-yazi absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-ink/70";
+const NOKTALI_ETIKET_SINIFI =
+  "tg-harita-yazi absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap text-xs leading-4 text-ink";
+const FIYAT_SINIFI =
+  "tg-fiyat inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm shadow-md transition hover:z-10 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+/**
+ * İstanbul dar bir il; adı Türkiye görünümünde il sınırlarına sığmıyor. Ama en bilinen şehir ve
+ * turların çoğu oradan kalkıyor, bu yüzden adı her yakınlıkta ve diğer illerden önce yazılır.
+ */
+const HEP_YAZILAN_IL = 34;
+
+/** Bir ilin adının hangi yakınlıktan sonra il sınırlarının içine sığdığı (kabaca). */
+function ilAdiZoomu(ad: string, yaricap: number): number {
+  const genislik = ad.length * 7.4 + 4;
+  return Math.log2((0.55 * genislik * 360) / (1024 * Math.max(yaricap, 0.01)));
+}
+
+function noktaliEtiket(ad: string, tur: "sehir" | "ilce" | "yer"): HTMLElement {
+  const el = document.createElement("div");
+  el.className = NOKTALI_ETIKET_SINIFI;
+  const nokta = document.createElement("span");
+  nokta.className =
+    tur === "yer"
+      ? "h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white bg-accent shadow"
+      : tur === "sehir"
+        ? "h-2 w-2 shrink-0 rounded-full border-2 border-white bg-ink shadow"
+        : "h-1.5 w-1.5 shrink-0 rounded-full bg-ink/80 ring-2 ring-white";
+  const yazi = document.createElement("span");
+  yazi.textContent = ad;
+  yazi.className = tur === "yer" ? "font-semibold text-accent" : tur === "sehir" ? "font-semibold" : "font-medium";
+  el.append(nokta, yazi);
+  el.style.display = "none";
+  return el;
+}
+
+/**
+ * Sadece Türkiye'yi çizen harita (Zillow'daki gibi): bölgeler renkli, il sınırları belli. Bir ile tıklayınca
+ * harita oraya yakınlaşır ve ilçe adları görünür. Çizgiler tur rotaları, etiketlerde rotanın en uygun fiyatı yazar.
+ * Harita, kabı ekranda görünür olunca (telefonda "Harita" düğmesine basılınca) kurulur.
+ */
+export function TurHaritasi({
+  secim,
+  onSecim,
+  fiyatlar,
+  seciliRota,
+  onRotaSec,
+  vurguluRota,
+  onRotaVurgula,
+  kameraIstegi,
+  className = "",
+}: Props) {
+  const router = useRouter();
+  const kapRef = useRef<HTMLDivElement>(null);
+  const ipucuRef = useRef<HTMLDivElement>(null);
+  const haritaRef = useRef<MaplibreHaritasi | null>(null);
+  const veriRef = useRef<HaritaVerisi | null>(null);
+  const yerlesimlerRef = useRef<Yerlesim[]>([]);
+  const katmanRef = useRef<HTMLDivElement | null>(null);
+  const ilEtiketleriRef = useRef<Etiket[]>([]);
+  const ilceEtiketleriRef = useRef<Etiket[]>([]);
+  const yerEtiketleriRef = useRef<Etiket[]>([]);
+  const isaretlerRef = useRef(new Map<string, Marker>());
+  const yerlestirRef = useRef<() => void>(() => {});
+  const geriCagirmalarRef = useRef({ onSecim, onRotaSec, onRotaVurgula, router });
+  const secimRef = useRef(secim);
+  const seciliRotaRef = useRef(seciliRota);
+  const yerlerAcikRef = useRef(false);
+  const ilkKameraRef = useRef(true);
+
+  const [durum, setDurum] = useState<Durum>("bekliyor");
+  const [yerlerAcik, setYerlerAcik] = useState(false);
+
+  useEffect(() => {
+    geriCagirmalarRef.current = { onSecim, onRotaSec, onRotaVurgula, router };
+    secimRef.current = secim;
+    seciliRotaRef.current = seciliRota;
+    yerlerAcikRef.current = yerlerAcik;
+  });
+
+  // Haritayı kabı görünür olunca bir kez kur.
+  useEffect(() => {
+    const kap = kapRef.current;
+    const ipucu = ipucuRef.current;
+    if (!kap || !ipucu) return;
+
+    let iptal = false;
+    let harita: MaplibreHaritasi | undefined;
+    const denetleyici = new AbortController();
+    const isaretler = isaretlerRef.current;
+    let kare = 0;
+
+    const ipucuGoster = (x: number, y: number, baslik: string, aciklama: string) => {
+      const ust = document.createElement("strong");
+      ust.className = "block text-sm font-semibold";
+      ust.textContent = baslik;
+      const alt = document.createElement("span");
+      alt.className = "block text-white/75";
+      alt.textContent = aciklama;
+      ipucu.replaceChildren(ust, alt);
+      ipucu.hidden = false;
+      const sola = x > kap.clientWidth - 230;
+      ipucu.style.transform = sola ? `translate(calc(${x - 14}px - 100%), ${y + 14}px)` : `translate(${x + 14}px, ${y + 14}px)`;
+    };
+    const ipucuGizle = () => {
+      ipucu.hidden = true;
+    };
+
+    /** Yazıları yerleştirir: önceliğe göre sırayla, üst üste binen ya da ekran dışında kalan gizlenir. */
+    const yerlestir = () => {
+      const h = haritaRef.current;
+      if (!h) return;
+      const zoom = h.getZoom();
+      const genislik = kap.clientWidth;
+      const yukseklik = kap.clientHeight;
+      const dolu: [number, number, number, number][] = [];
+      const cakisiyor = (k: [number, number, number, number]) =>
+        dolu.some((d) => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1]);
+
+      // Fiyat etiketleri de yer kaplar; yazılar onların altında kalmasın.
+      for (const [slug, isaret] of isaretlerRef.current) {
+        const el = isaret.getElement();
+        if (el.style.display === "none") continue;
+        const rota = rotalar.find((r) => r.slug === slug);
+        if (!rota) continue;
+        const p = h.project([...rota.etiket]);
+        const w = el.offsetWidth || 130;
+        dolu.push([p.x - w / 2 - 4, p.y - 20, p.x + w / 2 + 4, p.y + 20]);
+      }
+
+      // Öncelik: gezilecek yerler, seçili ilin ilçeleri, seçili bölgenin illeri, diğer iller.
+      const secimNe = secimRef.current;
+      const bolgede = (etiket: Etiket) =>
+        secimNe.tur === "bolge" && etiket.ilKodu !== undefined && ilKoduylaBul.get(etiket.ilKodu)?.bolge === secimNe.bolge;
+      const oncelik = (etiket: Etiket) =>
+        etiket.tur === "yer" ? etiket.sira : etiket.tur === "ilce" ? 10 + etiket.sira : (bolgede(etiket) ? 100 : 200) + etiket.sira;
+      const uygun = (etiket: Etiket) =>
+        etiket.tur === "yer"
+          ? yerlerAcikRef.current
+          : etiket.tur === "ilce" || !(secimNe.tur === "il" && etiket.ilKodu === secimNe.kod);
+
+      const hepsi = [...yerEtiketleriRef.current, ...ilceEtiketleriRef.current, ...ilEtiketleriRef.current];
+      hepsi.sort((a, b) => oncelik(a) - oncelik(b));
+      for (const etiket of hepsi) {
+        if (etiket.tur === "il") etiket.el.style.opacity = secimNe.tur === "turkiye" || bolgede(etiket) ? "1" : "0.55";
+        let goster = uygun(etiket) && zoom >= etiket.enAzZoom;
+        if (goster) {
+          const p = h.project(etiket.konum);
+          const x = etiket.tur === "il" ? p.x - etiket.genislik / 2 : p.x - 5;
+          const y = p.y - etiket.yukseklik / 2;
+          const kutu: [number, number, number, number] = [x - 3, y - 2, x + etiket.genislik + 3, y + etiket.yukseklik + 2];
+          goster = kutu[2] > 0 && kutu[0] < genislik && kutu[3] > 0 && kutu[1] < yukseklik && !cakisiyor(kutu);
+          if (goster) {
+            dolu.push(kutu);
+            etiket.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+          }
+        }
+        etiket.el.style.display = goster ? "" : "none";
+      }
+    };
+    yerlestirRef.current = yerlestir;
+    const yerlestirmeIste = () => {
+      if (kare) return;
+      kare = requestAnimationFrame(() => {
+        kare = 0;
+        yerlestir();
+      });
+    };
+
+    const olaylariBagla = (h: MaplibreHaritasi) => {
+      const katmanlar = ["yer-nokta", "il-dolgu"];
+      let uzerindekiIl: number | null = null;
+      const uzerineGel = (kod: number | null) => {
+        if (kod === uzerindekiIl) return;
+        if (uzerindekiIl !== null) h.setFeatureState({ source: "iller", id: uzerindekiIl }, { uzerinde: false });
+        if (kod !== null) h.setFeatureState({ source: "iller", id: kod }, { uzerinde: true });
+        uzerindekiIl = kod;
+      };
+
+      // Dokunmatik ekranda "üstüne gelme" yok: ipucu çıkmaz, dokununca doğrudan seçilir.
+      const fareVar = window.matchMedia("(hover: hover)").matches;
+      h.on("touchstart", ipucuGizle);
+      h.on("mousemove", (olay) => {
+        if (!fareVar) return;
+        const [ilk] = h.queryRenderedFeatures(olay.point, { layers: katmanlar });
+        h.getCanvas().style.cursor = ilk ? "pointer" : "";
+        if (!ilk) {
+          uzerineGel(null);
+          ipucuGizle();
+        } else if (ilk.layer.id === "yer-nokta") {
+          uzerineGel(null);
+          ipucuGoster(olay.point.x, olay.point.y, String(ilk.properties.ad), `${ilk.properties.il} · sayfasını aç`);
+        } else {
+          const il = ilKoduylaBul.get(Number(ilk.id));
+          uzerineGel(il ? il.kod : null);
+          if (il) ipucuGoster(olay.point.x, olay.point.y, il.ad, ilOzeti(il));
+        }
+      });
+      h.on("mouseout", () => {
+        uzerineGel(null);
+        ipucuGizle();
+      });
+      h.on("dragstart", ipucuGizle);
+      h.on("click", (olay) => {
+        const [ilk] = h.queryRenderedFeatures(olay.point, { layers: katmanlar });
+        if (!ilk) return;
+        ipucuGizle();
+        if (ilk.layer.id === "yer-nokta") {
+          geriCagirmalarRef.current.router.push(`/yerler/${ilk.properties.slug}/`);
+          return;
+        }
+        const kod = Number(ilk.id);
+        const simdiki = secimRef.current;
+        if (simdiki.tur === "il" && simdiki.kod === kod) return;
+        geriCagirmalarRef.current.onSecim({ tur: "il", kod });
+      });
+      h.on("move", yerlestirmeIste);
+      h.on("resize", yerlestirmeIste);
+    };
+
+    async function kur() {
+      setDurum("yukleniyor");
+      const [ml, veri, yerlesimler] = await Promise.all([
+        import("maplibre-gl"),
+        haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
+        // İlçe adları olmasa da harita açılır.
+        yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
+      ]);
+      if (iptal || !kap) return;
+
+      ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
+      veriRef.current = veri;
+      yerlesimlerRef.current = yerlesimler;
+
+      const h = new ml.Map({
+        container: kap,
+        style: haritaStiliniKur(veri),
+        bounds: TURKIYE_KUTUSU,
+        fitBoundsOptions: { padding: kenarPayi(kap) },
+        maxBounds: [
+          [12, 20],
+          [58, 58],
+        ],
+        maxZoom: 11,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        renderWorldCopies: false,
+        attributionControl: {
+          customAttribution:
+            'İl sınırları: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
+        },
+        locale: TURKCE_METINLER,
+      });
+      harita = h;
+      haritaRef.current = h;
+      h.touchZoomRotate.disableRotation();
+      h.keyboard.disableRotation();
+      h.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
+
+      // Yazı katmanı: harita çiziminin üstünde, fiyat etiketlerinin altında.
+      const katman = document.createElement("div");
+      katman.className = "pointer-events-none absolute inset-0 overflow-hidden";
+      katman.setAttribute("aria-hidden", "true");
+      h.getCanvasContainer().appendChild(katman);
+      katmanRef.current = katman;
+
+      ilEtiketleriRef.current = [...veri.ilEtiketleri]
+        .sort((a, b) => Number(b.kod === HEP_YAZILAN_IL) - Number(a.kod === HEP_YAZILAN_IL) || b.yaricap - a.yaricap)
+        .map((il, sira) => {
+          const el = document.createElement("div");
+          el.className = IL_ETIKETI_SINIFI;
+          el.textContent = il.ad.toLocaleUpperCase("tr-TR");
+          el.style.display = "none";
+          katman.appendChild(el);
+          return {
+            tur: "il" as const,
+            el,
+            konum: il.konum,
+            genislik: il.ad.length * 7.4 + 4,
+            yukseklik: 14,
+            sira,
+            enAzZoom: il.kod === HEP_YAZILAN_IL ? 0 : ilAdiZoomu(il.ad, il.yaricap),
+            ilKodu: il.kod,
+          };
+        });
+
+      yerEtiketleriRef.current = yerler.map((yer) => {
+        const el = noktaliEtiket(yer.ad, "yer");
+        katman.appendChild(el);
+        return {
+          tur: "yer" as const,
+          el,
+          konum: [yer.konum[0], yer.konum[1]] as [number, number],
+          genislik: yer.ad.length * 7 + 16,
+          yukseklik: 16,
+          sira: 0,
+          enAzZoom: 4.5,
+        };
+      });
+
+      // Fiyat etiketleri: üstüne gelince rota öne çıkar, tıklayınca liste o rotanın turlarına iner.
+      for (const rota of rotalar) {
+        const etiket = document.createElement("button");
+        etiket.type = "button";
+        etiket.className = FIYAT_SINIFI;
+        const fiyat = document.createElement("span");
+        fiyat.className = "font-semibold";
+        const ad = document.createElement("span");
+        ad.className = "tg-fiyat-ad";
+        ad.textContent = rota.kisaAd;
+        etiket.append(fiyat, ad);
+        etiket.addEventListener("click", (olay) => {
+          olay.stopPropagation();
+          const secili = seciliRotaRef.current === rota.slug;
+          geriCagirmalarRef.current.onRotaSec(secili ? null : rota.slug);
+        });
+        etiket.addEventListener("mouseenter", () => geriCagirmalarRef.current.onRotaVurgula(rota.slug));
+        etiket.addEventListener("mouseleave", () => geriCagirmalarRef.current.onRotaVurgula(null));
+        etiket.addEventListener("focus", () => geriCagirmalarRef.current.onRotaVurgula(rota.slug));
+        etiket.addEventListener("blur", () => geriCagirmalarRef.current.onRotaVurgula(null));
+        const isaret = new ml.Marker({ element: etiket, anchor: "center" }).setLngLat([...rota.etiket]).addTo(h);
+        isaretler.set(rota.slug, isaret);
+      }
+
+      h.once("load", () => {
+        if (iptal) return;
+        // Türkiye ekranı doldurduktan sonra fazla uzaklaşılmasın.
+        h.setMinZoom(Math.max(3, h.getZoom() - 0.7));
+        // Küçük haritada kaynak yazısı kapalı başlasın (köşedeki "i" ile açılır).
+        kap.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact")?.classList.remove("maplibregl-compact-show");
+        olaylariBagla(h);
+        setDurum("hazir");
+        yerlestirmeIste();
+      });
+    }
+
+    // Kap görünür olunca (telefonda liste ile harita arasında geçince) kur.
+    const gozlemci = new ResizeObserver(() => {
+      if (harita || iptal || kap.clientWidth === 0 || kap.clientHeight === 0) return;
+      gozlemci.disconnect();
+      kur().catch((hata: unknown) => {
+        if (iptal) return;
+        console.error("Etkileşimli harita açılamadı:", hata);
+        setDurum("hata");
+      });
+    });
+    gozlemci.observe(kap);
+
+    return () => {
+      iptal = true;
+      gozlemci.disconnect();
+      denetleyici.abort();
+      cancelAnimationFrame(kare);
+      for (const isaret of isaretler.values()) isaret.remove();
+      isaretler.clear();
+      harita?.remove();
+      haritaRef.current = null;
+      katmanRef.current = null;
+      ilEtiketleriRef.current = [];
+      ilceEtiketleriRef.current = [];
+      yerEtiketleriRef.current = [];
+    };
+  }, []);
+
+  // Seçim değişince: il ya da bölge öne çıkar, diğerleri soluklaşır, ilçe adları değişir, harita yakınlaşır.
+  useEffect(() => {
+    const h = haritaRef.current;
+    const veri = veriRef.current;
+    const kap = kapRef.current;
+    const katman = katmanRef.current;
+    if (durum !== "hazir" || !h || !veri || !kap || !katman) return;
+
+    for (const il of iller) {
+      const secili = secim.tur === "il" ? secim.kod === il.kod : secim.tur === "bolge" && il.bolge === secim.bolge;
+      const soluk = (secim.tur === "il" && !secili) || (secim.tur === "bolge" && !secili);
+      h.setFeatureState({ source: "iller", id: il.kod }, { secili: secim.tur === "il" && secili, soluk });
+    }
+    h.getSource<GeoJSONSource>("secim-siniri")?.setData(
+      secim.tur === "turkiye" ? { type: "FeatureCollection", features: [] } : secimSiniri(veri, secim),
+    );
+
+    // İlçe adları sadece seçili ilde: önce il merkezi, sonra nüfusa göre. Seçili ilin kendi adı yazılmaz.
+    for (const etiket of ilceEtiketleriRef.current) etiket.el.remove();
+    ilceEtiketleriRef.current =
+      secim.tur !== "il"
+        ? []
+        : yerlesimlerRef.current
+            .filter((yer) => yer.il === secim.kod)
+            .map((yer, sira) => {
+              const el = noktaliEtiket(yer.ad, yer.sehir ? "sehir" : "ilce");
+              katman.appendChild(el);
+              return {
+                tur: "ilce" as const,
+                el,
+                konum: yer.konum,
+                genislik: yer.ad.length * (yer.sehir ? 7.4 : 6.7) + 14,
+                yukseklik: 16,
+                sira,
+                enAzZoom: sira < 6 ? 6 : 7.2,
+              };
+            });
+    yerlestirRef.current();
+
+    if (ilkKameraRef.current) {
+      ilkKameraRef.current = false;
+      if (secim.tur === "turkiye" && !seciliRotaRef.current) return;
+    }
+    const kutu: Kutu | undefined =
+      seciliRotaRef.current && secim.tur === "turkiye"
+        ? rotaKutulari.get(seciliRotaRef.current)
+        : secim.tur === "il"
+          ? veri.ilKutulari.get(secim.kod)
+          : secim.tur === "bolge"
+            ? veri.bolgeKutulari.get(secim.bolge)
+            : TURKIYE_KUTUSU;
+    // İl seçilince çevresi de görünsün diye kenarda daha çok pay bırakılır.
+    const il = secim.tur === "il";
+    h.fitBounds(kutu ?? TURKIYE_KUTUSU, {
+      padding: Math.round(kenarPayi(kap) * (il ? 2.2 : 1)),
+      maxZoom: il ? 8.2 : 7.4,
+      duration: 900,
+    });
+  }, [secim, durum]);
+
+  // Fiyat etiketine tıklanınca (rota seçilince) harita o rotaya, seçim kalkınca önceki görünüme döner.
+  const oncekiRotaRef = useRef(seciliRota);
+  useEffect(() => {
+    const h = haritaRef.current;
+    const kap = kapRef.current;
+    const veri = veriRef.current;
+    if (durum !== "hazir" || !h || !kap || !veri) return;
+    if (oncekiRotaRef.current === seciliRota) return;
+    oncekiRotaRef.current = seciliRota;
+    const s = secimRef.current;
+    const kutu = seciliRota
+      ? rotaKutulari.get(seciliRota)
+      : s.tur === "il"
+        ? veri.ilKutulari.get(s.kod)
+        : s.tur === "bolge"
+          ? veri.bolgeKutulari.get(s.bolge)
+          : TURKIYE_KUTUSU;
+    if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
+  }, [seciliRota, durum]);
+
+  // Tur kartına tıklanınca o turun rotasına yakınlaş.
+  useEffect(() => {
+    const h = haritaRef.current;
+    const kap = kapRef.current;
+    if (durum !== "hazir" || !h || !kap || !kameraIstegi) return;
+    const kutu = rotaKutulari.get(kameraIstegi.slug);
+    if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
+  }, [kameraIstegi, durum]);
+
+  // Rotalar: filtreye uymayanlar gizli; üstüne gelinen ya da seçilen rota varsa diğerleri soluk.
+  useEffect(() => {
+    const h = haritaRef.current;
+    if (durum !== "hazir" || !h) return;
+    const gizliler = rotalar.filter((rota) => !fiyatlar.has(rota.slug)).map((rota) => rota.slug);
+    const odak = vurguluRota ?? seciliRota;
+    const soluklar = odak ? rotalar.filter((rota) => rota.slug !== odak).map((rota) => rota.slug) : [];
+    h.setPaintProperty("rota-zemin", "line-opacity", rotaGorunurlugu(gizliler, soluklar, 0.95));
+    h.setPaintProperty("rota-cizgi", "line-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
+    h.setPaintProperty("rota-durak", "circle-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
+    h.setPaintProperty("rota-durak", "circle-stroke-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
+
+    for (const [slug, isaret] of isaretlerRef.current) {
+      const el = isaret.getElement();
+      const fiyat = fiyatlar.get(slug);
+      const rota = rotalar.find((r) => r.slug === slug);
+      el.style.display = fiyat === undefined ? "none" : "";
+      if (fiyat === undefined || !rota) continue;
+      const secili = seciliRota === slug;
+      el.firstElementChild!.textContent = tl(fiyat);
+      el.classList.toggle("tg-fiyat-secili", secili);
+      el.setAttribute("aria-pressed", String(secili));
+      el.setAttribute(
+        "aria-label",
+        `${rota.ad}: en uygun ${tl(fiyat)}. ${secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"}`,
+      );
+      isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
+    }
+    yerlestirRef.current();
+  }, [fiyatlar, vurguluRota, seciliRota, durum]);
+
+  // Gezilecek yerler düğmesi: turuncu noktalar ve adları.
+  useEffect(() => {
+    const h = haritaRef.current;
+    if (durum !== "hazir" || !h) return;
+    h.setLayoutProperty("yer-nokta", "visibility", yerlerAcik ? "visible" : "none");
+    yerlerAcikRef.current = yerlerAcik;
+    yerlestirRef.current();
+  }, [yerlerAcik, durum]);
+
+  const seciliRotaAdi = seciliRota ? rotalar.find((r) => r.slug === seciliRota)?.ad : undefined;
+  const secimYazisi = seciliRotaAdi ? `${seciliRotaAdi} rotası` : secim.tur !== "turkiye" ? secimAdi(secim) : null;
+
+  return (
+    <div
+      className={`tg-tur-haritasi relative overflow-hidden bg-[#eceae3] ${className}`}
+      onKeyDown={(olay) => {
+        if (olay.key !== "Escape") return;
+        if (seciliRota) onRotaSec(null);
+        else if (secim.tur !== "turkiye") onSecim({ tur: "turkiye" });
+      }}
+    >
+      {/* MapLibre bu kaba kendi konumunu (relative) verdiği için boyutu yüzde ile veriliyor. */}
+      <div ref={kapRef} className="h-full w-full" role="region" aria-label="Etkileşimli Türkiye haritası" />
+
+      {durum !== "hazir" && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#eceae3] p-6">
+          <TurkiyeHaritasi
+            baslik="Türkiye haritası üzerinde tur rotaları"
+            rotalar={rotalar.map((rota) => ({ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }))}
+            className="h-auto w-full max-w-3xl opacity-70"
+          />
+          <p className="text-sm text-ink-soft" role="status">
+            {durum === "hata" ? "Etkileşimli harita bu tarayıcıda açılamadı." : "Harita yükleniyor…"}
+          </p>
+        </div>
+      )}
+
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+        {secimYazisi ? (
+          <button
+            type="button"
+            onClick={() => (seciliRota ? onRotaSec(null) : onSecim({ tur: "turkiye" }))}
+            className="pointer-events-auto inline-flex min-w-0 items-center gap-2 rounded-full bg-ink py-2 pl-4 pr-3 text-sm font-semibold text-white shadow-lg transition hover:bg-ink/90"
+          >
+            <span className="truncate">{secimYazisi}</span>
+            <CarpiIkonu className="h-4 w-4 shrink-0" />
+            <span className="sr-only">: seçimi kaldır</span>
+          </button>
+        ) : (
+          <p className="rounded-full bg-ink/80 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur">
+            <span className="hidden sm:inline">Bir ile tıkla, harita oraya yakınlaşsın</span>
+            <span className="sm:hidden">Bir ile dokun, yakınlaşsın</span>
+          </p>
+        )}
+        <button
+          type="button"
+          aria-pressed={yerlerAcik}
+          onClick={() => setYerlerAcik((acik) => !acik)}
+          className={`pointer-events-auto inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold shadow-md transition ${
+            yerlerAcik ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink hover:border-ink"
+          }`}
+        >
+          <KonumIkonu className="h-4 w-4" />
+          Gezilecek yerler
+        </button>
+      </div>
+
+      <div
+        ref={ipucuRef}
+        hidden
+        className="pointer-events-none absolute left-0 top-0 z-20 max-w-60 rounded-lg bg-ink px-3 py-2 text-xs leading-snug text-white shadow-lg"
+      />
+
+      {/* Ekran okuyuculara seçimi kısaca söyler. */}
+      <p className="sr-only" aria-live="polite">
+        {durum === "hazir" && secimYazisi ? `Harita: ${secimYazisi}` : ""}
+      </p>
+    </div>
+  );
+}
