@@ -41,44 +41,93 @@ body {
   transition: opacity 0.2s ease;
 }
 
-/* Keşif haritası tam ekrandayken kart bütün ekranı kaplar, harita kalan yeri doldurur. */
-.tg-kesif:fullscreen,
-.tg-kesif.maplibregl-pseudo-fullscreen {
-  display: flex;
-  flex-direction: column;
-  border: 0;
-  border-radius: 0;
-}
-
-.tg-kesif:fullscreen .tg-kesif-govde,
-.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-govde {
-  flex: 1;
-  min-height: 0;
-}
-
-.tg-kesif:fullscreen .tg-kesif-harita,
-.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-harita {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-}
-
-.tg-kesif:fullscreen .tg-kesif-panel,
-.tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-panel {
-  height: auto;
-  max-height: 38vh;
-  overflow-y: auto;
-}
-
+/*
+ * Turlar sayfası (Zillow'daki gibi): geniş ekranda harita ile liste ekranı doldurur, sayfa kaymaz,
+ * liste kendi içinde kayar ve sitenin alt bilgisi listenin sonunda durur. Telefonda harita
+ * görünümü de ekranı doldurur.
+ */
 @media (min-width: 64rem) {
-  .tg-kesif:fullscreen .tg-kesif-panel,
-  .tg-kesif.maplibregl-pseudo-fullscreen .tg-kesif-panel {
-    max-height: none;
+  body:has(.tg-arama) {
+    height: 100dvh;
+    overflow: hidden;
   }
 }
 
-/* Harita düğmeleri sitenin yazı tipini kullansın. */
-.tg-kesif .maplibregl-ctrl-attrib,
-.tg-kesif .maplibregl-cooperative-gesture-screen {
+body:has(.tg-arama[data-gorunum="harita"]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+@media (min-width: 64rem) {
+  body:has(.tg-arama) > main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  body:has(.tg-arama) > footer {
+    display: none;
+  }
+}
+
+body:has(.tg-arama[data-gorunum="harita"]) > main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+body:has(.tg-arama[data-gorunum="harita"]) > footer {
+  display: none;
+}
+
+/* Haritadaki il ve ilçe adları: renklerin üstünde okunsun diye beyaz kenarlı. */
+.tg-harita-yazi {
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 6px rgb(255 255 255 / 0.8);
+}
+
+/* Haritadaki fiyat etiketleri; seçili olan koyu (Zillow'daki seçili ilan gibi). */
+.tg-fiyat {
+  border-color: var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.tg-fiyat:hover {
+  border-color: var(--color-ink);
+}
+
+.tg-fiyat .tg-fiyat-ad {
+  color: var(--color-ink-soft);
+}
+
+.tg-fiyat.tg-fiyat-secili {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: #fff;
+}
+
+.tg-fiyat.tg-fiyat-secili .tg-fiyat-ad {
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Harita yazıları ve düğmeleri sitenin yazı tipini kullansın. */
+.tg-tur-haritasi .maplibregl-ctrl-attrib,
+.tg-tur-haritasi .maplibregl-marker {
   font-family: var(--font-sans);
+}
+
+/* Telefonda Türkiye küçük göründüğü için fiyat etiketleri sadece fiyatı yazar. */
+@media (max-width: 40rem) {
+  .tg-fiyat {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .tg-fiyat .tg-fiyat-ad {
+    display: none;
+  }
 }

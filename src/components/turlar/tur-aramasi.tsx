@@ -1,0 +1,451 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
+import { AcilirMenu, SecenekListesi } from "@/components/turlar/acilir-menu";
+import { TurKarti } from "@/components/turlar/tur-karti";
+import { YerAramasi } from "@/components/turlar/yer-aramasi";
+import { bolgeBul, bolgeler, ilKoduylaBul, type BolgeId } from "@/data/iller";
+import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
+import { kalkisSehirleri } from "@/data/turlar";
+import { yerler } from "@/data/yerler";
+import { tl } from "@/lib/bicim";
+import { site } from "@/lib/site";
+import {
+  adresiOku,
+  adresiYaz,
+  BOS_FILTRELER,
+  butceSecenekleri,
+  metniCoz,
+  rotaFiyatlari,
+  secimAdi,
+  siralamaAdlari,
+  sureSecenekleri,
+  turlariSirala,
+  turlariSuz,
+  TURKIYE,
+  type Filtreler,
+  type Oneri,
+  type Secim,
+  type Siralama,
+  type Sure,
+} from "@/lib/tur-aramasi";
+
+/** Listede bir seferde gösterilen tur sayısı. */
+const SAYFA = 24;
+
+const rotaBul = new Map(rotalar.map((rota) => [rota.slug, rota]));
+
+/** Telefon ve tablette (geniş ekranda harita ile liste zaten yan yana). */
+const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
+
+/**
+ * Turlar sayfası, Zillow'un arama sayfası gibi: üstte arama ve filtreler, solda ekranı dolduran Türkiye
+ * haritası, sağda tur kartları. Telefonda liste ile harita arasında alttaki düğmeyle geçilir.
+ */
+export function TurAramasi() {
+  const parametreler = useSearchParams();
+  const [ilk] = useState(() => adresiOku(new URLSearchParams(parametreler.toString())));
+
+  const [secim, setSecim] = useState<Secim>(ilk.secim);
+  const [filtreler, setFiltreler] = useState<Filtreler>(ilk.filtreler);
+  const [siralama, setSiralama] = useState<Siralama>(ilk.siralama);
+  const [aramaMetni, setAramaMetni] = useState(ilk.aranan);
+  const [bulunamayan, setBulunamayan] = useState(ilk.bulunamayan);
+  const [vurguluRota, setVurguluRota] = useState<string | null>(null);
+  const [kameraIstegi, setKameraIstegi] = useState<KameraIstegi | null>(null);
+  const [gorunum, setGorunum] = useState<"liste" | "harita">("liste");
+  const [gosterilen, setGosterilen] = useState(SAYFA);
+
+  const suzulmus = useMemo(() => turlariSuz(secim, filtreler), [secim, filtreler]);
+  const sirali = useMemo(() => turlariSirala(suzulmus, siralama), [suzulmus, siralama]);
+  const fiyatlar = useMemo(() => rotaFiyatlari(suzulmus), [suzulmus]);
+
+  // Arama adres satırına yazılır: sayfa yenilenince ya da bağlantı paylaşılınca aynı arama açılır.
+  useEffect(() => {
+    window.history.replaceState(null, "", `${window.location.pathname}${adresiYaz({ secim, filtreler, siralama })}`);
+  }, [secim, filtreler, siralama]);
+
+  const secimiDegistir = (yeni: Secim) => {
+    setSecim(yeni);
+    setFiltreler((f) => ({ ...f, rota: null }));
+    setAramaMetni(yeni.tur === "turkiye" ? "" : secimAdi(yeni));
+    setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  const rotaSec = (slug: string | null) => {
+    setFiltreler((f) => ({ ...f, rota: slug }));
+    setAramaMetni(slug ? (rotaBul.get(slug)?.ad ?? "") : secim.tur === "turkiye" ? "" : secimAdi(secim));
+    setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  const filtreDegistir = (degisiklik: Partial<Filtreler>) => {
+    setFiltreler((f) => ({ ...f, ...degisiklik }));
+    setGosterilen(SAYFA);
+  };
+
+  const oneriSec = (oneri: Oneri) => {
+    if (oneri.tur === "rota") {
+      setSecim(TURKIYE);
+      rotaSec(oneri.slug);
+    } else if (oneri.tur === "bolge") {
+      secimiDegistir({ tur: "bolge", bolge: oneri.bolge });
+    } else {
+      secimiDegistir({ tur: "il", kod: oneri.kod });
+    }
+  };
+
+  const hepsiniTemizle = () => {
+    setSecim(TURKIYE);
+    setFiltreler(BOS_FILTRELER);
+    setAramaMetni("");
+    setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  const haritadaGoster = (slug: string) => {
+    setKameraIstegi((onceki) => ({ slug, sayac: (onceki?.sayac ?? 0) + 1 }));
+    if (darEkran()) {
+      window.scrollTo(0, 0);
+      setGorunum("harita");
+    }
+  };
+
+  const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
+  const baslik = seciliRota
+    ? `${seciliRota.ad} turları`
+    : secim.tur === "turkiye"
+      ? "Türkiye’deki turlar"
+      : `${secimAdi(secim)} turları`;
+  const filtreVar =
+    secim.tur !== "turkiye" || Object.values(filtreler).some((deger) => deger !== null) || aramaMetni !== "";
+  const seciliIl = secim.tur === "il" ? ilKoduylaBul.get(secim.kod) : undefined;
+  const ilinYerleri = seciliIl ? yerler.filter((yer) => yer.il === seciliIl.ad) : [];
+  const seciliBolge: BolgeId | null = secim.tur === "bolge" ? secim.bolge : null;
+
+  return (
+    <div
+      data-gorunum={gorunum}
+      className="tg-arama flex flex-col bg-surface data-[gorunum=harita]:min-h-0 data-[gorunum=harita]:flex-1 lg:min-h-0 lg:flex-1"
+    >
+      {/* Arama ve filtreler */}
+      {/* z-40: açılan filtre menüsü telefonda alttaki "Haritada gör" düğmesinin de üstünde kalsın. */}
+      <div className="sticky top-16 z-40 border-b border-line bg-surface lg:static lg:z-20">
+        <div className="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:px-5">
+          <YerAramasi
+            className="lg:w-[22rem] xl:w-[26rem]"
+            deger={aramaMetni}
+            onDegistir={setAramaMetni}
+            onSec={oneriSec}
+            onGonder={(metin) => {
+              const oneri = metniCoz(metin);
+              if (oneri) oneriSec(oneri);
+              else if (!metin) secimiDegistir(TURKIYE);
+              else setBulunamayan(metin);
+            }}
+            onTemizle={() => {
+              setAramaMetni("");
+              setBulunamayan(null);
+              if (filtreler.rota) rotaSec(null);
+              if (secim.tur !== "turkiye") secimiDegistir(TURKIYE);
+            }}
+          />
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+            <AcilirMenu
+              baslik="Bölge"
+              etiket={seciliBolge ? (bolgeBul.get(seciliBolge)?.ad ?? "Bölge") : "Bölge"}
+              etkin={seciliBolge !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<BolgeId>
+                  secenekler={[
+                    { deger: null, etiket: "Tüm Türkiye" },
+                    ...bolgeler.map((b) => ({ deger: b.id, etiket: b.ad, renk: b.renk })),
+                  ]}
+                  deger={seciliBolge}
+                  onSec={(bolge) => {
+                    secimiDegistir(bolge ? { tur: "bolge", bolge } : TURKIYE);
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Bütçe (kişi başı)"
+              etiket={filtreler.butce ? `${tl(filtreler.butce)}’ye kadar` : "Bütçe"}
+              etkin={filtreler.butce !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<number>
+                  secenekler={[
+                    { deger: null, etiket: "Fark etmez" },
+                    ...butceSecenekleri.map((b) => ({ deger: b, etiket: `${tl(b)}’ye kadar` })),
+                  ]}
+                  deger={filtreler.butce}
+                  onSec={(butce) => {
+                    filtreDegistir({ butce });
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Süre"
+              etiket={sureSecenekleri.find((s) => s.deger === filtreler.sure)?.etiket ?? "Süre"}
+              etkin={filtreler.sure !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<Sure>
+                  secenekler={[{ deger: null, etiket: "Fark etmez" }, ...sureSecenekleri]}
+                  deger={filtreler.sure}
+                  onSec={(sure) => {
+                    filtreDegistir({ sure });
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Neyi seversin?"
+              etiket={filtreler.tema ? temaAdlari[filtreler.tema] : "Neyi seversin?"}
+              etkin={filtreler.tema !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<Tema>
+                  secenekler={[
+                    { deger: null, etiket: "Hepsi" },
+                    ...(Object.keys(temaAdlari) as Tema[]).map((t) => ({ deger: t, etiket: temaAdlari[t] })),
+                  ]}
+                  deger={filtreler.tema}
+                  onSec={(tema) => {
+                    filtreDegistir({ tema });
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Kalkış şehri"
+              etiket={filtreler.kalkis ? `${filtreler.kalkis} kalkışlı` : "Kalkış"}
+              etkin={filtreler.kalkis !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<string>
+                  secenekler={[
+                    { deger: null, etiket: "Fark etmez" },
+                    ...kalkisSehirleri.map((s) => ({ deger: s, etiket: s })),
+                  ]}
+                  deger={filtreler.kalkis}
+                  onSec={(kalkis) => {
+                    filtreDegistir({ kalkis });
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            {filtreVar && (
+              <button
+                type="button"
+                onClick={hepsiniTemizle}
+                className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand-soft"
+              >
+                Temizle
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className={`${gorunum === "harita" ? "flex min-h-0 flex-1" : ""} lg:flex lg:min-h-0 lg:flex-1`}>
+        {/* Telefonda harita görünümünde listenin başlığı gizli; ekran okuyucular için sayfanın başlığı burada. */}
+        {gorunum === "harita" && <h1 className="sr-only lg:hidden">{baslik}, harita görünümü</h1>}
+
+        {/* Harita: geniş ekranda solda; telefonda "Harita" düğmesiyle açılır ve ekranı doldurur. */}
+        <TurHaritasi
+          className={`${gorunum === "harita" ? "flex-1" : "hidden"} lg:block lg:min-w-0 lg:flex-1`}
+          secim={secim}
+          onSecim={secimiDegistir}
+          fiyatlar={fiyatlar}
+          seciliRota={filtreler.rota}
+          onRotaSec={rotaSec}
+          vurguluRota={vurguluRota}
+          onRotaVurgula={setVurguluRota}
+          kameraIstegi={kameraIstegi}
+        />
+
+        {/* Tur listesi */}
+        <section
+          aria-labelledby="tur-listesi-basligi"
+          className={`${gorunum === "harita" ? "hidden" : ""} lg:flex lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem] lg:flex-col lg:overflow-y-auto lg:border-l lg:border-line`}
+        >
+          <div className="px-4 pb-24 pt-5 lg:flex-1 lg:px-5 lg:pb-8">
+            <h1 id="tur-listesi-basligi" className="text-xl font-bold tracking-tight text-ink md:text-2xl">
+              {baslik}
+            </h1>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p className="text-sm text-ink-soft" aria-live="polite">
+                {sirali.length} tur · {fiyatlar.size} rota
+              </p>
+              <label className="flex items-center gap-2 text-sm text-ink-soft">
+                Sırala
+                <select
+                  value={siralama}
+                  onChange={(olay) => setSiralama(olay.target.value as Siralama)}
+                  className="rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
+                >
+                  {(Object.keys(siralamaAdlari) as Siralama[]).map((s) => (
+                    <option key={s} value={s}>
+                      {siralamaAdlari[s]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {bulunamayan && (
+              <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm text-ink">
+                “{bulunamayan}” için bir il, bölge ya da rota bulamadık. Bütün turları gösteriyoruz.
+              </p>
+            )}
+
+            {ilinYerleri.length > 0 && (
+              <div className="mt-4 rounded-xl border border-line bg-paper p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  {seciliIl?.ad} · gezilecek yerler
+                </p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {ilinYerleri.map((yer) => (
+                    <li key={yer.slug}>
+                      <Link
+                        href={`/yerler/${yer.slug}/`}
+                        className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+                      >
+                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
+                        {yer.ad}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {sirali.length > 0 ? (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))]">
+                {sirali.slice(0, gosterilen).map((tur) => {
+                  const rota = rotaBul.get(tur.rota);
+                  if (!rota) return null;
+                  return (
+                    <li key={tur.id}>
+                      <TurKarti
+                        tur={tur}
+                        rota={rota}
+                        vurgulu={vurguluRota === tur.rota}
+                        onVurgula={setVurguluRota}
+                        onHaritadaGoster={haritadaGoster}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
+                <p className="font-semibold text-ink">Bu seçime uyan tur yok.</p>
+                <p className="mt-1 text-sm text-ink-soft">Filtreleri gevşetmeyi ya da haritada başka bir ili seçmeyi dene.</p>
+                <button
+                  type="button"
+                  onClick={hepsiniTemizle}
+                  className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                >
+                  Bütün turları göster
+                </button>
+              </div>
+            )}
+
+            {sirali.length > gosterilen && (
+              <div className="mt-6 text-center">
+                <button
+                  type="button"
+                  onClick={() => setGosterilen((n) => n + SAYFA)}
+                  className="rounded-lg border border-ink px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white"
+                >
+                  Daha fazla tur göster ({sirali.length - gosterilen} tur daha)
+                </button>
+              </div>
+            )}
+
+            <p className="mt-8 text-xs leading-relaxed text-ink-soft">
+              Fiyatlar kişi başı başlangıç fiyatıdır. “Her şey dahil yaklaşık” fiyata, turda dahil olmayan akşam
+              yemekleri, müze girişleri, rehber ve dönüş yolu eklenir. Fiyat ve tarihler değişebilir; her kartta bilginin
+              en son ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
+              acentanın kendi sitesinde olur.
+            </p>
+          </div>
+          <ListeAltligi />
+        </section>
+      </div>
+
+      {/* Telefonda liste ile harita arasında geçiş (Zillow'daki gibi alttaki düğme). */}
+      <button
+        type="button"
+        onClick={() => {
+          window.scrollTo(0, 0);
+          setGorunum((g) => (g === "liste" ? "harita" : "liste"));
+        }}
+        className="fixed bottom-7 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-ink/90 lg:hidden"
+      >
+        {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} tur)`}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Geniş ekranda sayfa kaymadığı için sitenin alt bilgisi gizlenir, kısa hali listenin sonunda durur
+ * (Zillow'daki gibi). Turla'nın acenta olmadığı cümlesi burada da yazmalı.
+ */
+function ListeAltligi() {
+  const baglantilar = [
+    { href: "/nasil-calisir", label: "Nasıl çalışır" },
+    { href: "/acentalar", label: "Acentalar için" },
+    { href: "/iletisim", label: "İletişim" },
+    { href: "/kullanim-sartlari", label: "Kullanım şartları" },
+    { href: "/kvkk", label: "KVKK" },
+    { href: "/cerezler", label: "Çerezler" },
+  ];
+  return (
+    <footer className="hidden border-t border-line bg-paper px-5 py-5 lg:block">
+      <p className="mb-3 text-sm leading-relaxed text-ink-soft">
+        {site.name}, Türkiye’deki turları karşılaştıran bağımsız bir rehberdir. Seyahat acentası değildir ve satış
+        yapmaz; satın alma her zaman acentanın kendi sitesinde olur.
+      </p>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
+        {baglantilar.map((b) => (
+          <li key={b.href}>
+            <Link href={b.href} className="transition hover:text-ink">
+              {b.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </footer>
+  );
+}
+
+/** Adres satırı okunana kadar görünen iskelet (sayfa düzeni kaymasın diye aynı yapıda). */
+export function TurAramasiIskeleti() {
+  return (
+    <div className="tg-arama flex flex-col bg-surface lg:min-h-0 lg:flex-1">
+      <div className="h-[6.75rem] border-b border-line lg:h-[4.25rem]" />
+      <div className="lg:flex lg:min-h-0 lg:flex-1">
+        <div className="hidden bg-[#eceae3] lg:block lg:flex-1" />
+        <div className="px-4 py-6 text-sm text-ink-soft lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem]" role="status">
+          Turlar yükleniyor…
+        </div>
+      </div>
+    </div>
+  );
+}

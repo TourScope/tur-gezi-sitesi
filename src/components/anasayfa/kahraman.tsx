@@ -1,33 +1,37 @@
-import { AramaKutusu } from "@/components/anasayfa/arama-kutusu";
-import { KesifHaritasi } from "@/components/harita/kesif-haritasi";
-import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
-import { rotalar, toplamAcenta, toplamTur } from "@/data/rotalar";
-import { site } from "@/lib/site";
+import Link from "next/link";
+import { AnaArama } from "@/components/anasayfa/ana-arama";
+import { KapadokyaCizimi } from "@/components/anasayfa/kapadokya-cizimi";
+import { OkIkonu } from "@/components/ikonlar";
+import { rotalar } from "@/data/rotalar";
+import { toplamAcenta, toplamTur } from "@/data/turlar";
 
+/** Ana sayfanın girişi (Zillow'daki gibi): büyük başlık ve tek bir arama kutusu. Harita Turlar sayfasında. */
 export function Kahraman() {
   return (
-    <section className="border-b border-line">
-      <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 md:px-6 md:pb-16 md:pt-12">
-        <p className="text-sm font-semibold text-brand">
+    <section className="relative isolate bg-[#0a3239]">
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <KapadokyaCizimi className="h-full w-full" />
+        {/* Yazılar her ekranda okunsun diye soldan koyulaşan bir perde. */}
+        <div className="absolute inset-0 bg-[#08272d]/45 md:bg-transparent md:bg-gradient-to-r md:from-[#08272d]/80 md:via-[#08272d]/35 md:to-transparent" />
+      </div>
+      <div className="mx-auto max-w-6xl px-4 pb-24 pt-16 md:px-6 md:pb-32 md:pt-24">
+        <p className="text-sm font-semibold text-white/85">
           {rotalar.length} rota · {toplamTur} tur · {toplamAcenta} acenta
         </p>
-        <h1 className="mt-3 max-w-3xl font-display lg:max-w-none text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-6xl">
-          Türkiye’deki turlar, tek haritada.
+        <h1 className="mt-3 max-w-2xl font-display text-[2.7rem] font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl md:text-7xl">
+          Turlar. Rotalar. Gezilecek yerler.
         </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{site.aciklama}</p>
-
-        <AramaKutusu className="mt-8" />
-
-        <KesifHaritasi
-          className="mt-8"
-          yedek={
-            <TurkiyeHaritasi
-              baslik="Türkiye haritası üzerinde altı tur rotası"
-              rotalar={rotalar.map((rota) => ({ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }))}
-              className="h-auto w-full"
-            />
-          }
-        />
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">
+          Türkiye’deki turları tek haritada karşılaştır. Beğendiğin turu acentanın kendi sitesinde incele.
+        </p>
+        <AnaArama className="mt-8 max-w-2xl" />
+        <Link
+          href="/turlar"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline"
+        >
+          Ya da bütün turları haritada gör
+          <OkIkonu className="h-4 w-4" />
+        </Link>
       </div>
     </section>
   );
