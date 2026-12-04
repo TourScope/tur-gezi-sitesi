@@ -5,6 +5,8 @@ export const site = {
   slogan: "Türkiye’deki turlar, tek haritada",
   aciklama:
     "Farklı acentaların turlarını rota, fiyat ve fiyata dahil olanlarla yan yana gör. Beğendiğin turu acentanın kendi sitesinde incele.",
+  /** İletişim adresi. Alan adı alınana kadar YER TUTUCU (example.com hiçbir yere ulaşmaz); kişisel adres yazılmaz. */
+  eposta: "iletisim@example.com",
 } as const;
 
 export const anaMenu = [
