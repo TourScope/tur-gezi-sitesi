@@ -1,4 +1,4 @@
-// Kapadokya ilanları için acentalar. Bakanlık kayıtları 2026-12-04'te resmi acenta sorgusundan
+// İlanlardaki acentalar (bütün bölgeler). Bakanlık kayıtları 2026-12-04'te resmi acenta sorgusundan
 // (yatirimisletmeleruygulama.kultur.gov.tr, Belge Durumu: GEÇERLİ) okundu. Ayda bir yeniden sorgulanır.
 import type { Acenta } from "@/lib/tipler/tur-ilani";
 
@@ -136,7 +136,7 @@ export const acentalar: Acenta[] = [
     site: "https://www.tatilsepeti.com",
     bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "DLT TURİZM SEYAHAT ACENTASI", ticariUnvan: "DLT TURİZM VE TİC. A.Ş", grup: "A", il: "İstanbul" },
     sahiplenildi: false,
-    not: "Liste sayfalarında 25 Kapadokya turu var ama dahil olanlar tur sayfalarında; ilanlar sonraki turda girilecek.",
+    not: "Tur sayfalarında operatör ayrıca yazmıyor; altbilgideki belge (DLT Turizm) esas alındı.",
   },
   {
     id: "urz",
@@ -187,5 +187,53 @@ export const acentalar: Acenta[] = [
     bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "ÖZ PALMİRA TURİZM SEYAHAT ACENTASI", ticariUnvan: "ÖZ PALMİRA TUR. VE SEY. ACENTASI TİC. LTD. ŞTİ.", grup: "A", il: "İstanbul" },
     sahiplenildi: false,
     not: "Sitesindeki tarihlerin yılı yazmıyor; ilan bekliyor.",
+  },
+{
+    id: "deepnature",
+    ad: "Deepnature",
+    belgeNo: "4824",
+    belgeKaynagi: "acenta-sitesi",
+    site: "https://www.deepnature.com",
+    bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "DEEP NATURE ADVENTURE TRAVEL SEYAHAT ACENTASI", ticariUnvan: "MY TURİZM İNŞ. SAN. VE TİC. LTD. ŞTİ.", grup: "A", il: "İstanbul" },
+    sahiplenildi: false,
+  },
+  {
+    id: "gomutur",
+    ad: "Gömü Tur",
+    belgeNo: "5465",
+    belgeKaynagi: "bakanlik-ad-aramasi",
+    site: "https://www.gomutur.com",
+    bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "GÖMÜ TOURİSM AND TRAVEL AGENCY", ticariUnvan: "GÖMÜ TURİZM SEY. ACEN. TANI. ORG. İNŞ. SAN. VE TİC. LTD. ŞTİ.", grup: "A", il: "Ankara" },
+    sahiplenildi: false,
+    not: "Sitesinde belge numarası yazı olarak görünmüyor; sitedeki ticari unvanla (Gömü Turizm Seyahat ve Tanıtım) arandı.",
+  },
+  {
+    id: "tempotur",
+    ad: "Tempo Tur",
+    belgeNo: "1138",
+    belgeKaynagi: "bakanlik-ad-aramasi",
+    site: "https://tempotur.com.tr",
+    bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "TEMPO TURİZM SEYAHAT ACENTASI", ticariUnvan: "TEMPO TURİZM SEY. TİC. LTD. ŞTİ.", grup: "A", il: "Ankara" },
+    sahiplenildi: false,
+    not: "Sitesinde belge numarası yok; 'Tempo Turizm' adı ve Ankara adresiyle eşleşti. Acentadan teyit alınmalı.",
+  },
+  {
+    id: "istetatil",
+    ad: "İşte Tatil",
+    belgeNo: "13979",
+    belgeKaynagi: "acenta-sitesi",
+    site: "https://www.istetatil.com",
+    bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "İŞTE TATİL İZMİR TURİZM", ticariUnvan: "DNS İSTANBUL TURİZM ACENTELİĞİ SAN. VE TİC. A.Ş.", grup: "A", il: "İzmir" },
+    sahiplenildi: false,
+    not: "Belge numarası sitedeki TÜRSAB rozetinden okundu.",
+  },
+  {
+    id: "mngturizm",
+    ad: "MNG Turizm",
+    belgeNo: "1131",
+    belgeKaynagi: "acenta-sitesi",
+    site: "https://www.mngturizm.com",
+    bakanlik: { durum: "gecerli", sorguTarihi: SORGU, acentaUnvani: "MNG TURİZM SEYAHAT ACENTASI", ticariUnvan: "MNG TURİZM VE TİC.A.Ş.", grup: "A", il: "İstanbul" },
+    sahiplenildi: false,
   },
 ];

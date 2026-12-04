@@ -1,8 +1,12 @@
 // Gerçek tur verisini denetler: node scripts/veri/dogrula.mjs [bugün YYYY-AA-GG]
 // Hata varsa çıkış kodu 1. Uyarılar (ör. son kontrol 30 günü geçmiş) çıkışı bozmaz.
-import { acentalar } from "./kapadokya/acentalar.ts";
-import { duraklar } from "./kapadokya/duraklar.ts";
-import { ilanlar } from "./kapadokya/ilanlar.ts";
+import { acentalar } from "../../src/data/ilanlar/acentalar.ts";
+import { duraklar } from "../../src/data/ilanlar/duraklar.ts";
+import { kapadokyaIlanlari } from "../../src/data/ilanlar/kapadokya.ts";
+import { doguEkspresiIlanlari } from "../../src/data/ilanlar/dogu-ekspresi.ts";
+import { gapIlanlari } from "../../src/data/ilanlar/gap.ts";
+
+const ilanlar = [...kapadokyaIlanlari, ...doguEkspresiIlanlari, ...gapIlanlari];
 import { herSeyDahil, rotayaGoreGrupla } from "../../src/lib/tipler/her-sey-dahil.ts";
 
 const bugun = process.argv[2] ?? new Date().toISOString().slice(0, 10);
@@ -43,9 +47,11 @@ for (const i of ilanlar) {
   if (!i.dahil.includes("konaklama")) hatalar.push(`${yer}: konaklama dahil değil (bu tip konaklamalı turlar için)`);
   if (i.ulasim === "ucak" && !i.havayolu) hatalar.push(`${yer}: uçaklı turda havayolu yazılmamış`);
   for (const k of i.kalkislar) {
-    const h = herSeyDahil(i, k).toplam;
-    if (h < k.fiyat) hatalar.push(`${yer}: her şey dahil fiyat başlangıç fiyatından düşük`);
+    const h = herSeyDahil(i, k);
+    if (h.toplam < k.fiyat) hatalar.push(`${yer}: her şey dahil fiyat başlangıç fiyatından düşük`);
+    if (!h.tahminiKalemVar && h.toplam !== k.fiyat) hatalar.push(`${yer}: eklenen kalem yokken toplam fiyattan farklı`);
   }
+  if (i.ortakProgram && !ilanlar.some((o) => o !== i && o.ortakProgram === i.ortakProgram)) hatalar.push(`${yer}: ortak program tek ilanda`);
 }
 
 const gruplar = rotayaGoreGrupla(ilanlar, bugun);

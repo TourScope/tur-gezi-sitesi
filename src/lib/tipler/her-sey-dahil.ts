@@ -7,23 +7,35 @@ import type { Kalem, Kalkis, TurIlani } from "./tur-ilani";
 
 export type Tahmin = { tutar: number; kaynak: string; guven: "orta" | "dusuk" };
 
-/** Bölgeye göre kişi başı ek tutar tahminleri (TL). Son gözden geçirme: 2026-12-04. */
-export const TAHMINLER: Record<string, Record<"kahvalti" | "ogle" | "aksam" | "girisler" | "milliPark", Tahmin>> = {
-  kapadokya: {
-    kahvalti: { tutar: 300, kaynak: "Yol üstü tesis kahvaltısı, ekip tahmini", guven: "dusuk" },
-    ogle: { tutar: 500, kaynak: "Tur güzergâhındaki lokanta menüsü, ekip tahmini (esnaf lokantası 200-250 TL, tur restoranı daha pahalı)", guven: "dusuk" },
-    aksam: { tutar: 700, kaynak: "Orta düzey restoran, 600-800 TL aralığının ortası (toursce.com, 2026)", guven: "orta" },
-    girisler: { tutar: 300, kaynak: "Müzekart, T.C. vatandaşları için 300 TL (Euronews, 9 Kasım 2026). Acentalar da Müzekart öneriyor.", guven: "orta" },
-    milliPark: { tutar: 150, kaynak: "Göreme Tarihi Milli Parkı vadileri, ekip tahmini; DKMP tarifesinden doğrulanacak", guven: "dusuk" },
-  },
+type TahminTablosu = Record<"kahvalti" | "ogle" | "aksam" | "girisler" | "milliPark", Tahmin>;
+
+/**
+ * Kişi başı ek tutar tahminleri (TL). Son gözden geçirme: 2026-12-04. Kapadokya için toplandı; başka
+ * bir rota için ayrı tablo yoksa bu kullanılır (Doğu Ekspresi ve GAP için şimdilik aynı).
+ */
+export const VARSAYILAN_TAHMIN: TahminTablosu = {
+  kahvalti: { tutar: 300, kaynak: "Yol üstü tesis kahvaltısı, ekip tahmini", guven: "dusuk" },
+  ogle: { tutar: 500, kaynak: "Tur güzergâhındaki lokanta menüsü, ekip tahmini (esnaf lokantası 200-250 TL, tur restoranı daha pahalı)", guven: "dusuk" },
+  aksam: { tutar: 700, kaynak: "Orta düzey restoran, 600-800 TL aralığının ortası (toursce.com, 2026)", guven: "orta" },
+  girisler: { tutar: 300, kaynak: "Müzekart, T.C. vatandaşları için 300 TL (Euronews, 9 Kasım 2026). Acentalar da Müzekart öneriyor.", guven: "orta" },
+  milliPark: { tutar: 150, kaynak: "Milli park ve vadi girişleri (ör. Göreme Tarihi Milli Parkı), ekip tahmini; DKMP tarifesinden doğrulanacak", guven: "dusuk" },
 };
+
+/** Rotaya özel tahmin tabloları. Boşsa VARSAYILAN_TAHMIN kullanılır. */
+export const TAHMINLER: Record<string, TahminTablosu> = {};
 
 export type HerSeyDahilKalemi = { ad: string; adet: number; tutar: number };
 
-/** Bir kalkış için her şey dahil tahmini ve dökümü. Döküm, "Nasıl hesapladık?" kutusunda gösterilir. */
-export function herSeyDahil(ilan: TurIlani, kalkis: Kalkis): { toplam: number; dokum: HerSeyDahilKalemi[] } {
-  const t = TAHMINLER[ilan.rota];
-  if (!t) throw new Error(`"${ilan.rota}" rotası için tahmin tablosu yok`);
+/**
+ * Bir kalkış için her şey dahil tahmini ve dökümü. Döküm, "Nasıl hesapladık?" kutusunda gösterilir.
+ * Eklenen kalem yoksa toplam acentanın fiyatının aynısıdır (yuvarlanmaz) ve `tahminiKalemVar` false olur;
+ * kart "≈" işaretini buna göre koyar.
+ */
+export function herSeyDahil(
+  ilan: TurIlani,
+  kalkis: Kalkis,
+): { toplam: number; dokum: HerSeyDahilKalemi[]; tahminiKalemVar: boolean } {
+  const t = TAHMINLER[ilan.rota] ?? VARSAYILAN_TAHMIN;
   const dahilMi = (k: Kalem) => ilan.dahil.includes(k);
   const dokum: HerSeyDahilKalemi[] = [
     { ad: "Kahvaltı", adet: ilan.eksikOgunler.kahvalti, tutar: t.kahvalti.tutar },
@@ -32,8 +44,9 @@ export function herSeyDahil(ilan: TurIlani, kalkis: Kalkis): { toplam: number; d
     { ad: "Müze girişleri (Müzekart)", adet: dahilMi("girisler") ? 0 : 1, tutar: t.girisler.tutar },
     { ad: "Milli park girişleri", adet: dahilMi("milliPark") ? 0 : 1, tutar: t.milliPark.tutar },
   ].filter((k) => k.adet > 0);
+  if (dokum.length === 0) return { toplam: kalkis.fiyat, dokum, tahminiKalemVar: false };
   const ek = dokum.reduce((top, k) => top + k.adet * k.tutar, 0);
-  return { toplam: Math.round((kalkis.fiyat + ek) / 50) * 50, dokum };
+  return { toplam: Math.round((kalkis.fiyat + ek) / 50) * 50, dokum, tahminiKalemVar: true };
 }
 
 /** İlanın bugünden sonraki en ucuz kalkışı; kalkışı kalmamışsa null. */

@@ -1,4 +1,4 @@
-// Kapadokya turlarında geçen duraklar. Konumlar [boylam, enlem], yaklaşık (birkaç yüz metre);
+// Turlarda geçen duraklar (bütün bölgeler). Konumlar [boylam, enlem], yaklaşık (birkaç yüz metre);
 // haritada nokta ve rota çizgisi için yeter. Yerler ekibi aynı yerleri sayfa olarak açınca anahtarlar eşlenir.
 import type { Durak } from "@/lib/tipler/tur-ilani";
 
@@ -27,6 +27,31 @@ export const duraklar = {
   kayseri: { ad: "Kayseri", il: "Kayseri", konum: [35.487, 38.722] },
   "konya-mevlana": { ad: "Konya, Mevlana Müzesi", il: "Konya", konum: [32.505, 37.871] },
   sultanhani: { ad: "Sultanhanı Kervansarayı", il: "Aksaray", konum: [33.546, 38.248] },
+  // Doğu Ekspresi
+  "ankara-gar": { ad: "Ankara Garı", il: "Ankara", konum: [32.844, 39.936] },
+  erzincan: { ad: "Erzincan", il: "Erzincan", konum: [39.49, 39.75] },
+  erzurum: { ad: "Erzurum", il: "Erzurum", konum: [41.276, 39.905] },
+  kars: { ad: "Kars", il: "Kars", konum: [43.095, 40.608] },
+  ani: { ad: "Ani Ören Yeri", il: "Kars", konum: [43.572, 40.507] },
+  "cildir-golu": { ad: "Çıldır Gölü", il: "Ardahan", konum: [43.23, 41.05] },
+  sarikamis: { ad: "Sarıkamış", il: "Kars", konum: [42.59, 40.33] },
+  van: { ad: "Van", il: "Van", konum: [43.38, 38.5] },
+  "ishak-pasa-sarayi": { ad: "İshak Paşa Sarayı", il: "Ağrı", konum: [44.13, 39.52] },
+  "muradiye-selalesi": { ad: "Muradiye Şelalesi", il: "Van", konum: [43.76, 39.04] },
+  divrigi: { ad: "Divriği", il: "Sivas", konum: [38.12, 39.37] },
+  sivas: { ad: "Sivas", il: "Sivas", konum: [37.02, 39.75] },
+  // GAP
+  "gaziantep-zeugma": { ad: "Gaziantep, Zeugma Mozaik Müzesi", il: "Gaziantep", konum: [37.38, 37.08] },
+  halfeti: { ad: "Halfeti", il: "Şanlıurfa", konum: [37.94, 37.25] },
+  "sanliurfa-balikligol": { ad: "Şanlıurfa, Balıklıgöl", il: "Şanlıurfa", konum: [38.78, 37.146] },
+  gobeklitepe: { ad: "Göbeklitepe", il: "Şanlıurfa", konum: [38.922, 37.223] },
+  harran: { ad: "Harran", il: "Şanlıurfa", konum: [39.03, 36.865] },
+  mardin: { ad: "Mardin", il: "Mardin", konum: [40.735, 37.313] },
+  midyat: { ad: "Midyat", il: "Mardin", konum: [41.34, 37.42] },
+  hasankeyf: { ad: "Hasankeyf", il: "Batman", konum: [41.415, 37.71] },
+  diyarbakir: { ad: "Diyarbakır", il: "Diyarbakır", konum: [40.23, 37.91] },
+  adiyaman: { ad: "Adıyaman", il: "Adıyaman", konum: [38.28, 37.76] },
+  "nemrut-dagi": { ad: "Nemrut Dağı", il: "Adıyaman", konum: [38.741, 37.981] },
 } satisfies Record<string, Durak>;
 
 export type DurakAnahtari = keyof typeof duraklar;

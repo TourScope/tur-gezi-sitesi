@@ -14,7 +14,7 @@ const IST_1G_ORTAK = "kapadokya-ist-1-gece-a";
 /** Aynı tur koduyla satılan İstanbul kalkışlı 2 gece programı. */
 const IST_2G_TP162 = "kapadokya-ist-2-gece-tp162";
 
-export const ilanlar: Ilan[] = [
+export const kapadokyaIlanlari: Ilan[] = [
   {
     id: "tatilbudur-ankara-2-gece-yilbasi",
     rota: "kapadokya",
