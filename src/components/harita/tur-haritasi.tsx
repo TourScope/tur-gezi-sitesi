@@ -35,7 +35,7 @@ export type KameraIstegi = { slug: string; sayac: number };
 type Props = {
   secim: Secim;
   onSecim: (secim: Secim) => void;
-  /** Filtrelere uyan turların rotaları ve her birinin en düşük fiyatı. Listede olmayan rota haritada çizilmez. */
+  /** Filtrelere uyan turların rotaları ve her birinin en uygun her şey dahil fiyatı. Listede olmayan rota haritada çizilmez. */
   fiyatlar: Map<string, number>;
   seciliRota: string | null;
   onRotaSec: (slug: string | null) => void;
@@ -112,7 +112,7 @@ function noktaliEtiket(ad: string, tur: "sehir" | "ilce" | "yer"): HTMLElement {
 
 /**
  * Sadece Türkiye'yi çizen harita (Zillow'daki gibi): bölgeler renkli, il sınırları belli. Bir ile tıklayınca
- * harita oraya yakınlaşır ve ilçe adları görünür. Çizgiler tur rotaları, etiketlerde rotanın en uygun fiyatı yazar.
+ * harita oraya yakınlaşır ve ilçe adları görünür. Çizgiler tur rotaları, etiketlerde rotanın en uygun her şey dahil fiyatı yazar.
  * Harita, kabı ekranda görünür olunca (telefonda "Harita" düğmesine basılınca) kurulur.
  */
 export function TurHaritasi({
@@ -552,7 +552,7 @@ export function TurHaritasi({
       el.setAttribute("aria-pressed", String(secili));
       el.setAttribute(
         "aria-label",
-        `${rota.ad}: en uygun ${tl(fiyat)}. ${secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"}`,
+        `${rota.ad}: her şey dahil en uygun ${tl(fiyat)}. ${secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"}`,
       );
       isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
     }

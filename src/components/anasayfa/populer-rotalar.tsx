@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BolumBasligi } from "@/components/bolum-basligi";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { rotalar } from "@/data/rotalar";
+import { rotaEnUygunFiyatlari } from "@/data/turlar";
 import { geceAraligi, tl } from "@/lib/bicim";
 
 export function PopulerRotalar() {
@@ -11,7 +12,7 @@ export function PopulerRotalar() {
         id="populer-rotalar"
         ust="Rotalar"
         baslik="Popüler rotalar"
-        aciklama="Aynı rotayı düzenleyen acentaları bir arada gör. Kartta rotanın haritası, tur sayısı ve en uygun başlangıç fiyatı var."
+        aciklama="Aynı rotayı düzenleyen acentaları bir arada gör. Kartta rotanın haritası, tur sayısı ve en uygun her şey dahil fiyatı var."
         baglanti={{ href: "/turlar", label: "Tüm turlar" }}
       />
       {/* Telefonda kartlar yana kaydırılır; daha geniş ekranlarda ızgara olur. */}
@@ -42,8 +43,9 @@ export function PopulerRotalar() {
               </p>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{rota.ozet}</p>
               <p className="mt-4 text-sm text-ink-soft">
-                <span className="text-xl font-semibold text-ink">{tl(rota.enDusukFiyat)}</span>
-                ’den başlayan fiyatlarla
+                Her şey dahil yaklaşık{" "}
+                <span className="text-xl font-semibold text-ink">{tl(rotaEnUygunFiyatlari.get(rota.slug) ?? rota.enDusukFiyat)}</span>
+                ’den
               </p>
             </Link>
           </li>
