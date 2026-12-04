@@ -9,7 +9,7 @@ const ilkeler = [
   {
     Ikon: KalkanIkonu,
     baslik: "Belgesi görünen acentalar",
-    metin: "Her ilanda acentanın TÜRSAB belge numarası yazar.",
+    metin: "Her ilanda acentanın Bakanlık belge numarası yazar.",
   },
   {
     Ikon: FisIkonu,
