@@ -5,7 +5,7 @@
 | Sayfa | Adres | Durum |
 | --- | --- | --- |
 | Ana sayfa | `/` | Tasarlandı (örnek veriyle) |
-| Turlar | `/turlar` | Tasarlandı (örnek veriyle) |
+| Turlar | `/turlar` | Tasarlandı (örnek veriyle); [eklemelerin tarifi hazır](sayfalar/turlar.md): rotaya göre gruplu liste, "Ne zaman?" filtresi |
 | Gezilecek yerler | `/yerler`, `/yerler/[yer]` | Yer tutucu; [tarif hazır](sayfalar/yerler.md) |
 | Gezgin notları | `/notlar` | Yer tutucu |
 | Nasıl çalışır | `/nasil-calisir` | Yer tutucu; [tarif hazır](sayfalar/nasil-calisir.md) |
