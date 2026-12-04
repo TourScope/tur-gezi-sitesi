@@ -9,9 +9,9 @@ const BALON_VB = ["Balon", "ATV", "Türk gecesi"];
 
 type Ilan = TurIlani & { duraklar: DurakAnahtari[] };
 
-/** TP-100 / GP-007 / GTKP01: kalkış noktaları ve saatleri birebir aynı (İncirli 21:00, Mecidiyeköy 21:30…). */
+/** Kalkış noktaları ve saatleri birebir aynı olan İstanbul kalkışlı 1 gece programı. */
 const IST_1G_ORTAK = "kapadokya-ist-1-gece-a";
-/** Tourpoly ve Tatilmil aynı kodla (TP-162) satıyor. */
+/** Aynı tur koduyla satılan İstanbul kalkışlı 2 gece programı. */
 const IST_2G_TP162 = "kapadokya-ist-2-gece-tp162";
 
 export const ilanlar: Ilan[] = [

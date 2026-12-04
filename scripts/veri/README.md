@@ -32,7 +32,7 @@ Tahmin tutarları `TAHMINLER` tablosunda, kaynak ve güven düzeyiyle. Güveni "
 
 ## Aynı tur, birden çok acenta
 
-Bazı acentalar aynı programı satıyor. Aynı tur kodu ya da birebir aynı kalkış noktaları ve saatleri görülünce ilanlara aynı `ortakProgram` anahtarı verilir. Şu an iki örnek var: İstanbul kalkışlı 1 gece (Tourpoly, Tatilkaresi, GeziValizi, fiyatlar 4.899 ile 5.249 TL arası) ve TP-162 kodlu 2 gece (Tourpoly, Tatilmil, aynı fiyat).
+Bazı acentalar aynı programı satıyor. Aynı tur kodu ya da birebir aynı kalkış noktaları ve saatleri görülünce ilanlara aynı `ortakProgram` anahtarı verilir. Şu an Kapadokya'da iki ortak program var (anahtarlar `ilanlar.ts` içinde). Kamuya açık belgelerde ve sitede acenta adları "aynı programı satıyor" diye yan yana yazılmaz; site yalnızca "bu tur N acentada" der.
 
 ## Bakım
 
