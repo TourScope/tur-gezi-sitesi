@@ -97,6 +97,17 @@ export function gelecekDonemler(bugun: string): Donem[] {
   return donemler.filter((donem) => donem.bitis >= bugun);
 }
 
+/**
+ * Adreste "en yakın bayram" demek: `/turlar/?zaman=bayram`. Ana sayfadaki "Bayramda" kısayolu bunu kullanır; sayfa
+ * statik olduğu için hangi bayram olduğu derlemede değil, ziyaretçinin gününe göre Turlar sayfasında bulunur.
+ */
+export const EN_YAKIN_BAYRAM = "bayram";
+
+/** Bitmemiş ilk dini bayram (sürüyorsa o); dönem dosyasında yoksa `undefined`. */
+export function enYakinBayram(bugun: string): Donem | undefined {
+  return gelecekDonemler(bugun).find((donem) => donem.cesit === "dini-bayram");
+}
+
 /** Dönemin kalkış aralığı, menüde adın yanında: "8–11 Mar", "29 Ara – 1 Oca". */
 export function donemAraligi(donem: Donem): string {
   const [bas, bit] = [donem.baslangic, donem.bitis].map((t) => new Date(`${t}T12:00:00Z`));
@@ -427,7 +438,9 @@ export function adresiOku(
   if (kalkis && turlar.some((tur) => tur.kalkis === kalkis)) filtreler.kalkis = kalkis;
 
   // Eski bir bağlantıdan geçmiş bir ay ya da bitmiş bir bayram gelirse süzgeç uygulanmaz.
-  const zaman = parametreler.get("zaman");
+  // "bayram" en yakın bayrama çevrilir; adres satırına o bayramın kendi adı yazılır.
+  const zamanParametresi = parametreler.get("zaman");
+  const zaman = zamanParametresi === EN_YAKIN_BAYRAM ? enYakinBayram(bugun)?.id : zamanParametresi;
   if (zaman && gecerliZaman(zaman, bugun)) filtreler.zaman = zaman;
 
   const ulasim = parametreler.get("ulasim");
