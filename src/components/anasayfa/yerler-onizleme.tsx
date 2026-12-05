@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { BolumBasligi } from "@/components/bolum-basligi";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
-import { yerler, type Yer } from "@/data/yerler";
+import { turSayisi, yerler as tumYerler, type Yer } from "@/data/yerler";
 import { yuzdeKonum } from "@/lib/cizim";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/turkiye-harita";
 
-const etiketKaydirma: Record<Yer["etiketYonu"], string> = {
+/** Ana sayfada yalnızca öne çıkan yerler gösterilir; hepsi Gezilecek yerler sayfasında. */
+const yerler = tumYerler.filter((yer) => yer.onecikan);
+
+const etiketKaydirma: Record<NonNullable<Yer["etiketYonu"]>, string> = {
   sag: "translate-x-3 -translate-y-1/2",
   sol: "-translate-x-[calc(100%+0.75rem)] -translate-y-1/2",
   ust: "-translate-x-1/2 -translate-y-[calc(100%+0.6rem)]",
@@ -43,7 +46,7 @@ export function YerlerOnizleme() {
                 href={`/yerler/${yer.slug}`}
                 data-yer={yer.slug}
                 style={yuzdeKonum(yer.konum)}
-                className={`absolute hidden whitespace-nowrap rounded-md bg-surface/95 px-1.5 py-0.5 text-xs font-semibold text-ink shadow-sm ring-1 ring-line transition hover:text-accent sm:block ${etiketKaydirma[yer.etiketYonu]}`}
+                className={`absolute hidden whitespace-nowrap rounded-md bg-surface/95 px-1.5 py-0.5 text-xs font-semibold text-ink shadow-sm ring-1 ring-line transition hover:text-accent sm:block ${etiketKaydirma[yer.etiketYonu ?? "sag"]}`}
               >
                 {yer.ad}
               </Link>
@@ -75,7 +78,7 @@ export function YerlerOnizleme() {
                   </span>
                   <span className="mt-0.5 block truncate text-sm text-ink-soft">{yer.ozet}</span>
                 </span>
-                <span className="shrink-0 text-xs font-semibold text-brand">{yer.turSayisi} tur</span>
+                <span className="shrink-0 text-xs font-semibold text-brand">{turSayisi(yer.slug)} tur</span>
               </Link>
             </li>
           ))}
