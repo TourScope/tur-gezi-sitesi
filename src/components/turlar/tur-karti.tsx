@@ -2,13 +2,52 @@ import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import type { Rota } from "@/data/rotalar";
 import { ulasimAdlari, type Tur } from "@/data/turlar";
 import { tl } from "@/lib/bicim";
+import { tahminiFiyatMi } from "@/lib/tur-aramasi";
 
 const gunAy = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function sonKontrol(gun: number): string {
-  if (gun === 0) return "Bugün kontrol edildi";
-  if (gun === 1) return "Dün kontrol edildi";
-  return `${gun} gün önce kontrol edildi`;
+/** "2026-12-11" tarihini "11 Ara" olarak yazar. */
+export function kisaTarih(tarih: string): string {
+  return gunAy.format(new Date(`${tarih}T12:00:00Z`));
+}
+
+/** Bilginin en son ne zaman kontrol edildiği, kısa hali: "Bugün", "Dün", "3 gün önce". */
+export function kontrolGunu(gun: number): string {
+  if (gun === 0) return "Bugün";
+  if (gun === 1) return "Dün";
+  return `${gun} gün önce`;
+}
+
+export function sonKontrol(gun: number): string {
+  return `${kontrolGunu(gun)} kontrol edildi`;
+}
+
+/** Ücretli öne çıkarılan ilanın etiketi. Sıralamayı değiştirmez; yalnızca hangi ilanın reklam olduğunu söyler. */
+export function ReklamEtiketi() {
+  // Baştaki boşluk ekran okuyucunun acenta adıyla etiketi tek kelime gibi okumaması için.
+  return (
+    <>
+      {" "}
+      <span className="ml-0.5 inline-block rounded border border-line bg-paper px-1.5 align-[1px] text-[10px] font-semibold uppercase leading-4 tracking-wide text-ink-soft">
+        Reklam
+      </span>
+    </>
+  );
+}
+
+/** Her şey dahil fiyat; bizim tahminimizi içeriyorsa önünde "≈", ekran okuyucuda "yaklaşık". */
+export function HerSeyDahilFiyat({ tur }: { tur: Tur }) {
+  return (
+    <>
+      {tahminiFiyatMi(tur) && (
+        <>
+          <span aria-hidden="true">≈ </span>
+          <span className="sr-only">yaklaşık </span>
+        </>
+      )}
+      {tl(tur.herSeyDahil)}
+    </>
+  );
 }
 
 type Props = {
@@ -28,7 +67,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
   const duraklar = rota.duraklar.map((d) => d.ad).join(" › ");
   const kontrol = sonKontrol(tur.sonKontrol);
   // Acentanın fiyatına dahil olmayan kalemleri biz tahmin edip ekliyorsak büyük rakam bizim tahminimizdir.
-  const tahmini = tur.herSeyDahil > tur.fiyat;
+  const tahmini = tahminiFiyatMi(tur);
   return (
     <article
       onMouseEnter={() => onVurgula(tur.rota)}
@@ -60,13 +99,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
       */}
       <div className="min-w-0 sm:px-3.5 sm:pt-3">
         <p className="text-xl font-bold leading-tight tracking-tight text-ink sm:text-[1.4rem]">
-          {tahmini && (
-            <>
-              <span aria-hidden="true">≈ </span>
-              <span className="sr-only">yaklaşık </span>
-            </>
-          )}
-          {tl(tur.herSeyDahil)}
+          <HerSeyDahilFiyat tur={tur} />
           <span className="ml-1.5 text-sm font-normal text-ink-soft">kişi başı</span>
         </p>
         {tahmini ? (
@@ -98,16 +131,17 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
           {duraklar}
         </p>
         <div className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-ink-soft">
-          <p className="min-w-0 truncate">
-            Kalkış: {tur.tarihler.map((t) => gunAy.format(new Date(`${t}T12:00:00Z`))).join(" · ")}
-          </p>
+          <p className="min-w-0 truncate">Kalkış: {tur.tarihler.map(kisaTarih).join(" · ")}</p>
           <p className="shrink-0 sm:hidden">{kontrol}</p>
         </div>
       </div>
 
       {/* Fiyat ve tarih değişebilir: her ilanda son kontrol tarihiyle birlikte bu not durur (docs/DENETIM.md). */}
       <div className="col-span-2 mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-1.5 text-[11px] text-ink-soft sm:mx-3.5 sm:mb-3 sm:mt-3 sm:pt-2">
-        <p className="min-w-0 truncate font-semibold uppercase tracking-wide">{tur.acenta}</p>
+        <p className="min-w-0 truncate font-semibold uppercase tracking-wide">
+          {tur.acenta}
+          {tur.reklam && <ReklamEtiketi />}
+        </p>
         <p className="shrink-0">Fiyatı acentadan teyit et</p>
       </div>
       {/* Kartın tamamı tıklanır: harita bu turun rotasına yakınlaşır. */}
@@ -119,7 +153,8 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <span className="sr-only">
-          {tur.ad}, {tur.acenta}, {tahmini ? "tahmini toplam yaklaşık" : "her şey dahil"} {tl(tur.herSeyDahil)}: rotayı
+          {tur.ad}, {tur.acenta}
+          {tur.reklam ? " (reklam)" : ""}, {tahmini ? "tahmini toplam yaklaşık" : "her şey dahil"} {tl(tur.herSeyDahil)}: rotayı
           haritada göster
         </span>
       </button>

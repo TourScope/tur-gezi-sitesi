@@ -1,6 +1,6 @@
 // Tur arama sayfasının (Turlar) durumu: harita seçimi, filtreler, sıralama ve adres satırı.
 import { bolgeBul, bolgeler, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId } from "@/data/iller";
-import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
+import { rotalar, temaAdlari, type Rota, type Tema } from "@/data/rotalar";
 import { turlar, type Tur } from "@/data/turlar";
 import { uzaklik, yerBul, yerinTurlari, yerler } from "@/data/yerler";
 
@@ -19,7 +19,7 @@ export const sureSecenekleri: { deger: Sure; etiket: string; uyar: (gece: number
 
 export const butceSecenekleri = [10000, 15000, 20000, 30000] as const;
 
-export type Siralama = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "sure" | "tarih";
+export type Siralama = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "sure" | "tarih" | "acenta";
 
 export const siralamaAdlari: Record<Siralama, string> = {
   onerilen: "Önerilen",
@@ -27,7 +27,25 @@ export const siralamaAdlari: Record<Siralama, string> = {
   "fiyat-azalan": "En yüksek fiyat (tahmini toplam)",
   sure: "En kısa süre",
   tarih: "En yakın kalkış",
+  acenta: "En çok acenta",
 };
+
+/**
+ * Liste görünümü: varsayılan olarak her rota tek kart (aynı rotadaki acentalar açılan tabloda yan yana),
+ * "Tek tek göster" ile her tur ayrı kart (`?gorunum=tek`). Tarif: docs/sayfalar/turlar.md, bölüm 1.
+ */
+export type ListeGorunumu = "gruplu" | "tek";
+
+/** Her görünümde seçilebilen sıralamalar (gruplu görünümde fiyat, rotanın en uygun her şey dahil fiyatıdır). */
+export const gorunumSiralamalari: Record<ListeGorunumu, Siralama[]> = {
+  gruplu: ["onerilen", "fiyat-artan", "sure", "acenta"],
+  tek: ["onerilen", "fiyat-artan", "fiyat-azalan", "sure", "tarih"],
+};
+
+/** Görünüm değişince seçili sıralama o görünümde yoksa "Önerilen"e döner. */
+export function gecerliSiralama(siralama: Siralama, gorunum: ListeGorunumu): Siralama {
+  return gorunumSiralamalari[gorunum].includes(siralama) ? siralama : "onerilen";
+}
 
 export type Filtreler = {
   /** Seçili rota (haritadaki fiyat etiketine tıklayınca). */
@@ -83,11 +101,24 @@ export function turlariSuz(secim: Secim, filtreler: Filtreler): Tur[] {
   );
 }
 
+/**
+ * Her şey dahil fiyat bizim tahminimizi içeriyor mu: acentanın fiyatına dahil olmayan kalemleri biz ekledik mi?
+ * Öyleyse rakamın önünde "≈" ve "Tahmini" yazar. (Gerçek veride bu, rakama bakılarak değil `tahminiKalemVar`
+ * alanından okunacak.)
+ */
+export function tahminiFiyatMi(tur: Tur): boolean {
+  return tur.herSeyDahil > tur.fiyat;
+}
+
 export function turlariSirala(liste: Tur[], siralama: Siralama): Tur[] {
   const kopya = [...liste];
   switch (siralama) {
     case "fiyat-artan":
-      return kopya.sort((a, b) => a.herSeyDahil - b.herSeyDahil || a.fiyat - b.fiyat);
+      // Aynı rakamda acentanın kendi fiyatı, tahmin içerenden önce gelir (haritadaki fiyat etiketiyle aynı seçim).
+      return kopya.sort(
+        (a, b) =>
+          a.herSeyDahil - b.herSeyDahil || Number(tahminiFiyatMi(a)) - Number(tahminiFiyatMi(b)) || a.fiyat - b.fiyat,
+      );
     case "fiyat-azalan":
       return kopya.sort((a, b) => b.herSeyDahil - a.herSeyDahil || b.fiyat - a.fiyat);
     case "sure":
@@ -96,6 +127,73 @@ export function turlariSirala(liste: Tur[], siralama: Siralama): Tur[] {
       return kopya.sort((a, b) => a.tarihler[0].localeCompare(b.tarihler[0]) || a.herSeyDahil - b.herSeyDahil);
     default:
       return kopya.sort((a, b) => a.sira - b.sira);
+  }
+}
+
+/** Bir rotanın listede kalan turları ve karşılaştırma kartında yazanlar. */
+export type RotaGrubu = {
+  rota: Rota;
+  /** Her şey dahil fiyata göre sıralı (en uygun en üstte). */
+  turlar: Tur[];
+  acentaSayisi: number;
+  /** En uygun ve en yüksek her şey dahil fiyat. */
+  fiyatAraligi: [number, number];
+  geceAraligi: [number, number];
+  /** En yakın kalkış tarihi (YYYY-AA-GG). */
+  enYakinKalkis: string;
+  /** Kalkış şehirleri, en çok turu olandan başlayarak. */
+  kalkislar: string[];
+};
+
+const rotaSirasi = new Map(rotalar.map((rota, sira) => [rota.slug, sira]));
+
+/**
+ * Listede kalan turları rotaya göre toplar: her rota tek kart. Filtreler önce uygulandığı için acenta sayısı ve
+ * fiyat aralığı yalnızca filtreye uyan turlardan hesaplanır; hiç turu kalmayan rota listede olmaz. Rotası
+ * bilinmeyen tur (tek tek görünümde olduğu gibi) gösterilmez; gerçek veride böyle turlar için tarif ayrı bir kart
+ * istiyor ("Bu tur için karşılaştırma yok"), veri bağlanırken eklenecek.
+ */
+export function rotayaGoreGrupla(liste: Tur[]): RotaGrubu[] {
+  const rotaninTurlari = new Map<string, Tur[]>();
+  for (const tur of liste) {
+    if (!rotaBul.has(tur.rota)) continue;
+    const turlar = rotaninTurlari.get(tur.rota);
+    if (turlar) turlar.push(tur);
+    else rotaninTurlari.set(tur.rota, [tur]);
+  }
+  return [...rotaninTurlari].map(([slug, turlar]): RotaGrubu => {
+    const sirali = turlariSirala(turlar, "fiyat-artan");
+    const sehirler = new Map<string, number>();
+    for (const tur of turlar) sehirler.set(tur.kalkis, (sehirler.get(tur.kalkis) ?? 0) + 1);
+    const geceler = turlar.map((tur) => tur.gece);
+    return {
+      rota: rotaBul.get(slug)!,
+      turlar: sirali,
+      acentaSayisi: new Set(turlar.map((tur) => tur.acenta)).size,
+      fiyatAraligi: [sirali[0].herSeyDahil, sirali[sirali.length - 1].herSeyDahil],
+      geceAraligi: [Math.min(...geceler), Math.max(...geceler)],
+      enYakinKalkis: turlar.map((tur) => tur.tarihler[0]).sort()[0],
+      kalkislar: [...sehirler].sort((a, b) => b[1] - a[1]).map(([sehir]) => sehir),
+    };
+  });
+}
+
+/**
+ * Gruplu görünümün sıralaması. Önerilen: rotalar.ts'deki sıra (ana sayfadaki rota kartlarıyla aynı); fiyat: rotanın en
+ * uygun her şey dahil fiyatı; süre: en kısa turu; acenta: rotada kaç acentanın turu olduğu.
+ */
+export function gruplariSirala(gruplar: RotaGrubu[], siralama: Siralama): RotaGrubu[] {
+  const sira = (g: RotaGrubu) => rotaSirasi.get(g.rota.slug) ?? 0;
+  const kopya = [...gruplar];
+  switch (siralama) {
+    case "fiyat-artan":
+      return kopya.sort((a, b) => a.fiyatAraligi[0] - b.fiyatAraligi[0] || sira(a) - sira(b));
+    case "sure":
+      return kopya.sort((a, b) => a.geceAraligi[0] - b.geceAraligi[0] || a.fiyatAraligi[0] - b.fiyatAraligi[0]);
+    case "acenta":
+      return kopya.sort((a, b) => b.acentaSayisi - a.acentaSayisi || a.fiyatAraligi[0] - b.fiyatAraligi[0]);
+    default:
+      return kopya.sort((a, b) => sira(a) - sira(b));
   }
 }
 
@@ -110,7 +208,7 @@ export type RotaFiyati = { fiyat: number; tahmini: boolean };
 export function rotaFiyatlari(liste: Tur[]): Map<string, RotaFiyati> {
   const fiyatlar = new Map<string, RotaFiyati>();
   for (const tur of liste) {
-    const tahmini = tur.herSeyDahil > tur.fiyat;
+    const tahmini = tahminiFiyatMi(tur);
     const onceki = fiyatlar.get(tur.rota);
     if (!onceki || tur.herSeyDahil < onceki.fiyat || (tur.herSeyDahil === onceki.fiyat && !tahmini)) {
       fiyatlar.set(tur.rota, { fiyat: tur.herSeyDahil, tahmini });
@@ -201,7 +299,7 @@ export function secimAdi(secim: Secim): string {
   return "Türkiye";
 }
 
-export type AramaDurumu = { secim: Secim; filtreler: Filtreler; siralama: Siralama };
+export type AramaDurumu = { secim: Secim; filtreler: Filtreler; siralama: Siralama; listeGorunumu: ListeGorunumu };
 
 /**
  * Adres satırındaki değerleri okur. Ana sayfadaki aramadan `nereye`, rota kartlarından `rota`, yer sayfasından `yer` gelir.
@@ -247,8 +345,9 @@ export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan
   const kalkis = parametreler.get("kalkis");
   if (kalkis && turlar.some((tur) => tur.kalkis === kalkis)) filtreler.kalkis = kalkis;
 
+  const listeGorunumu: ListeGorunumu = parametreler.get("gorunum") === "tek" ? "tek" : "gruplu";
   const sirala = parametreler.get("sirala");
-  const siralama: Siralama = sirala && sirala in siralamaAdlari ? (sirala as Siralama) : "onerilen";
+  const siralama = gecerliSiralama(sirala && sirala in siralamaAdlari ? (sirala as Siralama) : "onerilen", listeGorunumu);
 
   // Arama kutusunda en dar seçim yazar: rota, yer, il ya da bölge (sayfadaki seçimlerle aynı sıra).
   const aranan = filtreler.rota
@@ -258,11 +357,11 @@ export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan
       : secim.tur !== "turkiye"
         ? secimAdi(secim)
         : nereye;
-  return { secim, filtreler, siralama, aranan, bulunamayan };
+  return { secim, filtreler, siralama, listeGorunumu, aranan, bulunamayan };
 }
 
 /** Durumu adres satırına yazılacak hale getirir (paylaşılan bağlantı aynı aramayı açsın). */
-export function adresiYaz({ secim, filtreler, siralama }: AramaDurumu): string {
+export function adresiYaz({ secim, filtreler, siralama, listeGorunumu }: AramaDurumu): string {
   const p = new URLSearchParams();
   if (secim.tur === "il") p.set("nereye", ilKoduylaBul.get(secim.kod)?.ad ?? "");
   if (secim.tur === "bolge") p.set("nereye", secimAdi(secim));
@@ -273,6 +372,7 @@ export function adresiYaz({ secim, filtreler, siralama }: AramaDurumu): string {
   if (filtreler.tema) p.set("tema", filtreler.tema);
   if (filtreler.kalkis) p.set("kalkis", filtreler.kalkis);
   if (siralama !== "onerilen") p.set("sirala", siralama);
+  if (listeGorunumu === "tek") p.set("gorunum", "tek");
   const metin = p.toString();
   return metin ? `?${metin}` : "";
 }

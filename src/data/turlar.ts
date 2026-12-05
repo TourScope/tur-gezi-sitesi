@@ -32,6 +32,10 @@ export type Tur = {
   sonKontrol: number;
   /** "Önerilen" sıralaması için. */
   sira: number;
+  /** Turun acentanın sitesindeki sayfası. Örnek veride yok; gerçek veride ilanın kaynak adresi. */
+  adres?: string;
+  /** Ücretli öne çıkarma. Her zaman "Reklam" etiketiyle gösterilir, sıralamayı değiştirmez. */
+  reklam?: boolean;
 };
 
 /** Uydurma acenta adları: gerçek bir firmayla karışmasın diye harf + tür. */
