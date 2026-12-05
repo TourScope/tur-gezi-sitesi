@@ -16,7 +16,7 @@ type HazirArama = { etiket: string; filtre: Partial<Filtreler> };
 const hazirAramalar: HazirArama[] = [
   // Hangi bayram olduğu Turlar sayfasında ziyaretçinin gününe göre bulunur (ana sayfa derlemede donar).
   { etiket: "Bayramda", filtre: { zaman: EN_YAKIN_BAYRAM } },
-  { etiket: "Hafta sonu", filtre: { sure: "kisa" } },
+  { etiket: "Kısa turlar", filtre: { sure: "kisa" } },
   { etiket: "10.000 TL altı", filtre: { butce: 10000 } },
   { etiket: "Trenle", filtre: { ulasim: "tren" } },
 ];
