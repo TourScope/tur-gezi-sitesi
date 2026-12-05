@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AnaArama } from "@/components/anasayfa/ana-arama";
+import { HazirAramalar } from "@/components/anasayfa/hazir-aramalar";
 import { KapadokyaCizimi } from "@/components/anasayfa/kapadokya-cizimi";
 import { OkIkonu } from "@/components/ikonlar";
 import { rotalar } from "@/data/rotalar";
@@ -25,9 +26,10 @@ export function Kahraman() {
           Türkiye’deki turları tek haritada karşılaştır. Beğendiğin turu acentanın kendi sitesinde incele.
         </p>
         <AnaArama className="mt-8 max-w-2xl" />
+        <HazirAramalar className="mt-3" />
         <Link
           href="/turlar"
-          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline"
         >
           Ya da bütün turları haritada gör
           <OkIkonu className="h-4 w-4" />
