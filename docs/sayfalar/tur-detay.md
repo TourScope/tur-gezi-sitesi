@@ -23,3 +23,15 @@ Durum: **öneri, Emre'nin kararını bekliyor.** Karar verilmeden kodlanmaz. Sah
 - [ ] Reklamlı ilanda "Reklam" etiketi var.
 - [ ] "Turlar'a dön" önceki filtreleri geri getiriyor.
 - [ ] Telefonda fiyat ve düğme alttaki sabit şeritte.
+
+## Uygulama kararları (PR #22, Ürün ve UX kabul etti)
+
+- Büyük rakam her şey dahil tahmini fiyat, acentanın başlangıç fiyatı altında (kartlarla aynı).
+- Bölüm adı "Aynı rotadaki turlar": ilk 5 tur ve bu tur ("Bu tur" etiketiyle); üstünde sıralama cümlesi, sonda "N turun hepsini karşılaştır".
+- Doğrudan açılınca geri bağlantısı "‹ <Rota> turları" ve o rotanın turlarını açar; Turlar'dan gelince "‹ Turlar'a dön" aynı filtrelerle açar.
+- "Bu tur sizin mi? Düzenleyin ya da kaldırın" İletişim'i `?konu=acenta&tur=<tur-id>` ile açar (başvuru tura bağlı gelsin diye); Acentalar için sayfasına giden küçük "Nasıl çalışır?" bağlantısı yanında.
+- Kaydet sağ üstte, kalp ve "Kaydet" yazısı; durum dolu kalple ve ekran okuyucuya basılı bilgisiyle verilir.
+- Özet yalnızca veriden kurulan cümle (kalkış, ulaşım, gece, durak sayısı, dahil olanlar).
+- **Duraklar:** gün bilgisi veride yoksa duraklar günlere dağıtılmaz; "Duraklar (sırayla)" başlığıyla numaralı liste gösterilir. Gün başlığı yalnızca veride gün bilgisi varsa çıkar (uydurma bilgi gösterilmez).
+- Kalkış tarihi bir tatile denk geliyorsa yanında dönem etiketi (dönem dosyasından).
+- Hitap: ziyaretçiye "sen", acentaya "siz".
