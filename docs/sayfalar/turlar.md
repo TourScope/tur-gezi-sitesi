@@ -56,7 +56,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 | Çip | Açılan süzgeç |
 | --- | --- |
 | Bayramda | Ne zaman: en yakın bayram |
-| Hafta sonu | Süre: 1-3 gece |
+| Kısa turlar | Süre: 1-3 gece |
 | 10.000 TL altı | Bütçe: 10.000 TL |
 | Trenle | Ulaşım: Trenle |
 
@@ -66,7 +66,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 ## 4. Yanlış bilgi bildir (F9)
 
 - Açılan karşılaştırma tablosunun ve tek tur kartının altında küçük bir "Yanlış bilgi bildir" bağlantısı.
-- Bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır (bkz. [iletisim.md](iletisim.md)).
+- Tek tur kartındaki bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır. Açılan karşılaştırma tablosu bütün rotaya ait olduğu için onun altındaki bağlantı `?konu=yanlis-bilgi&rota=<slug>` gönderir; konu satırına rota adı yazılır (bkz. [iletisim.md](iletisim.md)).
 
 ## 5. Kaydet (F5'in ilk yarısı)
 
