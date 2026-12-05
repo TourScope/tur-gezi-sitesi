@@ -96,7 +96,7 @@ Ayrıntılar:
 
 Ana sayfadaki popüler rotalar ve gezilecek yerler bölümleriyle tur kartlarındaki küçük haritalar basit SVG çizimler; onların Türkiye sınırı `src/lib/turkiye-harita.ts` içinde. Etkileşimli harita yüklenirken ya da açılamazsa da bu basit harita görünür.
 
-Ana sayfanın arka planındaki gün batımı Kapadokya resmi de kodla çizildi (`src/components/anasayfa/kapadokya-cizimi.tsx`), lisanslı bir fotoğraf değil. İleride gerçek bir fotoğrafla değiştirilebilir.
+Ana sayfanın arka planındaki Türkiye haritası ve üstündeki 14 simge (Ayasofya, Efes, Kapadokya, Nemrut…) de kodla çizildi (`src/components/anasayfa/turkiye-arka-plani.tsx` ve `turkiye-simgeleri.ts`): fotoğraf ya da başkasının çizimi yok. Türkiye sınırı yukarıdaki basit haritanınki, rotalar `src/data/rotalar.ts`'ten.
 
 ## Yayından önce
 
