@@ -36,10 +36,12 @@ Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtres
 
 ## 2. "Ne zaman?" ve Ulaşım filtreleri (F4, F7 için)
 
-- **Ne zaman?** açılır menüsü, iki bölüm: önümüzdeki 12 ay (ay adı ve yıl) ve dönemler: Yılbaşı, Sömestir, Ramazan Bayramı, 23 Nisan, 19 Mayıs, Kurban Bayramı, Yaz tatili. Seçilen ayda ya da dönemde en az bir kalkış tarihi olan turlar kalır.
+- **Ne zaman?** açılır menüsü, iki bölüm: önümüzdeki 12 ay (ay adı ve yıl) ve dönemler: Yılbaşı, Yarıyıl tatili, Ramazan Bayramı, 23 Nisan, 19 Mayıs, Kurban Bayramı, Yaz tatili. Seçilen ayda ya da dönemde en az bir kalkış tarihi olan turlar kalır.
 - **Dönem tarihleri tek bir veri dosyasında** durur (ör. `src/data/donemler.ts`, Harita ve Turlar'ın alanı). Bayram tarihleri Diyanet takviminden, okul dönemleri MEB çalışma takviminden alınır; dosyada her dönemin kaynağı ve kontrol tarihi yazar. Geçmiş dönemler menüde görünmez.
 - **Ulaşım** filtresi: Otobüsle, Uçakla, Trenle (veride zaten var).
 - Telefonda iki filtre de yana kayan düğmeler arasında.
+- **Uygulama kararları (PR #15, Ürün ve UX kabul etti):** "Sömestir" yerine MEB'in resmî adı "Yarıyıl tatili". Aralıklar tatile çıkılan günleri kapsar: bayramlarda arife, okul tatillerinde karne günü dahil; kural menüde tek cümleyle yazar. Yaz tatilinin eylül ucu MEB'in yeni yıl takvimi çıkınca eklenir. Bilgisayarda "Ne zaman?" iki sütunlu panel (solda tatiller tarih aralığıyla, sağda aylar).
+- "Bayramda" çipi (bölüm 3) en yakın bayramı aynı dönem dosyasından okur.
 
 **Kabul ölçütleri:**
 
