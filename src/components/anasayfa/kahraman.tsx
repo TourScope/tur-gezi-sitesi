@@ -18,7 +18,7 @@ export function Kahraman() {
   const serit = {
     "--serit-x": `${aramaSeridiYuzde.ortaX}%`,
     "--serit-y": `${aramaSeridiYuzde.ortaY}%`,
-    "--serit-genislik": `${aramaSeridiYuzde.genislik * 0.9}%`,
+    "--serit-genislik": `${aramaSeridiYuzde.genislik}%`,
   } as CSSProperties;
 
   return (
