@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { MobilMenu } from "@/components/mobil-menu";
+import { KayitliTurlarBaglantisi } from "@/components/turlar/kayitli-turlar-baglantisi";
 import { anaMenu } from "@/lib/site";
 
 export function SiteHeader() {
@@ -23,6 +24,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <KayitliTurlarBaglantisi />
           <Link
             href="/acentalar"
             className="hidden rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand sm:inline-flex"

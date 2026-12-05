@@ -11,9 +11,10 @@ import { TurKarti } from "@/components/turlar/tur-karti";
 import { YerAramasi } from "@/components/turlar/yer-aramasi";
 import { bolgeBul, bolgeler, ilKoduylaBul, type BolgeId } from "@/data/iller";
 import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
-import { kalkisSehirleri, ulasimAdlari, type Ulasim } from "@/data/turlar";
+import { kalkisSehirleri, turlar, ulasimAdlari, type Ulasim } from "@/data/turlar";
 import { turSayisi, yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
+import { kaydiSil, kayitlariTemizle, kayitliIdleriOku } from "@/lib/kayitlar";
 import { site } from "@/lib/site";
 import {
   adresiOku,
@@ -50,6 +51,13 @@ import {
 const SAYFA = 24;
 
 const rotaBul = new Map(rotalar.map((rota) => [rota.slug, rota]));
+const turKimlikleri = new Set(turlar.map((tur) => tur.id));
+
+/**
+ * Aramanın adres satırına en son yazdığı sorgu. Sayfadaki bir bağlantıyla aynı sayfaya başka bir adresle gelinince
+ * (üst menüdeki "Turlar" ya da kalp) sorgu bundan farklı olur ve arama o adresten baştan kurulur.
+ */
+let yazilanSorgu: string | null = null;
 
 /** Telefon ve tablette (geniş ekranda harita ile liste zaten yan yana). */
 const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
@@ -57,8 +65,21 @@ const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
 /**
  * Turlar sayfası, Zillow'un arama sayfası gibi: üstte arama ve filtreler, solda ekranı dolduran Türkiye
  * haritası, sağda tur kartları. Telefonda liste ile harita arasında alttaki düğmeyle geçilir.
+ *
+ * Arama durumunu adres satırına kendisi yazar. Next.js aynı sayfaya başka bir sorguyla gelinince (üst menüdeki
+ * "Turlar" ya da kalp bağlantısı) sayfayı yeniden kurmadığı için, adres aramanın yazmadığı bir sorguya dönünce
+ * arama baştan kurulur.
  */
 export function TurAramasi() {
+  const sorgu = useSearchParams().toString();
+  const [kurulus, setKurulus] = useState({ sorgu, anahtar: 0 });
+  if (sorgu !== kurulus.sorgu) {
+    setKurulus({ sorgu, anahtar: sorgu === yazilanSorgu ? kurulus.anahtar : kurulus.anahtar + 1 });
+  }
+  return <Arama key={kurulus.anahtar} />;
+}
+
+function Arama() {
   const parametreler = useSearchParams();
   /** Ziyaretçinin bugünü: "Ne zaman?" menüsünde geçmiş aylar ve bitmiş tatiller görünmez. */
   const [bugun] = useState(bugunuBul);
@@ -71,6 +92,13 @@ export function TurAramasi() {
   const [siralama, setSiralama] = useState<Siralama>(ilk.siralama);
   /** Gruplu: her rota tek kart, açılınca acentaların karşılaştırması. Tek: her tur ayrı kart. */
   const [listeGorunumu, setListeGorunumu] = useState<ListeGorunumu>(ilk.listeGorunumu);
+  /** Üst menüdeki kalpten gelindi: yalnızca kaydedilen turlar, tek tek görünümde (turlar.md bölüm 5). */
+  const [kayitliGorunum, setKayitliGorunum] = useState(ilk.kayitli ?? false);
+  /**
+   * Kaydedilenler listesindeki turlar: liste açıldığında kayıtlı olanlar. Kalbi boşaltılan tur sayfa yenilenene kadar
+   * listede kalır, yanlışlıkla çıkarılan geri kaydedilebilsin.
+   */
+  const [listedekiKayitlar, setListedekiKayitlar] = useState<string[]>(() => (ilk.kayitli ? kayitliIdleriOku() : []));
   /** Gruplu görünümde açık olan rota kartları, açılış sırasıyla. Adresten rota gelirse o kart açık başlar. */
   const [acikRotalar, setAcikRotalar] = useState<string[]>(() => (ilk.filtreler.rota ? [ilk.filtreler.rota] : []));
   const [aramaMetni, setAramaMetni] = useState(ilk.aranan);
@@ -84,13 +112,21 @@ export function TurAramasi() {
   /** Filtre sırasındaki ilk düğme: yer düğmesi ya da Temizle kalkınca odak buraya geçer. */
   const ilkFiltre = () => filtreSirasiRef.current?.querySelector<HTMLElement>("button");
 
-  const suzulmus = useMemo(() => turlariSuz(secim, filtreler), [secim, filtreler]);
-  const sirali = useMemo(() => turlariSirala(suzulmus, siralama), [suzulmus, siralama]);
+  const suzulmus = useMemo(() => {
+    const hepsi = turlariSuz(secim, filtreler);
+    return kayitliGorunum ? hepsi.filter((tur) => listedekiKayitlar.includes(tur.id)) : hepsi;
+  }, [secim, filtreler, kayitliGorunum, listedekiKayitlar]);
+  /** Kaydedilenler her zaman tek tek gösterilir; sıralama da o görünümün seçeneklerinden olur. */
+  const gorunurListe: ListeGorunumu = kayitliGorunum ? "tek" : listeGorunumu;
+  const gecerliSira = gecerliSiralama(siralama, gorunurListe);
+  const sirali = useMemo(() => turlariSirala(suzulmus, gecerliSira), [suzulmus, gecerliSira]);
   const fiyatlar = useMemo(() => rotaFiyatlari(suzulmus), [suzulmus]);
-  const gruplar = useMemo(() => gruplariSirala(rotayaGoreGrupla(suzulmus), siralama), [suzulmus, siralama]);
+  const gruplar = useMemo(() => gruplariSirala(rotayaGoreGrupla(suzulmus), gecerliSira), [suzulmus, gecerliSira]);
+  /** Kaydedilmiş ama artık sitede olmayan turlar ("Bu tur kaldırıldı"). */
+  const kaldirilanlar = kayitliGorunum ? listedekiKayitlar.filter((id) => !turKimlikleri.has(id)) : [];
   /** Haritada öne çıkan rota: üstüne gelinen kart yoksa en son açılan rota kartı. */
   const sonAcikRota =
-    listeGorunumu === "gruplu" ? ([...acikRotalar].reverse().find((slug) => fiyatlar.has(slug)) ?? null) : null;
+    gorunurListe === "gruplu" ? ([...acikRotalar].reverse().find((slug) => fiyatlar.has(slug)) ?? null) : null;
   const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
   const seciliYer = filtreler.yer ? yerBul.get(filtreler.yer) : undefined;
   /** Rota seçimi kalkınca arama kutusunda kalan yazı: yer, il ya da bölge adı. */
@@ -98,12 +134,10 @@ export function TurAramasi() {
 
   // Arama adres satırına yazılır: sayfa yenilenince ya da bağlantı paylaşılınca aynı arama açılır.
   useEffect(() => {
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${adresiYaz({ secim, filtreler, siralama, listeGorunumu })}`,
-    );
-  }, [secim, filtreler, siralama, listeGorunumu]);
+    const yeni = adresiYaz({ secim, filtreler, siralama, listeGorunumu, kayitli: kayitliGorunum });
+    yazilanSorgu = yeni.replace(/^\?/, "");
+    window.history.replaceState(null, "", `${window.location.pathname}${yeni}`);
+  }, [secim, filtreler, siralama, listeGorunumu, kayitliGorunum]);
 
   // Haritada il ya da bölge seçmek yeni bir arama gibidir: rota ve yer seçimi kalkar.
   const secimiDegistir = (yeni: Secim) => {
@@ -173,6 +207,24 @@ export function TurAramasi() {
     if (acilacak && !darEkran()) setKameraIstegi((onceki) => ({ slug, sayac: (onceki?.sayac ?? 0) + 1 }));
   };
 
+  /** Kaydedilenlerden bütün turlara döner; seçili filtreler kalır. */
+  const kayitlidanCik = () => {
+    setKayitliGorunum(false);
+    setGosterilen(SAYFA);
+  };
+
+  const listeyiTemizle = () => {
+    kayitlariTemizle();
+    setListedekiKayitlar([]);
+    odakBostaKalirsa(() => listeBasligiRef.current);
+  };
+
+  const kaldirilaniCikar = (id: string) => {
+    kaydiSil(id);
+    setListedekiKayitlar((liste) => liste.filter((x) => x !== id));
+    odakBostaKalirsa(() => listeBasligiRef.current);
+  };
+
   const gorunumDegistir = (yeni: ListeGorunumu) => {
     setListeGorunumu(yeni);
     // İki görünümün sıralama seçenekleri farklı: diğerinde olmayan seçim "Önerilen"e döner.
@@ -188,13 +240,15 @@ export function TurAramasi() {
     }
   };
 
-  const baslik = seciliRota
-    ? `${seciliRota.ad} turları`
-    : seciliYer
-      ? `${seciliYer.ad} turları`
-      : secim.tur === "turkiye"
-        ? "Türkiye’deki turlar"
-        : `${secimAdi(secim)} turları`;
+  const baslik = kayitliGorunum
+    ? "Kaydedilen turlar"
+    : seciliRota
+      ? `${seciliRota.ad} turları`
+      : seciliYer
+        ? `${seciliYer.ad} turları`
+        : secim.tur === "turkiye"
+          ? "Türkiye’deki turlar"
+          : `${secimAdi(secim)} turları`;
   const filtreVar =
     secim.tur !== "turkiye" || Object.values(filtreler).some((deger) => deger !== null) || aramaMetni !== "";
   const seciliIl = secim.tur === "il" ? ilKoduylaBul.get(secim.kod) : undefined;
@@ -473,6 +527,28 @@ export function TurAramasi() {
             >
               {baslik}
             </h1>
+            {/* Kaydedilenler: liste yalnızca bu tarayıcıda durur (hesap yok, sunucuya gitmez). */}
+            {kayitliGorunum && (
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+                <p>Yalnızca bu tarayıcıda saklanır, hesap gerekmez.</p>
+                {listedekiKayitlar.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={listeyiTemizle}
+                    className="inline-flex min-h-6 items-center font-semibold text-accent underline-offset-2 hover:underline"
+                  >
+                    Listeyi temizle
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={kayitlidanCik}
+                  className="inline-flex min-h-6 items-center font-semibold text-brand underline-offset-2 hover:underline"
+                >
+                  Bütün turlar
+                </button>
+              </div>
+            )}
             {/* Yer sayfasından gelince: listenin neye göre süzüldüğü ve yer sayfasına dönüş. */}
             {seciliYer && (
               <p className="mt-0.5 text-sm text-ink-soft">
@@ -494,6 +570,7 @@ export function TurAramasi() {
                 {/* Gruplu (varsayılan) ile tek tek tur kartları arasında geçiş; seçim adrese yazılır (?gorunum=tek). */}
                 <button
                   type="button"
+                  hidden={kayitliGorunum}
                   role="switch"
                   aria-checked={listeGorunumu === "tek"}
                   onClick={() => gorunumDegistir(listeGorunumu === "tek" ? "gruplu" : "tek")}
@@ -517,11 +594,11 @@ export function TurAramasi() {
                   {/* Telefonda yer kalsın diye "Sırala" yazısı yalnızca ekran okuyucuya söylenir. */}
                   <span className="sr-only sm:not-sr-only">Sırala</span>
                   <select
-                    value={siralama}
+                    value={gecerliSira}
                     onChange={(olay) => setSiralama(olay.target.value as Siralama)}
                     className="min-w-0 max-w-[12.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none sm:max-w-none"
                   >
-                    {gorunumSiralamalari[listeGorunumu].map((s) => (
+                    {gorunumSiralamalari[gorunurListe].map((s) => (
                       <option key={s} value={s}>
                         {siralamaAdlari[s]}
                       </option>
@@ -558,7 +635,7 @@ export function TurAramasi() {
               </div>
             )}
 
-            {sirali.length > 0 && listeGorunumu === "gruplu" ? (
+            {sirali.length > 0 && gorunurListe === "gruplu" ? (
               <ul className="mt-4 flex flex-col gap-3 sm:gap-4">
                 {gruplar.map((grup) => (
                   <li key={grup.rota.slug}>
@@ -573,8 +650,26 @@ export function TurAramasi() {
                   </li>
                 ))}
               </ul>
-            ) : sirali.length > 0 ? (
+            ) : sirali.length > 0 || kaldirilanlar.length > 0 ? (
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))]">
+                {/* Kaydedilmiş ama artık sitede olmayan tur: tek tıkla listeden çıkar. */}
+                {kaldirilanlar.map((id) => (
+                  <li key={id}>
+                    <div className="flex h-full flex-col items-start gap-1 rounded-xl border border-dashed border-line bg-paper p-4">
+                      <p className="font-semibold text-ink">Bu tur kaldırıldı</p>
+                      <p className="text-sm text-ink-soft">
+                        Acenta bu turu artık yayınlamıyor ya da tarihleri bitti.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => kaldirilaniCikar(id)}
+                        className="mt-2 rounded-lg border border-ink px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white"
+                      >
+                        Listeden çıkar
+                      </button>
+                    </div>
+                  </li>
+                ))}
                 {sirali.slice(0, gosterilen).map((tur) => {
                   const rota = rotaBul.get(tur.rota);
                   if (!rota) return null;
@@ -593,30 +688,54 @@ export function TurAramasi() {
               </ul>
             ) : (
               <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-                <p className="font-semibold text-ink">
-                  {seciliYer && turSayisi(seciliYer.slug) === 0
-                    ? `Şu an rotasında ${seciliYer.ad} olan tur yok.`
-                    : "Bu seçime uyan tur yok."}
-                </p>
-                <p className="mt-1 text-sm text-ink-soft">
-                  {seciliYer && turSayisi(seciliYer.slug) === 0
-                    ? "Yer sayfasında turu olan en yakın yeri bulabilirsin."
-                    : "Filtreleri gevşetmeyi ya da haritada başka bir ili seçmeyi dene."}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    hepsiniTemizle();
-                    odakBostaKalirsa(() => listeBasligiRef.current);
-                  }}
-                  className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
-                >
-                  Bütün turları göster
-                </button>
+                {kayitliGorunum && listedekiKayitlar.length === 0 ? (
+                  <>
+                    <p className="font-semibold text-ink">Kaydettiğin tur yok.</p>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      Beğendiğin turun kalbine dokun, burada görünsün. Liste yalnızca bu tarayıcıda durur.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        kayitlidanCik();
+                        hepsiniTemizle();
+                        odakBostaKalirsa(() => listeBasligiRef.current);
+                      }}
+                      className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                    >
+                      Bütün turları göster
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold text-ink">
+                      {kayitliGorunum
+                        ? "Kaydettiğin turlardan bu seçime uyan yok."
+                        : seciliYer && turSayisi(seciliYer.slug) === 0
+                          ? `Şu an rotasında ${seciliYer.ad} olan tur yok.`
+                          : "Bu seçime uyan tur yok."}
+                    </p>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      {seciliYer && turSayisi(seciliYer.slug) === 0
+                        ? "Yer sayfasında turu olan en yakın yeri bulabilirsin."
+                        : "Filtreleri gevşetmeyi ya da haritada başka bir ili seçmeyi dene."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hepsiniTemizle();
+                        odakBostaKalirsa(() => listeBasligiRef.current);
+                      }}
+                      className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                    >
+                      {kayitliGorunum ? "Filtreleri temizle" : "Bütün turları göster"}
+                    </button>
+                  </>
+                )}
               </div>
             )}
 
-            {listeGorunumu === "tek" && sirali.length > gosterilen && (
+            {gorunurListe === "tek" && sirali.length > gosterilen && (
               <div className="mt-6 text-center">
                 <button
                   type="button"

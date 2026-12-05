@@ -380,7 +380,14 @@ export function secimAdi(secim: Secim): string {
   return "Türkiye";
 }
 
-export type AramaDurumu = { secim: Secim; filtreler: Filtreler; siralama: Siralama; listeGorunumu: ListeGorunumu };
+export type AramaDurumu = {
+  secim: Secim;
+  filtreler: Filtreler;
+  siralama: Siralama;
+  listeGorunumu: ListeGorunumu;
+  /** Yalnızca kaydedilen turlar (`?kayitli=1`, üst menüdeki kalp). */
+  kayitli?: boolean;
+};
 
 /**
  * Adres satırındaki değerleri okur. Ana sayfadaki aramadan `nereye`, rota kartlarından `rota`, yer sayfasından `yer` gelir.
@@ -458,7 +465,8 @@ export function adresiOku(
       : secim.tur !== "turkiye"
         ? secimAdi(secim)
         : nereye;
-  return { secim, filtreler, siralama, listeGorunumu, aranan, bulunamayan };
+  const kayitli = parametreler.get("kayitli") === "1";
+  return { secim, filtreler, siralama, listeGorunumu, kayitli, aranan, bulunamayan };
 }
 
 /** "Yanlış bilgi bildir" bağlantısıyla gelinen tur ya da rota (İletişim sayfası için, docs/sayfalar/iletisim.md). */
@@ -484,8 +492,9 @@ export function bildirilenTur(parametreler: URLSearchParams): BildirilenTur | nu
 }
 
 /** Durumu adres satırına yazılacak hale getirir (paylaşılan bağlantı aynı aramayı açsın). */
-export function adresiYaz({ secim, filtreler, siralama, listeGorunumu }: AramaDurumu): string {
+export function adresiYaz({ secim, filtreler, siralama, listeGorunumu, kayitli = false }: AramaDurumu): string {
   const p = new URLSearchParams();
+  if (kayitli) p.set("kayitli", "1");
   if (secim.tur === "il") p.set("nereye", ilKoduylaBul.get(secim.kod)?.ad ?? "");
   if (secim.tur === "bolge") p.set("nereye", secimAdi(secim));
   if (filtreler.yer) p.set("yer", filtreler.yer);

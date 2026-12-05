@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
+import { KaydetDugmesi } from "@/components/turlar/kaydet-dugmesi";
 import type { Rota } from "@/data/rotalar";
 import { ulasimAdlari, type Tur } from "@/data/turlar";
 import { tl } from "@/lib/bicim";
@@ -117,7 +118,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         <span className="absolute left-2.5 top-2.5 hidden rounded-md bg-surface/95 px-2 py-1 text-xs font-semibold text-ink shadow-sm sm:block">
           {kontrol}
         </span>
-        <span className="absolute right-2.5 top-2.5 hidden rounded-md bg-ink/85 px-2 py-1 text-xs font-semibold text-white sm:block">
+        <span className="absolute bottom-2.5 right-2.5 hidden rounded-md bg-ink/85 px-2 py-1 text-xs font-semibold text-white sm:block">
           {rota.kisaAd}
         </span>
       </div>
@@ -128,7 +129,8 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         acentanın teklifi gibi okunmasın (Denetim ve Araştırma, ön değerlendirme).
       */}
       <div className="min-w-0 sm:px-3.5 sm:pt-3">
-        <p className="text-xl font-bold leading-tight tracking-tight text-ink sm:text-[1.4rem]">
+        {/* Telefonda sağ üst köşede kalp düğmesi var: büyük rakam onun altına girmesin. */}
+        <p className="pr-10 text-xl font-bold leading-tight tracking-tight text-ink sm:pr-0 sm:text-[1.4rem]">
           <HerSeyDahilFiyat tur={tur} />
           <span className="ml-1.5 text-sm font-normal text-ink-soft">kişi başı</span>
         </p>
@@ -188,6 +190,8 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
           haritada göster
         </span>
       </button>
+      {/* Kalp: telefonda kartın, geniş ekranda haritanın sağ üst köşesinde; kartı kaplayan düğmenin önünde. */}
+      <KaydetDugmesi tur={tur} className="absolute right-2.5 top-2.5 z-10" />
       {/*
         Kartı kaplayan düğmenin önünde durur (z-10), kendi başına tıklanır. Sayfa sırasında düğmeden sonra gelir: Tab
         önce kartın kendisine, sonra bu bağlantıya uğrar.
