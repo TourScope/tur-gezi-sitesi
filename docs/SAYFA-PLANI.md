@@ -21,7 +21,7 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 1. **Tasarım şeridi:** “örnek veri” uyarısı. Yayından önce kalkacak.
 2. **Üst menü:** logo, Turlar, Gezilecek yerler, Gezgin notları, Nasıl çalışır, Acentalar için. Telefonda “Menü” düğmesi.
 3. **Karşılama (Zillow'un ana sayfası gibi):** tam genişlikte gün batımı Kapadokya resmi (kodla çizildi), büyük başlık ve tek bir büyük arama çubuğu (“Nereye gitmek istersin?”).
-   - Yazdıkça il, bölge, rota ve gezilecek yer önerilir. Seçince Turlar sayfası o seçimle açılır (bir gezilecek yer seçilirse bulunduğu ille).
+   - Yazdıkça il, bölge, rota ve gezilecek yer önerilir. Seçince Turlar sayfası o seçimle açılır (sayfası olan bir gezilecek yer seçilirse o yere uğrayan turlarla, `?yer=<slug>`; sayfası olmayan bir durak seçilirse bulunduğu ille).
    - Altında “Ya da bütün turları haritada gör” bağlantısı.
    - Harita ana sayfada değil, Turlar sayfasında.
 4. **Güven şeridi:** satış yapmıyoruz, belgesi görünen acentalar, her şey dahil fiyat, son kontrol tarihi.
@@ -41,6 +41,7 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 - **Kart:** rotanın küçük haritası; büyük rakam kişi başı her şey dahil tahmini fiyat, altında acentanın başlangıç fiyatı; gece sayısı, kalkış şehri, ulaşım, durak adları tek satırda, sıradaki kalkış tarihleri, acenta adı ve son kontrol. Telefonda yatay, kısa kart. Karta tıklayınca harita rotaya yakınlaşır. Haritadaki fiyat etiketleri de her şey dahil fiyatı gösterir.
 - **Sıralama:** önerilen, her şey dahil fiyat (önce en uygun ya da en yüksek), süre, en yakın kalkış.
 - **Adres:** arama ve filtreler adrese yazılır, paylaşılan adres aynı görünümü açar.
+- **Yer süzgeci:** `?yer=<slug>` adresi listeyi o gezilecek yere uğrayan turlara indirir, haritayı o yerin rotalarına yakınlaştırır. Yer sayfasındaki "N turu haritada gör" bu adresi açar.
 - **Telefonda:** önce liste; alttaki “Haritada gör” düğmesiyle harita tam ekran açılır.
 - **Sonra:** tarih filtresi, fiyata dahil olanlara göre filtre, haritayı kaydırınca listenin de değişmesi, her tur için ayrı sayfa.
 

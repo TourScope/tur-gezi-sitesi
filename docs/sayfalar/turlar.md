@@ -4,6 +4,12 @@ Sahibi: Harita ve Turlar ekibi. Bugünkü hali PR #3 ile geldi (Zillow düzeni: 
 
 Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı, 5) kaydet. Her biri ayrı PR olabilir.
 
+## 0. Yer süzgeci ve aramada yer seçimi
+
+- `?yer=<slug>` adresi listeyi o gezilecek yere uğrayan turlara indirir, haritayı o yerin rotalarına yakınlaştırır (PR #13). Gruplu görünümde de aynı süzgeç geçerli.
+- Ana sayfadaki büyük aramada ve Turlar'daki aramada sayfası olan bir gezilecek yer (ör. Göbeklitepe) seçilince doğrudan `?yer=<slug>` açılır. Sayfası olmayan duraklar (ör. Tuz Gölü) eskisi gibi bulunduğu ille açılır.
+- Seçili yer filtre çubuğunda kaldırılabilir bir çip olarak görünür ("Göbeklitepe ✕").
+
 ## 1. Rotaya göre gruplu liste (F1)
 
 **Neden:** aynı rotayı yapan acentaların kartları birbirinin aynısı görünüyor; sitenin asıl işi olan "bir rota, çok acenta" karşılaştırması bugün yalnızca ana sayfadaki örnek tabloda var.
