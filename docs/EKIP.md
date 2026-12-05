@@ -26,7 +26,7 @@ Ekipler kendi aralarında konuşur ve karar verir; fikirleri Emre'den beklemez. 
 | `src/app/notlar/`, `src/components/notlar/`, `src/data/notlar.ts`, `src/components/anasayfa/notlar-onizleme.tsx` | Gezgin notları |
 | `src/app/nasil-calisir/`, `acentalar/`, `iletisim/`, `kullanim-sartlari/`, `kvkk/`, `cerezler/`, `not-found.tsx`, `src/components/anasayfa/guven-seridi.tsx`, `nasil-calisir.tsx`, `acenta-cagrisi.tsx` | Bilgi sayfaları |
 | `src/app/layout.tsx`, `page.tsx`, `globals.css`, `icon.svg`, `src/lib/site.ts`, `src/lib/bicim.ts`, `src/components/` kökündeki ortak parçalar, `src/components/ui/`, `src/types/`, `docs/TASARIM.md` | Çekirdek ve tasarım sistemi |
-| `src/lib/tipler/`, `scripts/veri/` | Veri |
+| `src/lib/tipler/`, `scripts/veri/`, `src/data/ilanlar/` | Veri |
 | `src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/seo.ts` | İçerik ve SEO |
 | `tests/`, `playwright.config.ts`, `docs/DENETIM.md` | Denetim (başka dosyayı değiştirmez) |
 | `.github/`, `next.config.ts`, `eslint.config.mjs`, `tsconfig.json`, `scripts/harita-iscisi.mjs`, `package.json`, `package-lock.json` | Yayın ve operasyon (açılana kadar Çekirdek) |
