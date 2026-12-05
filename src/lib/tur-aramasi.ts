@@ -2,7 +2,7 @@
 import { bolgeBul, bolgeler, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId } from "@/data/iller";
 import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
 import { turlar, type Tur } from "@/data/turlar";
-import { yerBul, yerinTurlari, yerler } from "@/data/yerler";
+import { uzaklik, yerBul, yerinTurlari, yerler } from "@/data/yerler";
 
 /** Haritada neyin seçili olduğu: bütün Türkiye, bir bölge ya da bir il. */
 export type Secim = { tur: "turkiye" } | { tur: "bolge"; bolge: BolgeId } | { tur: "il"; kod: number };
@@ -128,12 +128,15 @@ export function sadelestir(metin: string): string {
     .trim();
 }
 
-/** Arama kutusundaki bir öneri: il, bölge, rota ya da bir yer (yer seçilince ili seçilir). */
+/**
+ * Arama kutusundaki bir öneri: il, bölge, rota ya da bir yer. Sayfası olan bir gezilecek yer (`slug`) seçilince
+ * o yere uğrayan turlar (`?yer=`), sayfası olmayan bir durak (ör. Tuz Gölü) seçilince bulunduğu il açılır.
+ */
 export type Oneri =
   | { tur: "il"; ad: string; ek: string; kod: number }
   | { tur: "bolge"; ad: string; ek: string; bolge: BolgeId }
   | { tur: "rota"; ad: string; ek: string; slug: string }
-  | { tur: "yer"; ad: string; ek: string; kod: number };
+  | { tur: "yer"; ad: string; ek: string; kod: number; slug?: string };
 
 const ONERILER: Oneri[] = (() => {
   const liste: Oneri[] = [];
@@ -147,15 +150,22 @@ const ONERILER: Oneri[] = (() => {
     liste.push({ tur: "rota", ad: rota.ad, ek: `Rota · ${rota.turSayisi} tur`, slug: rota.slug });
   }
   const eklenenYerler = new Set<string>();
-  const yerEkle = (ad: string, ilAdi: string) => {
+  const yerEkle = (ad: string, ilAdi: string, slug?: string) => {
     const il = ilAdiylaBul.get(ilAdi);
     const anahtar = sadelestir(ad);
     if (!il || eklenenYerler.has(anahtar) || iller.some((i) => sadelestir(i.ad) === anahtar)) return;
     eklenenYerler.add(anahtar);
-    liste.push({ tur: "yer", ad, ek: il.ad, kod: il.kod });
+    liste.push({ tur: "yer", ad, ek: il.ad, kod: il.kod, slug });
   };
-  for (const yer of yerler) yerEkle(yer.ad, yer.il);
-  for (const rota of rotalar) for (const durak of rota.duraklar) yerEkle(durak.ad, durak.il);
+  for (const yer of yerler) yerEkle(yer.ad, yer.il, yer.slug);
+  // Bir gezilecek yerin üstündeki durak ayrıca önerilmez: "Efes" durağı "Efes Antik Kenti" ile aynı yer;
+  // "efes" yazınca o yer zaten önerilir ve seçilince yer süzgeci açılır.
+  for (const rota of rotalar) {
+    for (const durak of rota.duraklar) {
+      if (yerler.some((yer) => uzaklik(yer.konum, durak.konum) < 3)) continue;
+      yerEkle(durak.ad, durak.il);
+    }
+  }
   return liste;
 })();
 
@@ -206,6 +216,7 @@ export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan
   if (nereye) {
     const oneri = metniCoz(nereye);
     if (!oneri) bulunamayan = nereye;
+    else if (oneri.tur === "yer" && oneri.slug) filtreler.yer = oneri.slug;
     else if (oneri.tur === "il" || oneri.tur === "yer") secim = { tur: "il", kod: oneri.kod };
     else if (oneri.tur === "bolge") secim = { tur: "bolge", bolge: oneri.bolge };
     else filtreler.rota = oneri.slug;
@@ -264,4 +275,16 @@ export function adresiYaz({ secim, filtreler, siralama }: AramaDurumu): string {
   if (siralama !== "onerilen") p.set("sirala", siralama);
   const metin = p.toString();
   return metin ? `?${metin}` : "";
+}
+
+/**
+ * Tıklanan düğme kendini kaldırınca ya da gizlenince (yer düğmesi, Temizle, haritadaki çarpılı yazı) odak
+ * sayfanın başına düşmesin: sayfa yeniden çizildikten sonra odak boşta kaldıysa verilen öğeye taşınır.
+ */
+export function odakBostaKalirsa(hedef: () => HTMLElement | null | undefined): void {
+  requestAnimationFrame(() => {
+    const etkin = document.activeElement;
+    const bosta = !etkin || etkin === document.body || (etkin instanceof HTMLElement && etkin.checkVisibility?.() === false);
+    if (bosta) hedef()?.focus({ preventScroll: true });
+  });
 }

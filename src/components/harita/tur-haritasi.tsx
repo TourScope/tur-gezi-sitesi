@@ -23,7 +23,7 @@ import {
   type Kutu,
   type Yerlesim,
 } from "@/lib/harita-verisi";
-import { secimAdi, type RotaFiyati, type Secim } from "@/lib/tur-aramasi";
+import { odakBostaKalirsa, secimAdi, type RotaFiyati, type Secim } from "@/lib/tur-aramasi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -140,6 +140,7 @@ export function TurHaritasi({
   const router = useRouter();
   const kapRef = useRef<HTMLDivElement>(null);
   const ipucuRef = useRef<HTMLDivElement>(null);
+  const yerlerDugmesiRef = useRef<HTMLButtonElement>(null);
   const haritaRef = useRef<MaplibreHaritasi | null>(null);
   const veriRef = useRef<HaritaVerisi | null>(null);
   const yerlesimlerRef = useRef<Yerlesim[]>([]);
@@ -661,10 +662,12 @@ export function TurHaritasi({
         ? secimAdi(secim)
         : null;
   // Haritadaki seçimi kaldırma sırası (çarpı düğmesi ve Esc): önce rota, sonra yer, sonra il ya da bölge.
+  // Çarpılı yazı ya da odaktaki fiyat etiketi kaybolursa odak "Gezilecek yerler" düğmesine geçer, sayfanın başına düşmez.
   const secimiKaldir = () => {
     if (seciliRota) onRotaSec(null);
     else if (seciliYer) onYerKaldir();
     else if (secim.tur !== "turkiye") onSecim({ tur: "turkiye" });
+    odakBostaKalirsa(() => yerlerDugmesiRef.current);
   };
 
   return (
@@ -708,6 +711,7 @@ export function TurHaritasi({
           </p>
         )}
         <button
+          ref={yerlerDugmesiRef}
           type="button"
           aria-pressed={yerlerAcik}
           onClick={() => setYerlerAcik((acik) => !acik)}
