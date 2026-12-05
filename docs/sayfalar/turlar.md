@@ -56,7 +56,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 | Çip | Açılan süzgeç |
 | --- | --- |
 | Bayramda | Ne zaman: en yakın bayram |
-| Hafta sonu | Süre: 1-3 gece |
+| Kısa turlar | Süre: 1-3 gece |
 | 10.000 TL altı | Bütçe: 10.000 TL |
 | Trenle | Ulaşım: Trenle |
 
@@ -66,7 +66,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 ## 4. Yanlış bilgi bildir (F9)
 
 - Açılan karşılaştırma tablosunun ve tek tur kartının altında küçük bir "Yanlış bilgi bildir" bağlantısı.
-- Bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır (bkz. [iletisim.md](iletisim.md)).
+- Tek tur kartındaki bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır. Açılan karşılaştırma tablosu bütün rotaya ait olduğu için onun altındaki bağlantı `?konu=yanlis-bilgi&rota=<slug>` gönderir; konu satırına rota adı yazılır (bkz. [iletisim.md](iletisim.md)).
 
 ## 5. Kaydet (F5'in ilk yarısı)
 
@@ -75,6 +75,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 - Hesap yok. Kayıt tarayıcının yerel deposunda (localStorage) durur.
 - **Araştırma'nın şartları (ön değerlendirme):** yalnızca tur kimlikleri tutulur; kişisel veri tutulmaz ve hiçbir sunucuya gönderilmez; listenin başında "Listeyi temizle" düğmesi var; ziyaretçinin kendi kullandığı, kesinlikle gerekli bir özellik olduğu için onay bandı gerekmez. Çerez politikasına bunu anlatan bir satır eklenir (Bilgi sayfaları ekibi).
 - Kaydedilen tur artık yoksa listede "Bu tur kaldırıldı" diye görünür ve tek tıkla listeden çıkar.
+- **Uygulama kararları (PR #21, Ürün ve UX kabul etti):** kalp tek tur kartında sağ üst köşede, karşılaştırma satırında "İncele"nin solunda; dolu/boş kalp, üstüne gelince "Kaydet" / "Kaydedildi". Üst menüde sayı 0 iken yalnızca boş kalp. Kaydedilenler görünümünde başlık "Kaydedilen turlar", "Yalnızca bu tarayıcıda saklanır, hesap gerekmez." notu, "Listeyi temizle" ve "Bütün turlar"; filtre, sıralama ve harita yalnızca kaydedilenler içinde çalışır. Kalbi boşaltılan tur sayfa yenilenene kadar listede kalır (geri alınabilsin). Kaldırılan tur: "Bu tur kaldırıldı. Acenta bu turu artık yayınlamıyor ya da tarihleri bitti." ve "Listeden çıkar". Boş liste: "Kaydettiğin tur yok. Beğendiğin turun kalbine dokun, burada görünsün."
 
 **Kabul ölçütleri:**
 
