@@ -45,4 +45,5 @@ Bazı acentalar aynı programı satıyor. Aynı tur kodu ya da birebir aynı kal
 
 - Son kontrolü 14 günü geçen ilan, denetim betiğinde uyarı verir; yeniden bakılır ya da kaldırılır.
 - Bakanlık sorgusu ayda bir yenilenir.
+- Her yıl 1 Ocak'ta yurt dışı çıkış harcı (`YURT_DISI_CIKIS_HARCI`) ve Müzekart ücreti Resmî Gazete / Bakanlık duyurusuna göre güncellenir.
 - "Bu tur sizin mi?" ile gelen kaldırma isteği 48 saat içinde `durum: "kaldirildi"` yapılır.

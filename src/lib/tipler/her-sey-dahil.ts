@@ -21,10 +21,10 @@ export const VARSAYILAN_TAHMIN: TahminTablosu = {
   milliPark: { tutar: 150, kaynak: "Milli park ve vadi girişleri (ör. Göreme Tarihi Milli Parkı), ekip tahmini; DKMP tarifesinden doğrulanacak", guven: "dusuk" },
 };
 
-/** Yurt dışına geçen turlarda yolcunun ödediği çıkış harcı (TL). Kaynak: acenta sayfaları, Aralık 2026. */
+/** Yurt dışına geçen turlarda yolcunun ödediği çıkış harcı (TL). Her yıl 1 Ocak'ta değişir; güncelleyin. */
 export const YURT_DISI_CIKIS_HARCI: Tahmin = {
   tutar: 1250,
-  kaynak: "Yurt dışı çıkış harcı, Karadeniz–Batum turu sayfalarında 1.250 TL (Aralık 2026). Zorunlu yurt dışı sağlık sigortası eklenmedi.",
+  kaynak: "Yurt Dışına Çıkış Harcı Uygulama Genel Tebliğinde Değişiklik Yapılmasına Dair Tebliğ (Seri No: 1), Resmî Gazete 31.12.2025, sayı 33124 (5. mük.): 2026 için 1.250 TL. Zorunlu yurt dışı sağlık sigortası eklenmedi.",
   guven: "orta",
 };
 
