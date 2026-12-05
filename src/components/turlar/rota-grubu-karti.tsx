@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
+import { KaydetDugmesi } from "@/components/turlar/kaydet-dugmesi";
 import { AsagiIkonu, YonlendirIkonu } from "@/components/ikonlar";
 import {
   HerSeyDahilFiyat,
@@ -259,7 +260,7 @@ function KarsilastirmaTablosu({ grup }: { grup: RotaGrubu }) {
             Son kontrol
           </th>
           <th scope="col" className="py-2 pl-2 pr-3">
-            <span className="sr-only">Acentanın sayfası</span>
+            <span className="sr-only">Kaydet ve acentanın sayfası</span>
           </th>
         </tr>
       </thead>
@@ -286,7 +287,10 @@ function KarsilastirmaTablosu({ grup }: { grup: RotaGrubu }) {
             <td className={`${hucre} whitespace-nowrap`}>{kisaTarih(tur.tarihler[0])}</td>
             <td className={`${hucre} whitespace-nowrap text-xs leading-5 text-ink-soft`}>{kontrolGunu(tur.sonKontrol)}</td>
             <td className="py-2 pl-2 pr-3 text-right">
-              <AcentaBaglantisi tur={tur} kisa />
+              <div className="flex items-center justify-end gap-1">
+                <KaydetDugmesi tur={tur} bicim="satir" />
+                <AcentaBaglantisi tur={tur} kisa />
+              </div>
             </td>
           </tr>
         ))}
@@ -332,7 +336,10 @@ function KarsilastirmaSatirlari({ grup }: { grup: RotaGrubu }) {
           </p>
           <div className="col-span-2 mt-1.5 flex items-center justify-between gap-3">
             <p className="text-[11px] text-ink-soft">{sonKontrol(tur.sonKontrol)}</p>
-            <AcentaBaglantisi tur={tur} />
+            <div className="flex items-center gap-1.5">
+              <KaydetDugmesi tur={tur} bicim="satir" />
+              <AcentaBaglantisi tur={tur} />
+            </div>
           </div>
         </li>
       ))}
