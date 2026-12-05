@@ -151,6 +151,31 @@ export function haritaStiliniKur(veri: HaritaVerisi): StyleSpecification {
           "circle-stroke-width": 2,
         },
       },
+      // Yer sayfasından gelince seçili yer: "Gezilecek yerler" kapalıyken de görünür, çevresinde hafif bir halka.
+      // Hangi yer olduğu filtreyle verilir (tur-haritasi.tsx); başta hiçbiri.
+      {
+        id: "yer-secili-hale",
+        type: "circle",
+        source: "yerler",
+        filter: ["==", ["get", "slug"], ""],
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 13, 9, 20],
+          "circle-color": RENK.turuncu,
+          "circle-opacity": 0.22,
+        },
+      },
+      {
+        id: "yer-secili",
+        type: "circle",
+        source: "yerler",
+        filter: ["==", ["get", "slug"], ""],
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 7, 9, 10],
+          "circle-color": RENK.turuncu,
+          "circle-stroke-color": RENK.beyaz,
+          "circle-stroke-width": 2.5,
+        },
+      },
     ],
   };
 }
