@@ -16,7 +16,8 @@ type Props = {
 /** Yer sayfasının sağındaki kutu: en uygun 2-3 tur, "N turu haritada gör" ve küçük harita. */
 export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
   const turlar = yerinTurlari(yer.slug);
-  const enUygunlar = [...turlar].sort((a, b) => a.fiyat - b.fiyat || a.sira - b.sira).slice(0, 3);
+  // Turlar sayfasıyla aynı: büyük rakam her şey dahil (tahmini) fiyat, sıralama da ona göre.
+  const enUygunlar = [...turlar].sort((a, b) => a.herSeyDahil - b.herSeyDahil || a.sira - b.sira).slice(0, 3);
   const turlarAdresi = `/turlar/?yer=${yer.slug}`;
 
   return (
@@ -32,8 +33,21 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
             {enUygunlar.map((tur) => (
               <li key={tur.id} className="py-3">
                 <p className="text-lg font-bold leading-tight text-ink">
-                  {tl(tur.fiyat)} <span className="text-sm font-normal text-ink-soft">kişi başı</span>
+                  {tur.herSeyDahil > tur.fiyat && (
+                    <>
+                      <span aria-hidden="true">≈ </span>
+                      <span className="sr-only">yaklaşık </span>
+                    </>
+                  )}
+                  {tl(tur.herSeyDahil)} <span className="text-sm font-normal text-ink-soft">kişi başı</span>
                 </p>
+                {tur.herSeyDahil > tur.fiyat ? (
+                  <p className="text-xs leading-4 text-ink-soft">
+                    Tahmini, her şey dahil · Acentanın fiyatı: <strong className="font-semibold text-ink">{tl(tur.fiyat)}</strong>’den başlıyor
+                  </p>
+                ) : (
+                  <p className="text-xs leading-4 text-ink-soft">Acentanın fiyatı, her şey dahil</p>
+                )}
                 <p className="mt-0.5 text-sm text-ink">
                   {tur.gece} gece · {rotaBul.get(tur.rota)?.ad}
                 </p>
