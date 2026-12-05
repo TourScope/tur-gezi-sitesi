@@ -22,6 +22,8 @@ Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtres
 - **Harita:** gruplu kart üstüne gelinince ya da açılınca rota çizgisi öne çıkar (bugünkü kart davranışı).
 - **Rotası eşleşmeyen tur** (ileride gerçek veride olacak): kendi başına tek kart olarak listenin sonunda, "Bu tur için karşılaştırma yok" notuyla.
 - **Telefonda:** gruplu kart tam genişlik; açılınca tablo yerine alt alta küçük satır kartları (acenta, her şey dahil fiyat, gece, "Acentada incele").
+- **Uygulama kararları (PR #14, Ürün ve UX kabul etti):** tablo yalnızca kart en az 48rem genişken çıkar; daha dar kartta (dizüstü dahil) aynı içerik satır kartlarıyla gelir. Tabloda düğme yazısı "İncele ↗", ekran okuyucu acenta adıyla tam cümle okur. Geniş ekranda rota kartı açılınca harita o rotaya yakınlaşır. Haritadaki fiyat etiketi ya da `?rota=` o rotanın kartını açık getirir. Gruplu "Önerilen" sırası ana sayfadaki rota sırasıyla aynı. Örnek veride "Acentada incele" pasif ve "Örnek veri" notlu.
+- **Arama önerisi:** bir gezilecek yerle aynı noktadaki durak ayrıca önerilmez (ör. "efes" yazınca yalnızca yer sayfası olan "Efes Antik Kenti").
 
 **Kabul ölçütleri:**
 
