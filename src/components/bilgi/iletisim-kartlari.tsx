@@ -10,7 +10,7 @@ const konular: { id: Konu; baslik: string; metin: string; konuSatiri: string; sa
   {
     id: "genel",
     baslik: "Soru ya da öneri",
-    metin: "Siteyle ilgili bir sorunuz, öneriniz ya da fark ettiğiniz bir hata varsa.",
+    metin: "Siteyle ilgili bir sorun, önerin ya da fark ettiğin bir hata varsa.",
     konuSatiri: "Soru / öneri",
     sablon: "Merhaba,\n\n",
   },
