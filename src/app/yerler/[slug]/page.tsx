@@ -40,7 +40,7 @@ export default async function YerSayfasi({ params }: PageProps<"/yerler/[slug]">
 
   const yakindakiler = yakindakiYerler(yer, 4);
   const turluEnYakin = turSayisi(yer.slug) === 0 ? yakindakiYerler(yer, 1, (y) => turSayisi(y.slug) > 0)[0] : undefined;
-  const ilAdresi = `/yerler/?ara=${encodeURIComponent(yer.il)}`;
+  const ilAdresi = `/yerler/?il=${encodeURIComponent(yer.il)}`;
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 md:px-6 md:pt-8">
