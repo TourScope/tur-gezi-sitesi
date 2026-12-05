@@ -475,7 +475,7 @@ export type BildirilenTur = {
   tur: string | null;
   acenta: string | null;
   rota: string;
-  /** Turun bu sitedeki yeri: rotanın karşılaştırması açık Turlar sayfası. */
+  /** Bu sitedeki yeri: tur bildirildiyse turun sayfası, rota bildirildiyse rotanın karşılaştırması açık Turlar sayfası. */
   sayfa: string;
 };
 
@@ -488,7 +488,12 @@ export function bildirilenTur(parametreler: URLSearchParams): BildirilenTur | nu
   const tur = turlar.find((t) => t.id === parametreler.get("tur"));
   const rota = rotaBul.get(tur?.rota ?? parametreler.get("rota") ?? "");
   if (!rota) return null;
-  return { tur: tur?.ad ?? null, acenta: tur?.acenta ?? null, rota: rota.ad, sayfa: `/turlar/?rota=${rota.slug}` };
+  return {
+    tur: tur?.ad ?? null,
+    acenta: tur?.acenta ?? null,
+    rota: rota.ad,
+    sayfa: tur ? `/turlar/${tur.id}/` : `/turlar/?rota=${rota.slug}`,
+  };
 }
 
 /** Durumu adres satırına yazılacak hale getirir (paylaşılan bağlantı aynı aramayı açsın). */

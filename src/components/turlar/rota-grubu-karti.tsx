@@ -5,6 +5,7 @@ import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { KaydetDugmesi } from "@/components/turlar/kaydet-dugmesi";
 import { AsagiIkonu, YonlendirIkonu } from "@/components/ikonlar";
 import {
+  AyrintilarBaglantisi,
   HerSeyDahilFiyat,
   kisaTarih,
   kontrolGunu,
@@ -271,6 +272,7 @@ function KarsilastirmaTablosu({ grup }: { grup: RotaGrubu }) {
               <span className="font-semibold">{tur.acenta}</span>
               {tur.reklam && <ReklamEtiketi />}
               <span className="mt-0.5 block text-xs text-ink-soft">{tur.ad}</span>
+              <AyrintilarBaglantisi tur={tur} className="text-xs" />
             </th>
             <td className={`${hucre} tabular-nums`}>{tur.gece}</td>
             <td className={`${hucre} whitespace-nowrap`}>{tur.kalkis}</td>
@@ -334,8 +336,9 @@ function KarsilastirmaSatirlari({ grup }: { grup: RotaGrubu }) {
             {tur.gece} gece · {tur.kalkis} kalkışlı · {ulasimAdlari[tur.ulasim]} ·{" "}
             <span className="whitespace-nowrap">Sıradaki kalkış {kisaTarih(tur.tarihler[0])}</span>
           </p>
+          <p className="col-span-2 text-[11px] text-ink-soft">{sonKontrol(tur.sonKontrol)}</p>
           <div className="col-span-2 mt-1.5 flex items-center justify-between gap-3">
-            <p className="text-[11px] text-ink-soft">{sonKontrol(tur.sonKontrol)}</p>
+            <AyrintilarBaglantisi tur={tur} className="text-xs" />
             <div className="flex items-center gap-1.5">
               <KaydetDugmesi tur={tur} bicim="satir" />
               <AcentaBaglantisi tur={tur} />

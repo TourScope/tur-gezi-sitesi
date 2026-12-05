@@ -158,7 +158,7 @@ export async function haritaVerisiniYukle(adres: string, signal?: AbortSignal): 
 }
 
 /** Durakları yumuşak bir eğriyle birleştirir (ana sayfadaki çizimle aynı Catmull-Rom eğrisi). */
-function yumusakHat(duraklar: readonly Konum[], adim = 14): Position[] {
+export function yumusakHat(duraklar: readonly Konum[], adim = 14): Position[] {
   if (duraklar.length < 3) return duraklar.map(([boylam, enlem]) => [boylam, enlem]);
   const hat: Position[] = [];
   for (let i = 0; i < duraklar.length - 1; i++) {
