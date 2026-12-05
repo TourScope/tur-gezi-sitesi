@@ -415,7 +415,7 @@ export const yerler: Yer[] = [
     neden:
       "Çarşıda ve sokaklarda yürürken eski bir Osmanlı kasabasındaymış gibi hissettirir. Konaklarda kalınabilir; lokum ve safran alınır.",
     tarihce:
-      "Safranbolu, kervan yolu üzerinde gelişen bir ticaret kentiydi. 18. ve 19. yüzyılda yapılan ahşap ve kerpiç konaklar ile Cinci Hanı bugüne iyi korunmuş olarak geldi. Kent 1994'te UNESCO Dünya Mirası Listesi'ne girdi.",
+      "Safranbolu, kervan yolu üzerinde gelişen bir ticaret kentiydi. 1640'larda yapılan Cinci Hanı ile çoğu 18. ve 19. yüzyıldan kalan ahşap ve kerpiç konaklar bugüne iyi korunmuş olarak geldi. Kent 1994'te UNESCO Dünya Mirası Listesi'ne girdi.",
     mevsim: "Tüm yıl; ilkbahar ve sonbahar en rahatıdır.",
     resmi: ktb("Karabük", "karabuk"),
     ulasim: ["En yakın havalimanı: Zonguldak Havalimanı", "Otogar: Safranbolu otogarı", "Karabük il merkezine yaklaşık 10 km"],
@@ -485,7 +485,7 @@ export const yerler: Yer[] = [
     neden:
       "Yeşil kubbenin altındaki türbe ve derviş odaları Mevlevi geleneğini yakından anlatır. Aralık ayındaki anma törenlerinde sema izlenebilir.",
     tarihce:
-      "Mevlana 1273'te Konya'da öldü ve buraya defnedildi. Türbe ve çevresindeki dergâh yüzyıllar boyunca Mevlevi tarikatının merkezi oldu. 1926'dan beri müze olarak ziyaret edilir.",
+      "Mevlana 1273'te Konya'da öldü ve buraya defnedildi. Türbe ve çevresindeki dergâh yüzyıllar boyunca Mevlevi tarikatının merkezi oldu. 1927'den beri müze olarak ziyaret edilir.",
     mevsim: "Tüm yıl; 7-17 Aralık arası anma törenleri yapılır.",
     resmi: ktb("Konya", "konya"),
     ulasim: ["En yakın havalimanı: Konya Havalimanı", "Otogar: Konya otogarı", "Konya il merkezindedir"],
