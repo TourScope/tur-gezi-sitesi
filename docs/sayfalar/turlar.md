@@ -1,0 +1,87 @@
+# Turlar (/turlar)
+
+Sahibi: Harita ve Turlar ekibi. Bugünkü hali PR #3 ile geldi (Zillow düzeni: üstte arama ve filtreler, solda tam ekran Türkiye haritası, sağda kartlar; telefonda önce liste, "Haritada gör" ile harita). Bu tarif, o halin üstüne gelecek eklemeleri anlatır. Kaynak: Fikir ekibinin önerileri F1, F4, F5 (yalnızca kaydet), F7, F9 (Ürün ve UX kabul etti, 4 Aralık 2026).
+
+Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı, 5) kaydet. Her biri ayrı PR olabilir.
+
+## 0. Yer süzgeci ve aramada yer seçimi
+
+- `?yer=<slug>` adresi listeyi o gezilecek yere uğrayan turlara indirir, haritayı o yerin rotalarına yakınlaştırır (PR #13). Gruplu görünümde de aynı süzgeç geçerli.
+- Ana sayfadaki büyük aramada ve Turlar'daki aramada sayfası olan bir gezilecek yer (ör. Göbeklitepe) seçilince doğrudan `?yer=<slug>` açılır. Sayfası olmayan duraklar (ör. Tuz Gölü) eskisi gibi bulunduğu ille açılır.
+- Seçili yer filtre çubuğunda kaldırılabilir bir çip olarak görünür ("Göbeklitepe ✕").
+
+## 1. Rotaya göre gruplu liste (F1)
+
+**Neden:** aynı rotayı yapan acentaların kartları birbirinin aynısı görünüyor; sitenin asıl işi olan "bir rota, çok acenta" karşılaştırması bugün yalnızca ana sayfadaki örnek tabloda var.
+
+- **Varsayılan görünüm gruplu.** Her rota tek kart: rotanın küçük haritası, rota adı, "N acenta", her şey dahil fiyat aralığı ("yaklaşık X – Y TL"), gece aralığı, en yakın kalkış, kalkış şehirleri. Kart başlığında en uygun her şey dahil fiyat öne çıkar.
+- **Kartı açınca** (aynı yerde aşağı doğru açılır, sayfa değişmez): o rotanın bütün turları bir karşılaştırma tablosunda. Sütunlar: acenta, gece, kalkış şehri, ulaşım, başlangıç fiyatı, her şey dahil tahmini fiyat, sıradaki kalkış, son kontrol, "Acentada incele ↗". Satırlar her şey dahil fiyata göre sıralı. Tur sayfası olursa her satırda "Ayrıntılar" bağlantısı.
+- **Filtreler gruba da uygulanır:** acenta sayısı ve fiyat aralığı yalnızca filtreye uyan turlardan hesaplanır; hiç turu kalmayan rota listeden düşer.
+- **"Tek tek göster" anahtarı** listenin üstünde, sıralamanın yanında. Seçilince bugünkü tur kartları gelir. Seçim adrese yazılır (`?gorunum=tek`).
+- **Sıralama (gruplu):** Önerilen, Fiyat (rotanın en uygun her şey dahil fiyatı), Süre, Acenta sayısı.
+- **Harita:** gruplu kart üstüne gelinince ya da açılınca rota çizgisi öne çıkar (bugünkü kart davranışı).
+- **Rotası eşleşmeyen tur** (ileride gerçek veride olacak): kendi başına tek kart olarak listenin sonunda, "Bu tur için karşılaştırma yok" notuyla.
+- **Telefonda:** gruplu kart tam genişlik; açılınca tablo yerine alt alta küçük satır kartları (acenta, her şey dahil fiyat, gece, "Acentada incele").
+- **Uygulama kararları (PR #14, Ürün ve UX kabul etti):** tablo yalnızca kart en az 48rem genişken çıkar; daha dar kartta (dizüstü dahil) aynı içerik satır kartlarıyla gelir. Tabloda düğme yazısı "İncele ↗", ekran okuyucu acenta adıyla tam cümle okur. Geniş ekranda rota kartı açılınca harita o rotaya yakınlaşır. Haritadaki fiyat etiketi ya da `?rota=` o rotanın kartını açık getirir. Gruplu "Önerilen" sırası ana sayfadaki rota sırasıyla aynı. Örnek veride "Acentada incele" pasif ve "Örnek veri" notlu.
+- **Arama önerisi:** bir gezilecek yerle aynı noktadaki durak ayrıca önerilmez (ör. "efes" yazınca yalnızca yer sayfası olan "Efes Antik Kenti").
+
+**Kabul ölçütleri:**
+
+- [ ] Sayfa gruplu açılır; 104 örnek tur 6 rota kartında toplanır.
+- [ ] Bir filtre seçilince grup kartındaki acenta sayısı ve fiyat aralığı değişir.
+- [ ] "Tek tek göster" bugünkü kart listesini getirir; adres paylaşılınca aynı görünüm açılır.
+- [ ] Açılan tabloda en uygun her şey dahil fiyat en üstte; her satırda son kontrol tarihi var.
+- [ ] Ücretli bir ilan olursa satırında "Reklam" etiketi var ve tablonun sırasını değiştirmez.
+- [ ] Klavyeyle kart açılıp kapanır (Enter, Esc).
+
+## 2. "Ne zaman?" ve Ulaşım filtreleri (F4, F7 için)
+
+- **Ne zaman?** açılır menüsü, iki bölüm: önümüzdeki 12 ay (ay adı ve yıl) ve dönemler: Yılbaşı, Yarıyıl tatili, Ramazan Bayramı, 23 Nisan, 19 Mayıs, Kurban Bayramı, Yaz tatili. Seçilen ayda ya da dönemde en az bir kalkış tarihi olan turlar kalır.
+- **Dönem tarihleri tek bir veri dosyasında** durur (ör. `src/data/donemler.ts`, Harita ve Turlar'ın alanı). Bayram tarihleri Diyanet takviminden, okul dönemleri MEB çalışma takviminden alınır; dosyada her dönemin kaynağı ve kontrol tarihi yazar. Geçmiş dönemler menüde görünmez.
+- **Ulaşım** filtresi: Otobüsle, Uçakla, Trenle (veride zaten var).
+- Telefonda iki filtre de yana kayan düğmeler arasında.
+- **Uygulama kararları (PR #15, Ürün ve UX kabul etti):** "Sömestir" yerine MEB'in resmî adı "Yarıyıl tatili". Aralıklar tatile çıkılan günleri kapsar: bayramlarda arife, okul tatillerinde karne günü dahil; kural menüde tek cümleyle yazar. Yaz tatilinin eylül ucu MEB'in yeni yıl takvimi çıkınca eklenir. Bilgisayarda "Ne zaman?" iki sütunlu panel (solda tatiller tarih aralığıyla, sağda aylar).
+- "Bayramda" çipi (bölüm 3) en yakın bayramı aynı dönem dosyasından okur.
+
+**Kabul ölçütleri:**
+
+- [ ] "Ramazan Bayramı" seçilince yalnızca o tarih aralığında kalkışı olan turlar kalır; adres paylaşılınca aynı seçim açılır.
+- [ ] Bugünden önce biten dönem menüde yok.
+- [ ] Her dönemin kaynağı veri dosyasında yazılı.
+
+## 3. Ana sayfa arama çipleri (F7)
+
+Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Turlar sayfası o süzgeçle açılır:
+
+| Çip | Açılan süzgeç |
+| --- | --- |
+| Bayramda | Ne zaman: en yakın bayram |
+| Hafta sonu | Süre: 1-3 gece |
+| 10.000 TL altı | Bütçe: 10.000 TL |
+| Trenle | Ulaşım: Trenle |
+
+- Çipler bölüm 2 eklenmeden gelmez ("Bayramda" ve "Trenle" ona bağlı).
+- Telefonda çipler tek satırda yana kayar.
+
+## 4. Yanlış bilgi bildir (F9)
+
+- Açılan karşılaştırma tablosunun ve tek tur kartının altında küçük bir "Yanlış bilgi bildir" bağlantısı.
+- Bağlantı İletişim sayfasını `?konu=yanlis-bilgi&tur=<tur-id>` ile açar; e-posta konu satırına tur adı ve acenta yazılır (bkz. [iletisim.md](iletisim.md)).
+
+## 5. Kaydet (F5'in ilk yarısı)
+
+- Her tur kartında, karşılaştırma tablosunun her satırında ve tur sayfasında bir kalp düğmesi ("Kaydet" / "Kaydedildi").
+- Üst menüde kalp simgesi ve kaydedilen tur sayısı; tıklayınca kaydedilenler Turlar sayfasında açılır (`?kayitli=1`), tek tek görünümde.
+- Hesap yok. Kayıt tarayıcının yerel deposunda (localStorage) durur.
+- **Araştırma'nın şartları (ön değerlendirme):** yalnızca tur kimlikleri tutulur; kişisel veri tutulmaz ve hiçbir sunucuya gönderilmez; listenin başında "Listeyi temizle" düğmesi var; ziyaretçinin kendi kullandığı, kesinlikle gerekli bir özellik olduğu için onay bandı gerekmez. Çerez politikasına bunu anlatan bir satır eklenir (Bilgi sayfaları ekibi).
+- Kaydedilen tur artık yoksa listede "Bu tur kaldırıldı" diye görünür ve tek tıkla listeden çıkar.
+
+**Kabul ölçütleri:**
+
+- [ ] Yerel depoda yalnızca tur kimlikleri var; ağ isteği yok.
+- [ ] "Listeyi temizle" her şeyi siler; sayfa yenilenince liste boş.
+- [ ] Kalp düğmesi klavyeyle çalışır ve ekran okuyucuya durumunu söyler.
+
+## Bu tarifte olmayanlar
+
+- **Farklı rotalardaki turları yan yana karşılaştırma:** şimdilik yok; aynı rotadaki karşılaştırmayı gruplu görünüm yapıyor. Gerçek kullanımda istenirse yeniden ele alınır.

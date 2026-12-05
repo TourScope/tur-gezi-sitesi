@@ -6,6 +6,7 @@ Bütün sayfalarda: satış, rezervasyon ve ödeme yok; reklam her zaman "Reklam
 
 | Tarif | Sayfa | Durum |
 | --- | --- | --- |
+| [turlar.md](turlar.md) | `/turlar` (eklemeler) | Tarif hazır |
 | [yerler.md](yerler.md) | `/yerler`, `/yerler/[yer]` | Tarif hazır |
 | [nasil-calisir.md](nasil-calisir.md) | `/nasil-calisir` | Tarif hazır |
 | [acentalar.md](acentalar.md) | `/acentalar` | Tarif hazır |
