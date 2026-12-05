@@ -75,6 +75,7 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 - Hesap yok. Kayıt tarayıcının yerel deposunda (localStorage) durur.
 - **Araştırma'nın şartları (ön değerlendirme):** yalnızca tur kimlikleri tutulur; kişisel veri tutulmaz ve hiçbir sunucuya gönderilmez; listenin başında "Listeyi temizle" düğmesi var; ziyaretçinin kendi kullandığı, kesinlikle gerekli bir özellik olduğu için onay bandı gerekmez. Çerez politikasına bunu anlatan bir satır eklenir (Bilgi sayfaları ekibi).
 - Kaydedilen tur artık yoksa listede "Bu tur kaldırıldı" diye görünür ve tek tıkla listeden çıkar.
+- **Uygulama kararları (PR #21, Ürün ve UX kabul etti):** kalp tek tur kartında sağ üst köşede, karşılaştırma satırında "İncele"nin solunda; dolu/boş kalp, üstüne gelince "Kaydet" / "Kaydedildi". Üst menüde sayı 0 iken yalnızca boş kalp. Kaydedilenler görünümünde başlık "Kaydedilen turlar", "Yalnızca bu tarayıcıda saklanır, hesap gerekmez." notu, "Listeyi temizle" ve "Bütün turlar"; filtre, sıralama ve harita yalnızca kaydedilenler içinde çalışır. Kalbi boşaltılan tur sayfa yenilenene kadar listede kalır (geri alınabilsin). Kaldırılan tur: "Bu tur kaldırıldı. Acenta bu turu artık yayınlamıyor ya da tarihleri bitti." ve "Listeden çıkar". Boş liste: "Kaydettiğin tur yok. Beğendiğin turun kalbine dokun, burada görünsün."
 
 **Kabul ölçütleri:**
 
