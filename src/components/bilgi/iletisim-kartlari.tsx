@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { rotalar } from "@/data/rotalar";
 import { turlar } from "@/data/turlar";
 import { site } from "@/lib/site";
 
@@ -42,7 +43,9 @@ function mailto(konuSatiri: string, govde: string): string {
 export function IletisimKartlari() {
   const parametreler = useSearchParams();
   const secili = parametreler.get("konu");
+  // TODO: #19 eklenince src/lib/tur-aramasi.ts içindeki bildirilenTur() kullanılacak.
   const tur = turlar.find((t) => t.id === parametreler.get("tur"));
+  const rota = tur ? undefined : rotalar.find((r) => r.slug === parametreler.get("rota"));
 
   return (
     <ul className="space-y-3">
@@ -52,6 +55,10 @@ export function IletisimKartlari() {
         if (konu.id === "yanlis-bilgi" && tur) {
           konuSatiri = `Yanlış bilgi: ${tur.ad} (${tur.acenta})`;
           sablon = `Tur: ${tur.ad}, ${tur.acenta} (kimlik: ${tur.id})\nSayfa: ${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turlar/?rota=${tur.rota}\n\nNe yanlış:\nDoğrusu ne (kaynağıyla):\n`;
+        }
+        if (konu.id === "yanlis-bilgi" && rota) {
+          konuSatiri = `Yanlış bilgi: ${rota.ad} turları`;
+          sablon = `Rota: ${rota.ad}\nSayfa: ${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turlar/?rota=${rota.slug}\n\nHangi tur ya da acenta:\nNe yanlış:\nDoğrusu ne (kaynağıyla):\n`;
         }
         return (
           <li key={konu.id}>
@@ -70,6 +77,11 @@ export function IletisimKartlari() {
               {vurgulu && tur && konu.id === "yanlis-bilgi" && (
                 <span className="mt-2 block text-sm text-ink">
                   Bildirilen tur: <strong className="font-semibold">{tur.ad}</strong>, {tur.acenta}
+                </span>
+              )}
+              {vurgulu && rota && konu.id === "yanlis-bilgi" && (
+                <span className="mt-2 block text-sm text-ink">
+                  Bildirilen rota: <strong className="font-semibold">{rota.ad}</strong>
                 </span>
               )}
             </a>
