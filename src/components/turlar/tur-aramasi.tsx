@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { AcilirMenu, SecenekListesi } from "@/components/turlar/acilir-menu";
+import { RotaGrubuKarti } from "@/components/turlar/rota-grubu-karti";
 import { TurKarti } from "@/components/turlar/tur-karti";
 import { YerAramasi } from "@/components/turlar/yer-aramasi";
 import { bolgeBul, bolgeler, ilKoduylaBul, type BolgeId } from "@/data/iller";
@@ -19,9 +20,13 @@ import {
   adresiYaz,
   BOS_FILTRELER,
   butceSecenekleri,
+  gecerliSiralama,
+  gorunumSiralamalari,
+  gruplariSirala,
   metniCoz,
   odakBostaKalirsa,
   rotaFiyatlari,
+  rotayaGoreGrupla,
   secimAdi,
   siralamaAdlari,
   sureSecenekleri,
@@ -29,6 +34,7 @@ import {
   turlariSuz,
   TURKIYE,
   type Filtreler,
+  type ListeGorunumu,
   type Oneri,
   type Secim,
   type Siralama,
@@ -54,6 +60,10 @@ export function TurAramasi() {
   const [secim, setSecim] = useState<Secim>(ilk.secim);
   const [filtreler, setFiltreler] = useState<Filtreler>(ilk.filtreler);
   const [siralama, setSiralama] = useState<Siralama>(ilk.siralama);
+  /** Gruplu: her rota tek kart, açılınca acentaların karşılaştırması. Tek: her tur ayrı kart. */
+  const [listeGorunumu, setListeGorunumu] = useState<ListeGorunumu>(ilk.listeGorunumu);
+  /** Gruplu görünümde açık olan rota kartları, açılış sırasıyla. Adresten rota gelirse o kart açık başlar. */
+  const [acikRotalar, setAcikRotalar] = useState<string[]>(() => (ilk.filtreler.rota ? [ilk.filtreler.rota] : []));
   const [aramaMetni, setAramaMetni] = useState(ilk.aranan);
   const [bulunamayan, setBulunamayan] = useState(ilk.bulunamayan);
   const [vurguluRota, setVurguluRota] = useState<string | null>(null);
@@ -68,6 +78,10 @@ export function TurAramasi() {
   const suzulmus = useMemo(() => turlariSuz(secim, filtreler), [secim, filtreler]);
   const sirali = useMemo(() => turlariSirala(suzulmus, siralama), [suzulmus, siralama]);
   const fiyatlar = useMemo(() => rotaFiyatlari(suzulmus), [suzulmus]);
+  const gruplar = useMemo(() => gruplariSirala(rotayaGoreGrupla(suzulmus), siralama), [suzulmus, siralama]);
+  /** Haritada öne çıkan rota: üstüne gelinen kart yoksa en son açılan rota kartı. */
+  const sonAcikRota =
+    listeGorunumu === "gruplu" ? ([...acikRotalar].reverse().find((slug) => fiyatlar.has(slug)) ?? null) : null;
   const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
   const seciliYer = filtreler.yer ? yerBul.get(filtreler.yer) : undefined;
   /** Rota seçimi kalkınca arama kutusunda kalan yazı: yer, il ya da bölge adı. */
@@ -75,8 +89,12 @@ export function TurAramasi() {
 
   // Arama adres satırına yazılır: sayfa yenilenince ya da bağlantı paylaşılınca aynı arama açılır.
   useEffect(() => {
-    window.history.replaceState(null, "", `${window.location.pathname}${adresiYaz({ secim, filtreler, siralama })}`);
-  }, [secim, filtreler, siralama]);
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${adresiYaz({ secim, filtreler, siralama, listeGorunumu })}`,
+    );
+  }, [secim, filtreler, siralama, listeGorunumu]);
 
   // Haritada il ya da bölge seçmek yeni bir arama gibidir: rota ve yer seçimi kalkar.
   const secimiDegistir = (yeni: Secim) => {
@@ -89,6 +107,8 @@ export function TurAramasi() {
 
   const rotaSec = (slug: string | null) => {
     setFiltreler((f) => ({ ...f, rota: slug }));
+    // Rota seçmek o rotanın karşılaştırmasını istemek demek: gruplu görünümde kartı açık gelir.
+    if (slug) setAcikRotalar((a) => (a.includes(slug) ? a : [...a, slug]));
     setAramaMetni(slug ? (rotaBul.get(slug)?.ad ?? "") : genelAramaMetni);
     setBulunamayan(null);
     setGosterilen(SAYFA);
@@ -134,6 +154,20 @@ export function TurAramasi() {
     setFiltreler(BOS_FILTRELER);
     setAramaMetni("");
     setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  /** Gruplu görünümde rota kartını açar ya da kapatır; geniş ekranda açılınca harita o rotaya yakınlaşır. */
+  const rotaAcKapat = (slug: string) => {
+    const acilacak = !acikRotalar.includes(slug);
+    setAcikRotalar((a) => (a.includes(slug) ? a.filter((s) => s !== slug) : [...a, slug]));
+    if (acilacak && !darEkran()) setKameraIstegi((onceki) => ({ slug, sayac: (onceki?.sayac ?? 0) + 1 }));
+  };
+
+  const gorunumDegistir = (yeni: ListeGorunumu) => {
+    setListeGorunumu(yeni);
+    // İki görünümün sıralama seçenekleri farklı: diğerinde olmayan seçim "Önerilen"e döner.
+    setSiralama((s) => gecerliSiralama(s, yeni));
     setGosterilen(SAYFA);
   };
 
@@ -324,7 +358,7 @@ export function TurAramasi() {
           fiyatlar={fiyatlar}
           seciliRota={filtreler.rota}
           onRotaSec={rotaSec}
-          vurguluRota={vurguluRota}
+          vurguluRota={vurguluRota ?? sonAcikRota}
           onRotaVurgula={setVurguluRota}
           kameraIstegi={kameraIstegi}
           seciliYer={filtreler.yer}
@@ -358,25 +392,49 @@ export function TurAramasi() {
                 </Link>
               </p>
             )}
-            <div className="mt-1 flex items-center justify-between gap-x-4">
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
               <p className="shrink-0 text-sm text-ink-soft" aria-live="polite">
                 {sirali.length} tur · {fiyatlar.size} rota
               </p>
-              <label className="flex min-w-0 items-center gap-2 text-sm text-ink-soft">
-                {/* Telefonda yer kalsın diye "Sırala" yazısı yalnızca ekran okuyucuya söylenir. */}
-                <span className="sr-only sm:not-sr-only">Sırala</span>
-                <select
-                  value={siralama}
-                  onChange={(olay) => setSiralama(olay.target.value as Siralama)}
-                  className="min-w-0 max-w-[12.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none sm:max-w-none"
+              <div className="flex min-w-0 items-center gap-x-4">
+                {/* Gruplu (varsayılan) ile tek tek tur kartları arasında geçiş; seçim adrese yazılır (?gorunum=tek). */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={listeGorunumu === "tek"}
+                  onClick={() => gorunumDegistir(listeGorunumu === "tek" ? "gruplu" : "tek")}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg py-1.5 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
-                  {(Object.keys(siralamaAdlari) as Siralama[]).map((s) => (
-                    <option key={s} value={s}>
-                      {siralamaAdlari[s]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  <span
+                    aria-hidden="true"
+                    className={`relative h-5 w-9 shrink-0 rounded-full border transition ${
+                      listeGorunumu === "tek" ? "border-brand bg-brand" : "border-ink-soft bg-surface"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full transition-all ${
+                        listeGorunumu === "tek" ? "left-[1.1rem] bg-white" : "left-0.5 bg-ink-soft"
+                      }`}
+                    />
+                  </span>
+                  Tek tek göster
+                </button>
+                <label className="flex min-w-0 items-center gap-2 text-sm text-ink-soft">
+                  {/* Telefonda yer kalsın diye "Sırala" yazısı yalnızca ekran okuyucuya söylenir. */}
+                  <span className="sr-only sm:not-sr-only">Sırala</span>
+                  <select
+                    value={siralama}
+                    onChange={(olay) => setSiralama(olay.target.value as Siralama)}
+                    className="min-w-0 max-w-[12.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none sm:max-w-none"
+                  >
+                    {gorunumSiralamalari[listeGorunumu].map((s) => (
+                      <option key={s} value={s}>
+                        {siralamaAdlari[s]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
 
             {bulunamayan && (
@@ -406,7 +464,22 @@ export function TurAramasi() {
               </div>
             )}
 
-            {sirali.length > 0 ? (
+            {sirali.length > 0 && listeGorunumu === "gruplu" ? (
+              <ul className="mt-4 flex flex-col gap-3 sm:gap-4">
+                {gruplar.map((grup) => (
+                  <li key={grup.rota.slug}>
+                    <RotaGrubuKarti
+                      grup={grup}
+                      acik={acikRotalar.includes(grup.rota.slug)}
+                      vurgulu={vurguluRota === grup.rota.slug}
+                      onAcKapat={rotaAcKapat}
+                      onVurgula={setVurguluRota}
+                      onHaritadaGoster={haritadaGoster}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : sirali.length > 0 ? (
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))]">
                 {sirali.slice(0, gosterilen).map((tur) => {
                   const rota = rotaBul.get(tur.rota);
@@ -449,7 +522,7 @@ export function TurAramasi() {
               </div>
             )}
 
-            {sirali.length > gosterilen && (
+            {listeGorunumu === "tek" && sirali.length > gosterilen && (
               <div className="mt-6 text-center">
                 <button
                   type="button"
