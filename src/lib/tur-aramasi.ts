@@ -1,7 +1,8 @@
 // Tur arama sayfasının (Turlar) durumu: harita seçimi, filtreler, sıralama ve adres satırı.
 import { bolgeBul, bolgeler, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId } from "@/data/iller";
+import { donemBul, donemler, type Donem } from "@/data/donemler";
 import { rotalar, temaAdlari, type Rota, type Tema } from "@/data/rotalar";
-import { turlar, type Tur } from "@/data/turlar";
+import { turlar, ulasimAdlari, type Tur, type Ulasim } from "@/data/turlar";
 import { uzaklik, yerBul, yerinTurlari, yerler } from "@/data/yerler";
 
 /** Haritada neyin seçili olduğu: bütün Türkiye, bir bölge ya da bir il. */
@@ -56,9 +57,76 @@ export type Filtreler = {
   kalkis: string | null;
   /** Bir gezilecek yere uğrayan turlar (yer sayfasındaki "N turu haritada gör" düğmesinden gelir, `?yer=efes`). */
   yer: string | null;
+  /** Ne zaman: bir ay (`2027-03`) ya da bir tatil dönemi (`ramazan-bayrami-2027`, bkz. donemler.ts). */
+  zaman: string | null;
+  ulasim: Ulasim | null;
 };
 
-export const BOS_FILTRELER: Filtreler = { rota: null, butce: null, sure: null, tema: null, kalkis: null, yer: null };
+export const BOS_FILTRELER: Filtreler = {
+  rota: null,
+  butce: null,
+  sure: null,
+  tema: null,
+  kalkis: null,
+  yer: null,
+  zaman: null,
+  ulasim: null,
+};
+
+/** Kullanıcının bugünkü tarihi (YYYY-AA-GG, kendi saat diliminde). Geçmiş ay ve dönemleri ayırmak için. */
+export function bugunuBul(): string {
+  const simdi = new Date();
+  return `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, "0")}-${String(simdi.getDate()).padStart(2, "0")}`;
+}
+
+const ayAdi = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" });
+const gunAyKisa = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
+const AY_BICIMI = /^(\d{4})-(\d{2})$/;
+
+/** Bu aydan başlayarak önümüzdeki 12 ay: `{ id: "2027-03", ad: "Mart 2027" }`. */
+export function onumuzdekiAylar(bugun: string, kac = 12): { id: string; ad: string }[] {
+  const [yil, ay] = bugun.split("-").map(Number);
+  return Array.from({ length: kac }, (_, i) => {
+    const tarih = new Date(Date.UTC(yil, ay - 1 + i, 1));
+    return { id: tarih.toISOString().slice(0, 7), ad: ayAdi.format(tarih) };
+  });
+}
+
+/** Bitmemiş tatil dönemleri (bitiş günü bugün ya da sonrası). */
+export function gelecekDonemler(bugun: string): Donem[] {
+  return donemler.filter((donem) => donem.bitis >= bugun);
+}
+
+/** Dönemin kalkış aralığı, menüde adın yanında: "8–11 Mar", "29 Ara – 1 Oca". */
+export function donemAraligi(donem: Donem): string {
+  const [bas, bit] = [donem.baslangic, donem.bitis].map((t) => new Date(`${t}T12:00:00Z`));
+  if (bas.getUTCMonth() === bit.getUTCMonth()) {
+    return `${bas.getUTCDate()}–${gunAyKisa.format(bit)}`;
+  }
+  return `${gunAyKisa.format(bas)} – ${gunAyKisa.format(bit)}`;
+}
+
+/** Seçili "Ne zaman?" değerinin adı: dönemse adı, aysa "Mart 2027". */
+export function zamanAdi(zaman: string): string {
+  const donem = donemBul.get(zaman);
+  if (donem) return donem.ad;
+  const ay = AY_BICIMI.exec(zaman);
+  return ay ? ayAdi.format(new Date(Date.UTC(Number(ay[1]), Number(ay[2]) - 1, 1))) : zaman;
+}
+
+/** Adresten gelen "Ne zaman?" değeri hâlâ seçilebilir mi: önümüzdeki 12 aydan biri ya da bitmemiş bir dönem. */
+export function gecerliZaman(zaman: string, bugun: string): boolean {
+  const donem = donemBul.get(zaman);
+  if (donem) return donem.bitis >= bugun;
+  return onumuzdekiAylar(bugun).some((ay) => ay.id === zaman);
+}
+
+/** Turun kalkış tarihlerinden biri seçilen ayda ya da tatil döneminde mi. */
+export function zamanaUyar(tur: Tur, zaman: string): boolean {
+  const donem = donemBul.get(zaman);
+  if (donem) return tur.tarihler.some((tarih) => tarih >= donem.baslangic && tarih <= donem.bitis);
+  return tur.tarihler.some((tarih) => tarih.startsWith(`${zaman}-`));
+}
 
 /** Bir rotanın seçili il ya da bölgeden geçip geçmediği. */
 export function rotaSecimdenGeciyor(slug: string, secim: Secim): boolean {
@@ -97,7 +165,9 @@ export function turlariSuz(secim: Secim, filtreler: Filtreler): Tur[] {
       (!sure || sure.uyar(tur.gece)) &&
       (!filtreler.tema || (rotaBul.get(tur.rota)?.temalar.includes(filtreler.tema) ?? false)) &&
       (!filtreler.kalkis || tur.kalkis === filtreler.kalkis) &&
-      (!filtreler.yer || yerinTurKimlikleri(filtreler.yer).has(tur.id)),
+      (!filtreler.yer || yerinTurKimlikleri(filtreler.yer).has(tur.id)) &&
+      (!filtreler.zaman || zamanaUyar(tur, filtreler.zaman)) &&
+      (!filtreler.ulasim || tur.ulasim === filtreler.ulasim),
   );
 }
 
@@ -305,7 +375,18 @@ export type AramaDurumu = { secim: Secim; filtreler: Filtreler; siralama: Sirala
  * Adres satırındaki değerleri okur. Ana sayfadaki aramadan `nereye`, rota kartlarından `rota`, yer sayfasından `yer` gelir.
  * Tanınmayan bir `nereye` metni `bulunamayan` olarak döner (kullanıcıya söylenir).
  */
-export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan: string; bulunamayan: string | null } {
+/**
+ * Adresten gelen metin bu tablonun kendi anahtarlarından biri mi. (`in` kullanılmaz: "constructor" gibi her nesnede
+ * olan adlar da doğru çıkar.)
+ */
+function anahtarMi<K extends string>(tablo: Record<K, unknown>, metin: string): metin is K {
+  return Object.prototype.hasOwnProperty.call(tablo, metin);
+}
+
+export function adresiOku(
+  parametreler: URLSearchParams,
+  bugun: string = bugunuBul(),
+): AramaDurumu & { aranan: string; bulunamayan: string | null } {
   let secim: Secim = TURKIYE;
   const filtreler: Filtreler = { ...BOS_FILTRELER };
   let bulunamayan: string | null = null;
@@ -340,14 +421,21 @@ export function adresiOku(parametreler: URLSearchParams): AramaDurumu & { aranan
   if (sureSecenekleri.some((s) => s.deger === sure)) filtreler.sure = sure as Sure;
 
   const tema = parametreler.get("tema");
-  if (tema && tema in temaAdlari) filtreler.tema = tema as Tema;
+  if (tema && anahtarMi(temaAdlari, tema)) filtreler.tema = tema;
 
   const kalkis = parametreler.get("kalkis");
   if (kalkis && turlar.some((tur) => tur.kalkis === kalkis)) filtreler.kalkis = kalkis;
 
+  // Eski bir bağlantıdan geçmiş bir ay ya da bitmiş bir bayram gelirse süzgeç uygulanmaz.
+  const zaman = parametreler.get("zaman");
+  if (zaman && gecerliZaman(zaman, bugun)) filtreler.zaman = zaman;
+
+  const ulasim = parametreler.get("ulasim");
+  if (ulasim && anahtarMi(ulasimAdlari, ulasim)) filtreler.ulasim = ulasim;
+
   const listeGorunumu: ListeGorunumu = parametreler.get("gorunum") === "tek" ? "tek" : "gruplu";
   const sirala = parametreler.get("sirala");
-  const siralama = gecerliSiralama(sirala && sirala in siralamaAdlari ? (sirala as Siralama) : "onerilen", listeGorunumu);
+  const siralama = gecerliSiralama(sirala && anahtarMi(siralamaAdlari, sirala) ? sirala : "onerilen", listeGorunumu);
 
   // Arama kutusunda en dar seçim yazar: rota, yer, il ya da bölge (sayfadaki seçimlerle aynı sıra).
   const aranan = filtreler.rota
@@ -371,6 +459,8 @@ export function adresiYaz({ secim, filtreler, siralama, listeGorunumu }: AramaDu
   if (filtreler.sure) p.set("sure", filtreler.sure);
   if (filtreler.tema) p.set("tema", filtreler.tema);
   if (filtreler.kalkis) p.set("kalkis", filtreler.kalkis);
+  if (filtreler.zaman) p.set("zaman", filtreler.zaman);
+  if (filtreler.ulasim) p.set("ulasim", filtreler.ulasim);
   if (siralama !== "onerilen") p.set("sirala", siralama);
   if (listeGorunumu === "tek") p.set("gorunum", "tek");
   const metin = p.toString();

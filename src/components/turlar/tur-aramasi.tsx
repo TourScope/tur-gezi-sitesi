@@ -11,7 +11,7 @@ import { TurKarti } from "@/components/turlar/tur-karti";
 import { YerAramasi } from "@/components/turlar/yer-aramasi";
 import { bolgeBul, bolgeler, ilKoduylaBul, type BolgeId } from "@/data/iller";
 import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
-import { kalkisSehirleri } from "@/data/turlar";
+import { kalkisSehirleri, ulasimAdlari, type Ulasim } from "@/data/turlar";
 import { turSayisi, yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
 import { site } from "@/lib/site";
@@ -19,12 +19,16 @@ import {
   adresiOku,
   adresiYaz,
   BOS_FILTRELER,
+  bugunuBul,
   butceSecenekleri,
+  donemAraligi,
   gecerliSiralama,
+  gelecekDonemler,
   gorunumSiralamalari,
   gruplariSirala,
   metniCoz,
   odakBostaKalirsa,
+  onumuzdekiAylar,
   rotaFiyatlari,
   rotayaGoreGrupla,
   secimAdi,
@@ -33,6 +37,7 @@ import {
   turlariSirala,
   turlariSuz,
   TURKIYE,
+  zamanAdi,
   type Filtreler,
   type ListeGorunumu,
   type Oneri,
@@ -55,7 +60,11 @@ const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
  */
 export function TurAramasi() {
   const parametreler = useSearchParams();
-  const [ilk] = useState(() => adresiOku(new URLSearchParams(parametreler.toString())));
+  /** Ziyaretçinin bugünü: "Ne zaman?" menüsünde geçmiş aylar ve bitmiş tatiller görünmez. */
+  const [bugun] = useState(bugunuBul);
+  const [ilk] = useState(() => adresiOku(new URLSearchParams(parametreler.toString()), bugun));
+  const aylar = useMemo(() => onumuzdekiAylar(bugun), [bugun]);
+  const tatiller = useMemo(() => gelecekDonemler(bugun), [bugun]);
 
   const [secim, setSecim] = useState<Secim>(ilk.secim);
   const [filtreler, setFiltreler] = useState<Filtreler>(ilk.filtreler);
@@ -221,7 +230,7 @@ export function TurAramasi() {
           />
           <div
             ref={filtreSirasiRef}
-            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
+            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
           >
             {seciliYer && (
               <button
@@ -256,6 +265,72 @@ export function TurAramasi() {
                   }}
                 />
               )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Ne zaman?"
+              etiket={filtreler.zaman ? zamanAdi(filtreler.zaman) : "Ne zaman?"}
+              etkin={filtreler.zaman !== null}
+              genis
+            >
+              {(kapat) => {
+                const sec = (zaman: string | null) => {
+                  filtreDegistir({ zaman });
+                  kapat();
+                };
+                return (
+                  <>
+                    <SecenekListesi<string>
+                      secenekler={[{ deger: null, etiket: "Fark etmez" }]}
+                      deger={filtreler.zaman}
+                      onSec={sec}
+                    />
+                    <div className="mt-2 grid gap-x-2 gap-y-3 border-t border-line pt-2 lg:grid-cols-2">
+                      <div>
+                        {tatiller.length > 0 && (
+                          <>
+                            <p
+                              id="ne-zaman-tatiller"
+                              className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-ink-soft"
+                            >
+                              Tatiller
+                            </p>
+                            <SecenekListesi<string>
+                              baslikId="ne-zaman-tatiller"
+                              secenekler={tatiller.map((donem) => ({
+                                deger: donem.id,
+                                etiket: donem.ad,
+                                ek: donemAraligi(donem),
+                              }))}
+                              deger={filtreler.zaman}
+                              onSec={sec}
+                            />
+                          </>
+                        )}
+                        {/* Bilgisayarda tatil sütununun altındaki boşlukta durur, kaydırmadan görünür. */}
+                        <p
+                          className={`px-3 pb-1 text-xs leading-relaxed text-ink-soft ${
+                            tatiller.length > 0 ? "mt-2 border-t border-line pt-2" : "pt-1"
+                          }`}
+                        >
+                          Kalkış tarihlerinden biri seçtiğin ayda ya da tatilde olan turlar kalır. Bayramlarda arife,
+                          okul tatillerinde karne günü dahil.
+                        </p>
+                      </div>
+                      <div>
+                        <p id="ne-zaman-aylar" className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                          Aylar
+                        </p>
+                        <SecenekListesi<string>
+                          baslikId="ne-zaman-aylar"
+                          secenekler={aylar.map((ay) => ({ deger: ay.id, etiket: ay.ad }))}
+                          deger={filtreler.zaman}
+                          onSec={sec}
+                        />
+                      </div>
+                    </div>
+                  </>
+                );
+              }}
             </AcilirMenu>
             <AcilirMenu
               baslik="Bütçe (kişi başı, tahmini toplam)"
@@ -325,6 +400,25 @@ export function TurAramasi() {
                   deger={filtreler.kalkis}
                   onSec={(kalkis) => {
                     filtreDegistir({ kalkis });
+                    kapat();
+                  }}
+                />
+              )}
+            </AcilirMenu>
+            <AcilirMenu
+              baslik="Ulaşım"
+              etiket={filtreler.ulasim ? ulasimAdlari[filtreler.ulasim] : "Ulaşım"}
+              etkin={filtreler.ulasim !== null}
+            >
+              {(kapat) => (
+                <SecenekListesi<Ulasim>
+                  secenekler={[
+                    { deger: null, etiket: "Fark etmez" },
+                    ...(Object.keys(ulasimAdlari) as Ulasim[]).map((u) => ({ deger: u, etiket: ulasimAdlari[u] })),
+                  ]}
+                  deger={filtreler.ulasim}
+                  onSec={(ulasim) => {
+                    filtreDegistir({ ulasim });
                     kapat();
                   }}
                 />
