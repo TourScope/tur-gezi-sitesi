@@ -1,7 +1,7 @@
 // ÖRNEK VERİ: Tasarım için kodla üretildi. Acenta adları (A Turizm, B Seyahat…), fiyatlar ve tarihler
 // uydurmadır. Her rota için rotalar.ts dosyasındaki `turSayisi` kadar tur üretilir ve en ucuz turun fiyatı
 // rotanın `enDusukFiyat` değerine eşit olur; böylece sitedeki sayılar birbirini tutar.
-import { dahilSirasi, type Dahil } from "@/data/karsilastirma";
+import { dahilAdlari, dahilSirasi, type Dahil } from "@/data/karsilastirma";
 import { rotalar } from "@/data/rotalar";
 
 export type Ulasim = "otobus" | "ucak" | "tren";
@@ -122,6 +122,48 @@ function ekTutar(kalem: Dahil, gece: number, ulasim: Ulasim): number {
     default:
       return 0;
   }
+}
+
+/** "Nasıl hesapladık?" için: acentanın fiyatına eklediğimiz tahmini bir kalem. */
+export type EklenenKalem = { kalem: Dahil; ad: string; aciklama: string; tutar: number };
+
+function kalemAciklamasi(kalem: Dahil, gece: number, ulasim: Ulasim): string {
+  switch (kalem) {
+    case "aksam":
+      return `${gece} akşam, akşam başı 450 TL`;
+    case "girisler":
+      return "Turdaki müze ve ören yerleri";
+    case "rehber":
+      return "Rehber ücreti";
+    case "donus":
+      return { ucak: "Dönüş uçak bileti", otobus: "Dönüş otobüs bileti", tren: "Dönüş tren bileti" }[ulasim];
+    default:
+      return "";
+  }
+}
+
+/**
+ * Turun fiyatına dahil olmayan ve her şey dahil fiyata eklediğimiz kalemler, tutarlarıyla. Toplamları her şey dahil
+ * fiyatla acentanın fiyatı arasındaki farktır (her şey dahil fiyat yüze yuvarlandığı için en çok 50 TL oynar).
+ */
+export function eklenenKalemler(tur: Pick<Tur, "dahil" | "gece" | "ulasim">): EklenenKalem[] {
+  return dahilSirasi
+    .filter((kalem) => !tur.dahil.includes(kalem))
+    .map((kalem) => ({
+      kalem,
+      ad: dahilAdlari[kalem],
+      aciklama: kalemAciklamasi(kalem, tur.gece, tur.ulasim),
+      tutar: ekTutar(kalem, tur.gece, tur.ulasim),
+    }))
+    .filter((k) => k.tutar > 0);
+}
+
+/** Acentanın Bakanlık kaydı. Örnek veride uydurma: belge numarası "ÖRNEK-…", gerçek bir numarayla karışmasın. */
+export type AcentaKaydi = { belgeNo: string; dogrulamaTarihi: string };
+
+export function acentaKaydi(acenta: string): AcentaKaydi {
+  const sira = ACENTALAR.indexOf(acenta) + 1;
+  return { belgeNo: `ÖRNEK-${String(sira).padStart(2, "0")}`, dogrulamaTarihi: "2026-12-01" };
 }
 
 function gunEkle(tarih: string, gun: number): string {

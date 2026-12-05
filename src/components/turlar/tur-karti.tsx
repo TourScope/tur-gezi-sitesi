@@ -69,6 +69,22 @@ export function yanlisBilgiAdresi(hedef: { tur: string } | { rota: string }): st
   return `/iletisim/?${new URLSearchParams({ konu: "yanlis-bilgi", ...hedef }).toString()}`;
 }
 
+/** Tur sayfasını açan küçük "Ayrıntılar" bağlantısı (docs/sayfalar/tur-detay.md). Ekran okuyucu hangi tur olduğunu da duyar. */
+export function AyrintilarBaglantisi({ tur, className = "" }: { tur: Pick<Tur, "id" | "ad" | "acenta">; className?: string }) {
+  return (
+    <Link
+      href={`/turlar/${tur.id}/`}
+      className={`inline-flex min-h-6 items-center gap-0.5 whitespace-nowrap font-semibold text-brand underline-offset-2 transition hover:text-brand-strong hover:underline ${className}`}
+    >
+      Ayrıntılar
+      <span className="sr-only">
+        : {tur.ad}, {tur.acenta}
+      </span>
+      <span aria-hidden="true">›</span>
+    </Link>
+  );
+}
+
 /** Küçük "Yanlış bilgi bildir" bağlantısı. Ekran okuyucu hangi tur ya da rota için olduğunu da duyar. */
 export function YanlisBilgiBaglantisi({
   href,
@@ -193,10 +209,11 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
       {/* Kalp: telefonda kartın, geniş ekranda haritanın sağ üst köşesinde; kartı kaplayan düğmenin önünde. */}
       <KaydetDugmesi tur={tur} className="absolute right-2.5 top-2.5 z-10" />
       {/*
-        Kartı kaplayan düğmenin önünde durur (z-10), kendi başına tıklanır. Sayfa sırasında düğmeden sonra gelir: Tab
-        önce kartın kendisine, sonra bu bağlantıya uğrar.
+        "Ayrıntılar" tur sayfasını, "Yanlış bilgi bildir" İletişim'i açar. Kartı kaplayan düğmenin önünde durur (z-10),
+        kendi başına tıklanır. Sayfa sırasında düğmeden sonra gelir: Tab önce kartın kendisine, sonra kalbe, sonra bunlara uğrar.
       */}
-      <div className="relative z-10 col-span-2 -mb-1 flex justify-end text-[11px] sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
+      <div className="relative z-10 col-span-2 -mb-1 flex items-center justify-between gap-3 text-[11px] sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
+        <AyrintilarBaglantisi tur={tur} className="text-xs" />
         <YanlisBilgiBaglantisi href={yanlisBilgiAdresi({ tur: tur.id })} neIcin={`${tur.ad}, ${tur.acenta}`} />
       </div>
     </article>

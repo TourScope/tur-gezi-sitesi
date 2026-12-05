@@ -15,6 +15,7 @@ import { kalkisSehirleri, turlar, ulasimAdlari, type Ulasim } from "@/data/turla
 import { turSayisi, yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
 import { kaydiSil, kayitlariTemizle, kayitliIdleriOku } from "@/lib/kayitlar";
+import { sonTurAramasiniYaz } from "@/lib/son-arama";
 import { site } from "@/lib/site";
 import {
   adresiOku,
@@ -136,6 +137,7 @@ function Arama() {
   useEffect(() => {
     const yeni = adresiYaz({ secim, filtreler, siralama, listeGorunumu, kayitli: kayitliGorunum });
     yazilanSorgu = yeni.replace(/^\?/, "");
+    sonTurAramasiniYaz(yeni);
     window.history.replaceState(null, "", `${window.location.pathname}${yeni}`);
   }, [secim, filtreler, siralama, listeGorunumu, kayitliGorunum]);
 
