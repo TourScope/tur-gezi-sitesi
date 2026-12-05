@@ -37,6 +37,10 @@ for (const i of ilanlar) {
   else if (!i.kaynakUrl.startsWith(acenta.site)) hatalar.push(`${yer}: kaynak adresi acentanın sitesinde değil`);
   for (const d of i.duraklar) if (!(d in duraklar)) hatalar.push(`${yer}: durak "${d}" sözlükte yok`);
   if (!ROTALAR.includes(i.rota)) hatalar.push(`${yer}: rota "${i.rota}" src/data/rotalar.ts slug'larından biri değil`);
+  if (i.gunler) {
+    if (i.gunler.length !== i.toplamGun) hatalar.push(`${yer}: gunler ${i.gunler.length} gün, toplamGun ${i.toplamGun}`);
+    if (i.gunler.flat().join() !== i.duraklar.join()) hatalar.push(`${yer}: gunler birleşince duraklar ile aynı sırada değil`);
+  }
   if (i.duraklar.length < 2) hatalar.push(`${yer}: en az iki durak gerekli`);
   if (i.otelGecesi < 1 || i.toplamGun < i.otelGecesi) hatalar.push(`${yer}: gece/gün sayısı tutarsız`);
   if (!TARIH.test(i.sonKontrol)) hatalar.push(`${yer}: son kontrol tarihi biçimi yanlış`);

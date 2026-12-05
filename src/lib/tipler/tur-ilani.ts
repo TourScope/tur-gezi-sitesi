@@ -107,6 +107,11 @@ export type TurIlani = {
   toplamGun: number;
   /** Durak sözlüğündeki anahtarlar, programdaki sırayla. */
   duraklar: string[];
+  /**
+   * İsteğe bağlı: duraklar gün gün (gunler[0] = 1. gün). Uzunluğu toplamGun'dur; durak olmayan gün (ör. dönüş)
+   * boş dizidir. Günler sırayla birleşince duraklar ile birebir aynıdır. Yoksa sayfa tek numaralı liste gösterir.
+   */
+  gunler?: string[][];
   kalkislar: Kalkis[];
   paraBirimi: "TRY";
   dahil: Kalem[];

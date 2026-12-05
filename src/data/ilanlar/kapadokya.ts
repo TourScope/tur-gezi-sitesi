@@ -7,7 +7,7 @@ import type { DurakAnahtari } from "./duraklar";
 const KONTROL = "2026-12-04";
 const BALON_VB = ["Balon", "ATV", "Türk gecesi"];
 
-type Ilan = TurIlani & { duraklar: DurakAnahtari[] };
+type Ilan = TurIlani & { duraklar: DurakAnahtari[]; gunler?: DurakAnahtari[][] };
 
 /** Kalkış noktaları ve saatleri birebir aynı olan İstanbul kalkışlı 1 gece programı. */
 const IST_1G_ORTAK = "kapadokya-ist-1-gece-a";
@@ -25,7 +25,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["Ankara"],
     otelGecesi: 2,
     toplamGun: 3,
-    duraklar: ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "derinkuyu", "pasabag", "dervent-vadisi", "urgup", "uc-guzeller", "uchisar", "guvercinlik-vadisi", "goreme-acik-hava-muzesi", "avanos", "cavusin", "mustafapasa", "hacibektas"],
+    duraklar: ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "derinkuyu", "pasabag", "dervent-vadisi", "urgup", "uc-guzeller", "guvercinlik-vadisi", "uchisar", "avanos", "goreme-acik-hava-muzesi", "cavusin", "mustafapasa", "hacibektas"],
+    gunler: [["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "derinkuyu", "pasabag", "dervent-vadisi", "urgup", "uc-guzeller"], ["guvercinlik-vadisi", "uchisar", "avanos", "goreme-acik-hava-muzesi", "cavusin"], ["mustafapasa", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-30", fiyat: 7499.99 },
       { tarih: "2026-12-31", fiyat: 7499.99 },
@@ -48,7 +49,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["İzmir"],
     otelGecesi: 2,
     toplamGun: 3,
-    duraklar: ["kayseri", "uchisar", "goreme-acik-hava-muzesi", "uc-guzeller", "guvercinlik-vadisi", "mustafapasa", "urgup", "hacibektas", "cavusin", "pasabag", "dervent-vadisi", "derinkuyu", "narligol", "ihlara-vadisi"],
+    duraklar: ["kayseri", "uchisar", "guvercinlik-vadisi", "goreme-acik-hava-muzesi", "urgup", "uc-guzeller", "mustafapasa", "hacibektas", "cavusin", "pasabag", "dervent-vadisi", "derinkuyu", "ihlara-vadisi", "narligol"],
+    gunler: [["kayseri", "uchisar", "guvercinlik-vadisi", "goreme-acik-hava-muzesi", "urgup", "uc-guzeller", "mustafapasa"], ["hacibektas", "cavusin", "pasabag", "dervent-vadisi"], ["derinkuyu", "ihlara-vadisi", "narligol"]],
     kalkislar: [{ tarih: "2026-12-31", fiyat: 17999.99 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "milliPark", "sigorta"],
@@ -67,7 +69,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["İstanbul"],
     otelGecesi: 1,
     toplamGun: 3,
-    duraklar: ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "kaymakli", "ortahisar", "pasabag", "dervent-vadisi", "urgup", "uc-guzeller", "guvercinlik-vadisi", "uchisar", "goreme-acik-hava-muzesi", "avanos", "hacibektas"],
+    duraklar: ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "kaymakli", "ortahisar", "pasabag", "dervent-vadisi", "urgup", "guvercinlik-vadisi", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "avanos", "hacibektas"],
+    gunler: [[], ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "kaymakli", "ortahisar", "pasabag", "dervent-vadisi", "urgup"], ["guvercinlik-vadisi", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "avanos", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 4999.99 },
       { tarih: "2026-12-18", fiyat: 4999.99 },
@@ -92,6 +95,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "kaymakli", "guvercinlik-vadisi", "pasabag", "dervent-vadisi", "avanos", "urgup", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "kaymakli", "guvercinlik-vadisi", "pasabag", "dervent-vadisi", "avanos"], ["urgup", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 4499 },
       { tarih: "2026-12-18", fiyat: 4499 },
@@ -117,6 +121,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 2,
     duraklar: ["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "kaymakli", "guvercinlik-vadisi", "pasabag", "dervent-vadisi", "avanos", "urgup", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [["tuz-golu", "aksaray", "ihlara-vadisi", "narligol", "kaymakli", "guvercinlik-vadisi", "pasabag", "dervent-vadisi", "avanos"], ["urgup", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-12", fiyat: 5499 },
       { tarih: "2026-12-19", fiyat: 5499 },
@@ -141,6 +146,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 2,
     duraklar: ["dervent-vadisi", "pasabag", "avanos", "goreme-acik-hava-muzesi", "guvercinlik-vadisi", "derinkuyu", "tuz-golu"],
+    gunler: [["dervent-vadisi", "pasabag", "avanos", "goreme-acik-hava-muzesi"], ["guvercinlik-vadisi", "derinkuyu", "tuz-golu"]],
     kalkislar: [{ tarih: "2026-12-31", fiyat: 7000 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "sigorta"],
@@ -161,6 +167,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["ask-vadisi", "goreme-acik-hava-muzesi", "dervent-vadisi", "avanos", "ortahisar", "uc-guzeller", "uchisar", "guvercinlik-vadisi", "derinkuyu", "narligol", "ihlara-vadisi", "selime-katedrali"],
+    gunler: [[], ["ask-vadisi", "goreme-acik-hava-muzesi", "dervent-vadisi", "avanos", "ortahisar", "uc-guzeller"], ["uchisar", "guvercinlik-vadisi", "derinkuyu", "narligol", "ihlara-vadisi", "selime-katedrali"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 4999 },
       { tarih: "2026-12-18", fiyat: 4999 },
@@ -187,6 +194,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["ihlara-vadisi", "kaymakli", "ortahisar", "uchisar", "guvercinlik-vadisi", "pasabag", "hacibektas", "goreme-acik-hava-muzesi", "dervent-vadisi", "uc-guzeller", "urgup", "avanos", "sultanhani", "konya-mevlana"],
+    gunler: [["ihlara-vadisi", "kaymakli", "ortahisar", "uchisar", "guvercinlik-vadisi", "pasabag"], ["hacibektas", "goreme-acik-hava-muzesi", "dervent-vadisi", "uc-guzeller", "urgup", "avanos"], ["sultanhani", "konya-mevlana"]],
     kalkislar: [
       { tarih: "2026-12-10", fiyat: 9999 },
       { tarih: "2027-04-08", fiyat: 11799 },
@@ -212,6 +220,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag"], ["uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 4899 },
       { tarih: "2026-12-18", fiyat: 4899 },
@@ -238,6 +247,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 2,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag"], ["uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-05", fiyat: 4199 },
       { tarih: "2026-12-12", fiyat: 4199 },
@@ -264,6 +274,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 4,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag", "mustafapasa", "urgup", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag"], ["mustafapasa", "urgup", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi"], ["hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-10", fiyat: 7999 },
       { tarih: "2026-12-31", fiyat: 7999 },
@@ -288,6 +299,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 4,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag", "mustafapasa", "urgup", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag"], ["mustafapasa", "urgup", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi"], ["hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-10", fiyat: 7999 },
       { tarih: "2026-12-31", fiyat: 7999 },
@@ -311,7 +323,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["İzmir"],
     otelGecesi: 2,
     toplamGun: 3,
-    duraklar: ["kayseri", "derinkuyu", "ihlara-vadisi", "urgup", "goreme-acik-hava-muzesi", "avanos", "cavusin", "uchisar", "uc-guzeller", "hacibektas"],
+    duraklar: ["kayseri", "uchisar", "goreme-acik-hava-muzesi", "uc-guzeller", "guvercinlik-vadisi", "mustafapasa", "urgup", "hacibektas", "avanos", "cavusin", "pasabag", "dervent-vadisi", "derinkuyu", "narligol", "ihlara-vadisi"],
+    gunler: [["kayseri", "uchisar", "goreme-acik-hava-muzesi", "uc-guzeller", "guvercinlik-vadisi", "mustafapasa", "urgup"], ["hacibektas", "avanos", "cavusin", "pasabag", "dervent-vadisi"], ["derinkuyu", "narligol", "ihlara-vadisi"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 17839 },
       { tarih: "2026-12-25", fiyat: 17839 },
@@ -335,7 +348,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["Antalya"],
     otelGecesi: 2,
     toplamGun: 3,
-    duraklar: ["kayseri", "goreme-acik-hava-muzesi", "urgup", "uc-guzeller", "mustafapasa", "hacibektas", "avanos", "cavusin", "dervent-vadisi", "pasabag", "derinkuyu", "narligol", "ihlara-vadisi"],
+    duraklar: ["kayseri", "uchisar", "goreme-acik-hava-muzesi", "uc-guzeller", "guvercinlik-vadisi", "mustafapasa", "urgup", "hacibektas", "avanos", "cavusin", "pasabag", "dervent-vadisi", "derinkuyu", "narligol", "ihlara-vadisi"],
+    gunler: [["kayseri", "uchisar", "goreme-acik-hava-muzesi", "uc-guzeller", "guvercinlik-vadisi", "mustafapasa", "urgup"], ["hacibektas", "avanos", "cavusin", "pasabag", "dervent-vadisi"], ["derinkuyu", "narligol", "ihlara-vadisi"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 16449 },
       { tarih: "2026-12-25", fiyat: 16449 },
@@ -359,6 +373,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 2,
     duraklar: ["tuz-golu", "ihlara-vadisi", "derinkuyu", "guvercinlik-vadisi", "uchisar", "avanos", "pasabag", "urgup", "uc-guzeller", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [["tuz-golu", "ihlara-vadisi", "derinkuyu", "guvercinlik-vadisi", "uchisar", "avanos", "pasabag", "urgup", "uc-guzeller"], ["goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-05", fiyat: 5549 },
       { tarih: "2026-12-12", fiyat: 5549 },
@@ -385,6 +400,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag", "uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "cavusin", "dervent-vadisi", "pasabag"], ["uc-guzeller", "uchisar", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 4999 },
       { tarih: "2026-12-18", fiyat: 4999 },
@@ -410,6 +426,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "pasabag", "uchisar", "guvercinlik-vadisi", "goreme-acik-hava-muzesi", "hacibektas"],
+    gunler: [[], ["tuz-golu", "ihlara-vadisi", "narligol", "derinkuyu", "avanos", "pasabag"], ["uchisar", "guvercinlik-vadisi", "goreme-acik-hava-muzesi", "hacibektas"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 5249 },
       { tarih: "2026-12-18", fiyat: 5249 },
@@ -432,7 +449,8 @@ export const kapadokyaIlanlari: Ilan[] = [
     kalkisSehirleri: ["İstanbul", "Kocaeli", "Sakarya", "Bolu", "Ankara"],
     otelGecesi: 1,
     toplamGun: 3,
-    duraklar: ["konya-mevlana", "goreme-acik-hava-muzesi", "hacibektas"],
+    duraklar: ["konya-mevlana", "dervent-vadisi", "cavusin", "avanos", "guvercinlik-vadisi", "hacibektas"],
+    gunler: [[], ["konya-mevlana"], ["dervent-vadisi", "cavusin", "avanos", "guvercinlik-vadisi", "hacibektas"]],
     kalkislar: [{ tarih: "2026-12-11", fiyat: 6499 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "sigorta"],
@@ -454,6 +472,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 3,
     duraklar: ["konya-mevlana", "uc-guzeller", "uchisar", "avanos", "cavusin", "dervent-vadisi", "hacibektas"],
+    gunler: [[], ["konya-mevlana"], ["uc-guzeller", "uchisar", "avanos", "cavusin", "dervent-vadisi", "hacibektas"]],
     kalkislar: [{ tarih: "2026-12-11", fiyat: 5999 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "sigorta"],
@@ -475,6 +494,7 @@ export const kapadokyaIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["cavusin", "ask-vadisi", "urgup", "ozkonak", "uchisar", "dervent-vadisi", "pasabag", "avanos", "goreme-acik-hava-muzesi", "ihlara-vadisi", "selime-katedrali", "narligol", "kaymakli"],
+    gunler: [["cavusin", "ask-vadisi", "urgup", "ozkonak", "uchisar"], ["dervent-vadisi", "pasabag", "avanos", "goreme-acik-hava-muzesi"], ["ihlara-vadisi", "selime-katedrali", "narligol", "kaymakli"]],
     kalkislar: [
       { tarih: "2027-04-09", fiyat: 68000 },
       { tarih: "2027-05-28", fiyat: 68000 },
