@@ -5,7 +5,7 @@ import type { TurIlani } from "@/lib/tipler/tur-ilani";
 import type { DurakAnahtari } from "./duraklar";
 
 const KONTROL = "2026-12-04";
-type Ilan = TurIlani & { duraklar: DurakAnahtari[] };
+type Ilan = TurIlani & { duraklar: DurakAnahtari[]; gunler?: DurakAnahtari[][] };
 
 /** Aynı uçuşlar ve birebir aynı programla satılan Van–Kars–Erzurum turu. */
 const VAN_KARS_ORTAK = "dogu-ekspresi-van-kars-erzurum-a";
@@ -23,6 +23,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 4,
     duraklar: ["ankara-gar", "erzincan", "erzurum", "kars", "ani", "cildir-golu"],
+    gunler: [["ankara-gar"], ["erzincan", "erzurum", "kars"], ["ani", "cildir-golu"], []],
     kalkislar: [
       { tarih: "2027-02-19", fiyat: 35990 },
       { tarih: "2027-02-26", fiyat: 34790 },
@@ -47,6 +48,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 4,
     duraklar: ["ankara-gar", "erzincan", "erzurum", "kars", "ani", "cildir-golu", "sarikamis"],
+    gunler: [["ankara-gar"], ["erzincan", "erzurum", "kars"], ["ani", "cildir-golu"], ["sarikamis"]],
     kalkislar: [{ tarih: "2027-02-08", fiyat: 32500 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "sigorta"],
@@ -68,6 +70,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 5,
     duraklar: ["erzurum", "kars", "ani", "cildir-golu", "sarikamis", "divrigi", "sivas", "ankara-gar"],
+    gunler: [["erzurum", "kars"], ["ani", "cildir-golu"], ["sarikamis"], ["divrigi", "sivas"], ["ankara-gar"]],
     kalkislar: [{ tarih: "2027-02-21", fiyat: 30500 }],
     paraBirimi: "TRY",
     dahil: ["konaklama", "ulasim", "rehber", "milliPark", "sigorta"],
@@ -89,6 +92,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 1,
     toplamGun: 4,
     duraklar: ["erzurum", "sarikamis", "ani", "cildir-golu", "kars", "divrigi", "sivas", "ankara-gar"],
+    gunler: [["erzurum", "sarikamis", "ani", "cildir-golu", "kars"], [], ["divrigi", "sivas"], ["ankara-gar"]],
     kalkislar: [
       { tarih: "2027-01-05", fiyat: 27899.99 },
       { tarih: "2027-02-11", fiyat: 33000 },
@@ -115,7 +119,8 @@ export const doguEkspresiIlanlari: Ilan[] = [
     kalkisSehirleri: ["Ankara"],
     otelGecesi: 3,
     toplamGun: 4,
-    duraklar: ["van", "muradiye-selalesi", "ishak-pasa-sarayi", "kars", "ani", "cildir-golu", "erzurum"],
+    duraklar: ["van", "muradiye-selalesi", "ishak-pasa-sarayi", "kars", "cildir-golu", "ani", "erzurum"],
+    gunler: [["van"], ["muradiye-selalesi", "ishak-pasa-sarayi", "kars"], ["cildir-golu", "ani"], ["erzurum"]],
     kalkislar: [
       { tarih: "2026-12-12", fiyat: 22869.99 },
       { tarih: "2026-12-19", fiyat: 22869.99 },
@@ -143,7 +148,8 @@ export const doguEkspresiIlanlari: Ilan[] = [
     kalkisSehirleri: ["Ankara"],
     otelGecesi: 3,
     toplamGun: 4,
-    duraklar: ["van", "muradiye-selalesi", "ishak-pasa-sarayi", "kars", "ani", "cildir-golu", "erzurum"],
+    duraklar: ["van", "muradiye-selalesi", "ishak-pasa-sarayi", "kars", "cildir-golu", "ani", "erzurum"],
+    gunler: [["van"], ["muradiye-selalesi", "ishak-pasa-sarayi", "kars"], ["cildir-golu", "ani"], ["erzurum"]],
     kalkislar: [
       { tarih: "2026-12-12", fiyat: 25499 },
       { tarih: "2026-12-19", fiyat: 25499 },
@@ -170,6 +176,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["kars", "ani", "cildir-golu", "erzurum"],
+    gunler: [["kars"], ["ani", "cildir-golu"], ["erzurum"]],
     kalkislar: [
       { tarih: "2027-01-08", fiyat: 21000 },
       { tarih: "2027-01-15", fiyat: 21000 },
@@ -197,6 +204,7 @@ export const doguEkspresiIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["kars", "cildir-golu", "ani", "erzurum"],
+    gunler: [["kars"], ["cildir-golu", "ani"], ["erzurum"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 17899 },
       { tarih: "2026-12-18", fiyat: 17899 },

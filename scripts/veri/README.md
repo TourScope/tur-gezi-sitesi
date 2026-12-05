@@ -21,6 +21,7 @@ Sahibi: Veri ekibi. Tipler `src/lib/tipler/`, veri `src/data/ilanlar/`, denetim 
 
 1. Acenta Bakanlığın [acenta sorgusunda](https://yatirimisletmeleruygulama.kultur.gov.tr/acente.web.sorgu/sorgu/acentesorgu) "GEÇERLİ" mi? Değilse ilan girilmez. Kayıttaki unvanları ve sorgu tarihini `acentalar.ts`'e yaz. Sorgu sayfası bulut ortamından kapalı; tarayıcıdan yapılır. Ad aramasında eşleşme kesin değilse (ör. kayıttaki ad sitedeki markadan farklı) ilan girilmez.
 2. Acentanın tur sayfasından yalnızca bilgiyi al: duraklar, gece ve gün sayısı, kalkış şehirleri, tarihler, kişi başı iki kişilik oda fiyatı (en ucuz otel), dahil olanlar. Program metni, başlık ve fotoğraf kopyalanmaz; `ad` kendi kısa cümlemizdir.
+   Programda günler belliyse `gunler` de doldurulur: her gün o günün durakları, sırayla; durak olmayan gün (ör. yolda geçen ilk gece, dönüş) `[]`. Uzunluğu `toplamGun`, birleşimi `duraklar` ile aynı olmalı. Program yönü tarihe göre değişiyorsa (ör. bazı GAP turları Gaziantep ya da Adana'dan döner) `gunler` boş bırakılır; sayfa durakları tek liste gösterir.
 3. Sayfada çelişki varsa (başlıkta 1 gece, programda 2 gece gibi) programa göre gir, `not` alanına yaz.
 4. `node scripts/veri/dogrula.mjs` çalıştır; hata kalmasın.
 

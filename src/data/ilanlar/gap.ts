@@ -4,11 +4,17 @@ import type { TurIlani } from "@/lib/tipler/tur-ilani";
 import type { DurakAnahtari } from "./duraklar";
 
 const KONTROL = "2026-12-04";
-type Ilan = TurIlani & { duraklar: DurakAnahtari[] };
+type Ilan = TurIlani & { duraklar: DurakAnahtari[]; gunler?: DurakAnahtari[][] };
 
 /** Aynı uçuşlarla (Sabiha Gökçen 06:25 Gaziantep, Şanlıurfa 18:35 dönüş) ve aynı programla satılan tur. */
 const SAW_URFA_ORTAK = "gap-saw-gaziantep-urfa-a";
-const DURAKLAR_SAW_URFA: DurakAnahtari[] = ["gaziantep-zeugma", "halfeti", "sanliurfa-balikligol", "gobeklitepe", "harran", "mardin", "midyat", "hasankeyf", "diyarbakir", "adiyaman"];
+const GUNLER_SAW_URFA: DurakAnahtari[][] = [
+  ["gaziantep-zeugma", "halfeti", "sanliurfa-balikligol"],
+  ["gobeklitepe", "harran", "mardin"],
+  ["midyat", "hasankeyf", "diyarbakir", "adiyaman"],
+  [],
+];
+const DURAKLAR_SAW_URFA = GUNLER_SAW_URFA.flat();
 
 export const gapIlanlari: Ilan[] = [
   {
@@ -24,6 +30,7 @@ export const gapIlanlari: Ilan[] = [
     otelGecesi: 3,
     toplamGun: 4,
     duraklar: ["gaziantep-zeugma", "halfeti", "sanliurfa-balikligol", "gobeklitepe", "harran", "mardin", "midyat", "hasankeyf", "diyarbakir", "adiyaman"],
+    gunler: [["gaziantep-zeugma", "halfeti", "sanliurfa-balikligol"], ["gobeklitepe", "harran", "mardin"], ["midyat", "hasankeyf", "diyarbakir"], ["adiyaman"]],
     kalkislar: [
       { tarih: "2026-12-06", fiyat: 18000 },
       { tarih: "2026-12-09", fiyat: 18000 },
@@ -54,6 +61,7 @@ export const gapIlanlari: Ilan[] = [
     otelGecesi: 3,
     toplamGun: 4,
     duraklar: DURAKLAR_SAW_URFA,
+    gunler: GUNLER_SAW_URFA,
     kalkislar: [
       { tarih: "2026-12-10", fiyat: 18972 },
       { tarih: "2026-12-17", fiyat: 18972 },
@@ -82,6 +90,7 @@ export const gapIlanlari: Ilan[] = [
     otelGecesi: 3,
     toplamGun: 4,
     duraklar: DURAKLAR_SAW_URFA,
+    gunler: GUNLER_SAW_URFA,
     kalkislar: [
       { tarih: "2026-12-10", fiyat: 18069 },
       { tarih: "2026-12-17", fiyat: 18069 },
@@ -165,6 +174,7 @@ export const gapIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["gaziantep-zeugma", "sanliurfa-balikligol", "gobeklitepe", "mardin", "midyat", "hasankeyf", "diyarbakir"],
+    gunler: [["gaziantep-zeugma", "sanliurfa-balikligol"], ["gobeklitepe", "mardin"], ["midyat", "hasankeyf", "diyarbakir"]],
     kalkislar: [
       { tarih: "2026-12-11", fiyat: 16995 },
       { tarih: "2026-12-18", fiyat: 16995 },
