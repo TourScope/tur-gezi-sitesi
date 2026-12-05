@@ -23,10 +23,10 @@ export type Siralama = "onerilen" | "fiyat-artan" | "fiyat-azalan" | "sure" | "t
 
 export const siralamaAdlari: Record<Siralama, string> = {
   onerilen: "Önerilen",
-  "fiyat-artan": "Fiyat (önce en uygun)",
-  "fiyat-azalan": "Fiyat (önce en yüksek)",
-  sure: "Süre (önce en kısa)",
-  tarih: "Kalkış (önce en yakın)",
+  "fiyat-artan": "En uygun fiyat (tahmini toplam)",
+  "fiyat-azalan": "En yüksek fiyat (tahmini toplam)",
+  sure: "En kısa süre",
+  tarih: "En yakın kalkış",
 };
 
 export type Filtreler = {
@@ -59,7 +59,7 @@ export function turlariSuz(secim: Secim, filtreler: Filtreler): Tur[] {
     (tur) =>
       rotaSecimdenGeciyor(tur.rota, secim) &&
       (!filtreler.rota || tur.rota === filtreler.rota) &&
-      (!filtreler.butce || tur.fiyat <= filtreler.butce) &&
+      (!filtreler.butce || tur.herSeyDahil <= filtreler.butce) &&
       (!sure || sure.uyar(tur.gece)) &&
       (!filtreler.tema || (rotaBul.get(tur.rota)?.temalar.includes(filtreler.tema) ?? false)) &&
       (!filtreler.kalkis || tur.kalkis === filtreler.kalkis),
@@ -70,22 +70,35 @@ export function turlariSirala(liste: Tur[], siralama: Siralama): Tur[] {
   const kopya = [...liste];
   switch (siralama) {
     case "fiyat-artan":
-      return kopya.sort((a, b) => a.fiyat - b.fiyat);
+      return kopya.sort((a, b) => a.herSeyDahil - b.herSeyDahil || a.fiyat - b.fiyat);
     case "fiyat-azalan":
-      return kopya.sort((a, b) => b.fiyat - a.fiyat);
+      return kopya.sort((a, b) => b.herSeyDahil - a.herSeyDahil || b.fiyat - a.fiyat);
     case "sure":
-      return kopya.sort((a, b) => a.gece - b.gece || a.fiyat - b.fiyat);
+      return kopya.sort((a, b) => a.gece - b.gece || a.herSeyDahil - b.herSeyDahil);
     case "tarih":
-      return kopya.sort((a, b) => a.tarihler[0].localeCompare(b.tarihler[0]) || a.fiyat - b.fiyat);
+      return kopya.sort((a, b) => a.tarihler[0].localeCompare(b.tarihler[0]) || a.herSeyDahil - b.herSeyDahil);
     default:
       return kopya.sort((a, b) => a.sira - b.sira);
   }
 }
 
-/** Listede kalan turların rotaları ve her rotanın en düşük fiyatı (haritadaki fiyat etiketleri için). */
-export function rotaFiyatlari(liste: Tur[]): Map<string, number> {
-  const fiyatlar = new Map<string, number>();
-  for (const tur of liste) fiyatlar.set(tur.rota, Math.min(tur.fiyat, fiyatlar.get(tur.rota) ?? Infinity));
+/** Bir rotanın haritadaki fiyat etiketi: en uygun her şey dahil fiyat ve bu rakamın bizim tahminimiz olup olmadığı. */
+export type RotaFiyati = { fiyat: number; tahmini: boolean };
+
+/**
+ * Listede kalan turların rotaları ve her rotanın en uygun her şey dahil fiyatı (haritadaki fiyat
+ * etiketleri için). Kartlardaki büyük rakamla aynı olsun diye başlangıç fiyatına değil buna bakılır.
+ * Aynı rakamda biri tahmin biri acentanın fiyatıysa acentanın fiyatı seçilir.
+ */
+export function rotaFiyatlari(liste: Tur[]): Map<string, RotaFiyati> {
+  const fiyatlar = new Map<string, RotaFiyati>();
+  for (const tur of liste) {
+    const tahmini = tur.herSeyDahil > tur.fiyat;
+    const onceki = fiyatlar.get(tur.rota);
+    if (!onceki || tur.herSeyDahil < onceki.fiyat || (tur.herSeyDahil === onceki.fiyat && !tahmini)) {
+      fiyatlar.set(tur.rota, { fiyat: tur.herSeyDahil, tahmini });
+    }
+  }
   return fiyatlar;
 }
 

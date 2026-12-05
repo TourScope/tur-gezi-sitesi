@@ -175,7 +175,7 @@ export function TurAramasi() {
               )}
             </AcilirMenu>
             <AcilirMenu
-              baslik="Bütçe (kişi başı)"
+              baslik="Bütçe (kişi başı, tahmini toplam)"
               etiket={filtreler.butce ? `${tl(filtreler.butce)}’ye kadar` : "Bütçe"}
               etkin={filtreler.butce !== null}
             >
@@ -286,16 +286,17 @@ export function TurAramasi() {
             <h1 id="tur-listesi-basligi" className="text-xl font-bold tracking-tight text-ink md:text-2xl">
               {baslik}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="text-sm text-ink-soft" aria-live="polite">
+            <div className="mt-1 flex items-center justify-between gap-x-4">
+              <p className="shrink-0 text-sm text-ink-soft" aria-live="polite">
                 {sirali.length} tur · {fiyatlar.size} rota
               </p>
-              <label className="flex items-center gap-2 text-sm text-ink-soft">
-                Sırala
+              <label className="flex min-w-0 items-center gap-2 text-sm text-ink-soft">
+                {/* Telefonda yer kalsın diye "Sırala" yazısı yalnızca ekran okuyucuya söylenir. */}
+                <span className="sr-only sm:not-sr-only">Sırala</span>
                 <select
                   value={siralama}
                   onChange={(olay) => setSiralama(olay.target.value as Siralama)}
-                  className="rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
+                  className="min-w-0 max-w-[12.5rem] truncate rounded-lg border border-line bg-surface py-1.5 pl-2 pr-7 text-sm font-semibold text-ink focus:border-ink focus:outline-none sm:max-w-none"
                 >
                   {(Object.keys(siralamaAdlari) as Siralama[]).map((s) => (
                     <option key={s} value={s}>
@@ -334,7 +335,7 @@ export function TurAramasi() {
             )}
 
             {sirali.length > 0 ? (
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))]">
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))]">
                 {sirali.slice(0, gosterilen).map((tur) => {
                   const rota = rotaBul.get(tur.rota);
                   if (!rota) return null;
@@ -378,9 +379,11 @@ export function TurAramasi() {
             )}
 
             <p className="mt-8 text-xs leading-relaxed text-ink-soft">
-              Fiyatlar kişi başı başlangıç fiyatıdır. “Her şey dahil yaklaşık” fiyata, turda dahil olmayan akşam
-              yemekleri, müze girişleri, rehber ve dönüş yolu eklenir. Fiyat ve tarihler değişebilir; her kartta bilginin
-              en son ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
+              Kartlardaki büyük rakam kişi başı tahmini toplam fiyattır (≈): acentanın başlangıç fiyatına, turda dahil
+              olmayan akşam yemekleri, müze girişleri, rehber ve dönüş yolunun tahmini eklenir. Bu tahmin bizimdir,
+              acentanın teklifi değildir; acentanın kendi fiyatı her kartta ayrıca yazar. Sıralama, bütçe filtresi ve
+              haritadaki fiyatlar da tahmini toplama göredir. Fiyat ve tarihler değişebilir; her kartta bilginin en son
+              ne zaman kontrol edildiği yazar. Satın almadan önce fiyatı acentadan teyit et. Satın alma her zaman
               acentanın kendi sitesinde olur.
             </p>
           </div>

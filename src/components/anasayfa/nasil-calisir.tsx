@@ -1,4 +1,5 @@
-const adimlar = [
+/** Üç adım: ana sayfada ve Nasıl çalışır sayfasında aynı metin. */
+export const adimlar = [
   {
     baslik: "Ara",
     metin: "Nereye gitmek istediğini, bütçeni ve neyi sevdiğini söyle. Uyan turlar haritada belirsin.",
