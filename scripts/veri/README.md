@@ -13,6 +13,7 @@ Sahibi: Veri ekibi. Tipler `src/lib/tipler/`, veri `src/data/ilanlar/`, denetim 
 | `src/data/ilanlar/kapadokya.ts` | 20 ilan |
 | `src/data/ilanlar/dogu-ekspresi.ts` | 8 ilan |
 | `src/data/ilanlar/gap.ts` | 6 ilan |
+| `src/data/ilanlar/karadeniz.ts` | 4 ilan (kış; tarihlerin çoğu Mart'tan sonra) |
 | `src/data/ilanlar/index.ts` | Hepsini birleştirir: `ilanlar`, `acentalar`, `duraklar` |
 | `dogrula.mjs` | Denetim betiği: `node scripts/veri/dogrula.mjs` |
 
@@ -29,6 +30,8 @@ Sahibi: Veri ekibi. Tipler `src/lib/tipler/`, veri `src/data/ilanlar/`, denetim 
 - **Öğle:** fiyata dahil değilse, bölgede geçen her gün için 1 eksik.
 - **Akşam:** yalnızca acenta "son gün akşam yemeği dahil değil" diye yazıyorsa 1 eksik. Dönüş akşamı evde yenecekse sayılmaz.
 - Trende yenen öğünler de sayılır.
+- Yurt dışına geçen turlarda (`yurtDisi`, ör. Batum) çıkış harcı eklenir. Yurt dışı sağlık sigortası eklenmez, kartta uyarı olarak gösterilir.
+- `rota`, `src/data/rotalar.ts` içindeki slug'lardan biri olmalı.
 - Müze girişleri dahil değilse Müzekart (300 TL), milli park girişi dahil değilse tahmini park ücreti eklenir.
 - Balon, ATV, Türk gecesi eklenmez: isteğe bağlıdır, `istegeBagli` alanında listelenir.
 

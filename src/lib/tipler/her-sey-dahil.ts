@@ -21,6 +21,13 @@ export const VARSAYILAN_TAHMIN: TahminTablosu = {
   milliPark: { tutar: 150, kaynak: "Milli park ve vadi girişleri (ör. Göreme Tarihi Milli Parkı), ekip tahmini; DKMP tarifesinden doğrulanacak", guven: "dusuk" },
 };
 
+/** Yurt dışına geçen turlarda yolcunun ödediği çıkış harcı (TL). Kaynak: acenta sayfaları, Aralık 2026. */
+export const YURT_DISI_CIKIS_HARCI: Tahmin = {
+  tutar: 1250,
+  kaynak: "Yurt dışı çıkış harcı, Karadeniz–Batum turu sayfalarında 1.250 TL (Aralık 2026). Zorunlu yurt dışı sağlık sigortası eklenmedi.",
+  guven: "orta",
+};
+
 /** Rotaya özel tahmin tabloları. Boşsa VARSAYILAN_TAHMIN kullanılır. */
 export const TAHMINLER: Record<string, TahminTablosu> = {};
 
@@ -43,6 +50,7 @@ export function herSeyDahil(
     { ad: "Akşam yemeği", adet: ilan.eksikOgunler.aksam, tutar: t.aksam.tutar },
     { ad: "Müze girişleri (Müzekart)", adet: dahilMi("girisler") ? 0 : 1, tutar: t.girisler.tutar },
     { ad: "Milli park girişleri", adet: dahilMi("milliPark") ? 0 : 1, tutar: t.milliPark.tutar },
+    { ad: "Yurt dışı çıkış harcı", adet: ilan.yurtDisi?.length ? 1 : 0, tutar: YURT_DISI_CIKIS_HARCI.tutar },
   ].filter((k) => k.adet > 0);
   if (dokum.length === 0) return { toplam: kalkis.fiyat, dokum, tahminiKalemVar: false };
   const ek = dokum.reduce((top, k) => top + k.adet * k.tutar, 0);

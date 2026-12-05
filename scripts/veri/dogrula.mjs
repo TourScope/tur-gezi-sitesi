@@ -5,8 +5,10 @@ import { duraklar } from "../../src/data/ilanlar/duraklar.ts";
 import { kapadokyaIlanlari } from "../../src/data/ilanlar/kapadokya.ts";
 import { doguEkspresiIlanlari } from "../../src/data/ilanlar/dogu-ekspresi.ts";
 import { gapIlanlari } from "../../src/data/ilanlar/gap.ts";
+import { karadenizIlanlari } from "../../src/data/ilanlar/karadeniz.ts";
 
-const ilanlar = [...kapadokyaIlanlari, ...doguEkspresiIlanlari, ...gapIlanlari];
+const ilanlar = [...kapadokyaIlanlari, ...doguEkspresiIlanlari, ...gapIlanlari, ...karadenizIlanlari];
+const ROTALAR = ["kapadokya", "dogu-ekspresi", "gap-mardin", "karadeniz-yaylalari", "ege-antik-kentler", "likya-kiyilari"];
 import { herSeyDahil, rotayaGoreGrupla } from "../../src/lib/tipler/her-sey-dahil.ts";
 
 const bugun = process.argv[2] ?? new Date().toISOString().slice(0, 10);
@@ -34,6 +36,7 @@ for (const i of ilanlar) {
   if (!acenta) hatalar.push(`${yer}: acenta "${i.acenta}" listede yok`);
   else if (!i.kaynakUrl.startsWith(acenta.site)) hatalar.push(`${yer}: kaynak adresi acentanın sitesinde değil`);
   for (const d of i.duraklar) if (!(d in duraklar)) hatalar.push(`${yer}: durak "${d}" sözlükte yok`);
+  if (!ROTALAR.includes(i.rota)) hatalar.push(`${yer}: rota "${i.rota}" src/data/rotalar.ts slug'larından biri değil`);
   if (i.duraklar.length < 2) hatalar.push(`${yer}: en az iki durak gerekli`);
   if (i.otelGecesi < 1 || i.toplamGun < i.otelGecesi) hatalar.push(`${yer}: gece/gün sayısı tutarsız`);
   if (!TARIH.test(i.sonKontrol)) hatalar.push(`${yer}: son kontrol tarihi biçimi yanlış`);

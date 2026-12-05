@@ -52,6 +52,19 @@ export const duraklar = {
   diyarbakir: { ad: "Diyarbakır", il: "Diyarbakır", konum: [40.23, 37.91] },
   adiyaman: { ad: "Adıyaman", il: "Adıyaman", konum: [38.28, 37.76] },
   "nemrut-dagi": { ad: "Nemrut Dağı", il: "Adıyaman", konum: [38.741, 37.981] },
+  // Karadeniz
+  amasya: { ad: "Amasya", il: "Amasya", konum: [35.83, 40.65] },
+  samsun: { ad: "Samsun", il: "Samsun", konum: [36.33, 41.29] },
+  ordu: { ad: "Ordu, Boztepe", il: "Ordu", konum: [37.88, 40.98] },
+  "persembe-yaylasi": { ad: "Perşembe Yaylası", il: "Ordu", konum: [37.44, 40.8] },
+  giresun: { ad: "Giresun", il: "Giresun", konum: [38.39, 40.91] },
+  "kumbet-yaylasi": { ad: "Kümbet Yaylası", il: "Giresun", konum: [38.45, 40.58] },
+  trabzon: { ad: "Trabzon", il: "Trabzon", konum: [39.72, 41.0] },
+  sumela: { ad: "Sümela Manastırı", il: "Trabzon", konum: [39.66, 40.69] },
+  uzungol: { ad: "Uzungöl", il: "Trabzon", konum: [40.29, 40.62] },
+  rize: { ad: "Rize", il: "Rize", konum: [40.52, 41.02] },
+  ayder: { ad: "Ayder Yaylası", il: "Rize", konum: [41.1, 40.95] },
+  "firtina-vadisi": { ad: "Fırtına Vadisi", il: "Rize", konum: [41.03, 41.05] },
 } satisfies Record<string, Durak>;
 
 export type DurakAnahtari = keyof typeof duraklar;

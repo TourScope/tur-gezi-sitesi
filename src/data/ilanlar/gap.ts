@@ -13,7 +13,7 @@ const DURAKLAR_SAW_URFA: DurakAnahtari[] = ["gaziantep-zeugma", "halfeti", "sanl
 export const gapIlanlari: Ilan[] = [
   {
     id: "tourpoly-istanbul-ucak-3-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "tourpoly",
     ad: "Uçakla GAP, 3 gece",
     acentaKodu: "TP-127",
@@ -42,7 +42,7 @@ export const gapIlanlari: Ilan[] = [
   },
   {
     id: "gezivalizi-istanbul-ucak-3-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "gezivalizi",
     ad: "Uçakla GAP, 3 gece",
     acentaKodu: "GG6",
@@ -70,7 +70,7 @@ export const gapIlanlari: Ilan[] = [
   },
   {
     id: "mngturizm-istanbul-ucak-3-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "mngturizm",
     ad: "Uçakla GAP, 3 gece",
     acentaKodu: "GT-062",
@@ -100,7 +100,7 @@ export const gapIlanlari: Ilan[] = [
   },
   {
     id: "malitur-istanbul-ucak-3-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "malitur",
     ad: "Uçakla GAP, 3 gece",
     acentaKodu: "3388",
@@ -128,7 +128,7 @@ export const gapIlanlari: Ilan[] = [
   },
   {
     id: "malitur-istanbul-otobus-3-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "malitur",
     ad: "Otobüsle GAP, 3 gece otel",
     acentaKodu: "12",
@@ -154,7 +154,7 @@ export const gapIlanlari: Ilan[] = [
   },
   {
     id: "tatilsepeti-ankara-ucak-2-gece",
-    rota: "gap",
+    rota: "gap-mardin",
     acenta: "tatilsepeti",
     ad: "Uçakla Gaziantep, Urfa, Mardin, Diyarbakır, 2 gece",
     acentaKodu: "155539",

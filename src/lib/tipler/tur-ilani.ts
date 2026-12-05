@@ -111,6 +111,12 @@ export type TurIlani = {
   paraBirimi: "TRY";
   dahil: Kalem[];
   eksikOgunler: EksikOgunler;
+  /**
+   * Programda yurt dışına geçilen yerler (ör. "Batum, Gürcistan"). Bunlar durak sözlüğüne girmez, haritada
+   * çizilmez. Doluysa her şey dahil fiyata yurt dışı çıkış harcı eklenir; kartta kimlik ve sağlık sigortası
+   * uyarısı gösterilmeli.
+   */
+  yurtDisi?: string[];
   /** Fiyata dahil olmayan isteğe bağlı etkinlikler (balon, ATV…). Her şey dahil fiyata eklenmez. */
   istegeBagli: string[];
   /** Bu ilanı acentanın sayfasında son kontrol ettiğimiz gün. */
