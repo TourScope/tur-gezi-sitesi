@@ -2,14 +2,14 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { GeoJSONSource, Map as MaplibreHaritasi, Marker } from "maplibre-gl";
+import type { FilterSpecification, GeoJSONSource, Map as MaplibreHaritasi, Marker } from "maplibre-gl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
-import { yerler } from "@/data/yerler";
+import { yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
 import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
 import {
@@ -17,12 +17,13 @@ import {
   rotaKutulari,
   secimSiniri,
   TURKIYE_KUTUSU,
+  yerKutusu,
   yerlesimleriYukle,
   type HaritaVerisi,
   type Kutu,
   type Yerlesim,
 } from "@/lib/harita-verisi";
-import { secimAdi, type RotaFiyati, type Secim } from "@/lib/tur-aramasi";
+import { odakBostaKalirsa, secimAdi, type RotaFiyati, type Secim } from "@/lib/tur-aramasi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -45,6 +46,9 @@ type Props = {
   vurguluRota: string | null;
   onRotaVurgula: (slug: string | null) => void;
   kameraIstegi: KameraIstegi | null;
+  /** Yer sayfasından gelince (`?yer=`) seçili gezilecek yer: harita o yere uğrayan rotalara yakınlaşır, yer öne çıkar. */
+  seciliYer: string | null;
+  onYerKaldir: () => void;
   className?: string;
 };
 
@@ -74,6 +78,8 @@ type Etiket = {
   /** Harita bundan daha uzaktayken yazılmaz. */
   enAzZoom: number;
   ilKodu?: number;
+  /** Gezilecek yer yazılarında yerin adresteki adı (seçili yer öne çıksın diye). */
+  yerSlug?: string;
 };
 
 const IL_ETIKETI_SINIFI =
@@ -127,11 +133,14 @@ export function TurHaritasi({
   vurguluRota,
   onRotaVurgula,
   kameraIstegi,
+  seciliYer,
+  onYerKaldir,
   className = "",
 }: Props) {
   const router = useRouter();
   const kapRef = useRef<HTMLDivElement>(null);
   const ipucuRef = useRef<HTMLDivElement>(null);
+  const yerlerDugmesiRef = useRef<HTMLButtonElement>(null);
   const haritaRef = useRef<MaplibreHaritasi | null>(null);
   const veriRef = useRef<HaritaVerisi | null>(null);
   const yerlesimlerRef = useRef<Yerlesim[]>([]);
@@ -144,16 +153,24 @@ export function TurHaritasi({
   const geriCagirmalarRef = useRef({ onSecim, onRotaSec, onRotaVurgula, router });
   const secimRef = useRef(secim);
   const seciliRotaRef = useRef(seciliRota);
-  const yerlerAcikRef = useRef(false);
+  const seciliYerRef = useRef(seciliYer);
+  const yerlerAcikRef = useRef(seciliYer !== null);
   const ilkKameraRef = useRef(true);
 
   const [durum, setDurum] = useState<Durum>("bekliyor");
-  const [yerlerAcik, setYerlerAcik] = useState(false);
+  // Yer sayfasından gelince gezilecek yerler açık başlar ki seçili yerin çevresindekiler de görünsün.
+  const [yerlerAcik, setYerlerAcik] = useState(seciliYer !== null);
+  const [oncekiSeciliYer, setOncekiSeciliYer] = useState(seciliYer);
+  if (oncekiSeciliYer !== seciliYer) {
+    setOncekiSeciliYer(seciliYer);
+    if (seciliYer) setYerlerAcik(true);
+  }
 
   useEffect(() => {
     geriCagirmalarRef.current = { onSecim, onRotaSec, onRotaVurgula, router };
     secimRef.current = secim;
     seciliRotaRef.current = seciliRota;
+    seciliYerRef.current = seciliYer;
     yerlerAcikRef.current = yerlerAcik;
   });
 
@@ -207,22 +224,31 @@ export function TurHaritasi({
         dolu.push([p.x - w / 2 - 4, p.y - 20, p.x + w / 2 + 4, p.y + 20]);
       }
 
-      // Öncelik: gezilecek yerler, seçili ilin ilçeleri, seçili bölgenin illeri, diğer iller.
+      // Öncelik: seçili yer, gezilecek yerler, seçili ilin ilçeleri, seçili bölgenin illeri, diğer iller.
+      // Seçili yerin adı "Gezilecek yerler" kapalıyken de, her yakınlıkta yazılır.
       const secimNe = secimRef.current;
+      const seciliYerNe = seciliYerRef.current;
+      const seciliYerMi = (etiket: Etiket) => etiket.tur === "yer" && etiket.yerSlug === seciliYerNe;
       const bolgede = (etiket: Etiket) =>
         secimNe.tur === "bolge" && etiket.ilKodu !== undefined && ilKoduylaBul.get(etiket.ilKodu)?.bolge === secimNe.bolge;
       const oncelik = (etiket: Etiket) =>
-        etiket.tur === "yer" ? etiket.sira : etiket.tur === "ilce" ? 10 + etiket.sira : (bolgede(etiket) ? 100 : 200) + etiket.sira;
+        seciliYerMi(etiket)
+          ? -1
+          : etiket.tur === "yer"
+            ? etiket.sira
+            : etiket.tur === "ilce"
+              ? 10 + etiket.sira
+              : (bolgede(etiket) ? 100 : 200) + etiket.sira;
       const uygun = (etiket: Etiket) =>
         etiket.tur === "yer"
-          ? yerlerAcikRef.current
+          ? yerlerAcikRef.current || seciliYerMi(etiket)
           : etiket.tur === "ilce" || !(secimNe.tur === "il" && etiket.ilKodu === secimNe.kod);
 
       const hepsi = [...yerEtiketleriRef.current, ...ilceEtiketleriRef.current, ...ilEtiketleriRef.current];
       hepsi.sort((a, b) => oncelik(a) - oncelik(b));
       for (const etiket of hepsi) {
         if (etiket.tur === "il") etiket.el.style.opacity = secimNe.tur === "turkiye" || bolgede(etiket) ? "1" : "0.55";
-        let goster = uygun(etiket) && zoom >= etiket.enAzZoom;
+        let goster = uygun(etiket) && (seciliYerMi(etiket) || zoom >= etiket.enAzZoom);
         if (goster) {
           const p = h.project(etiket.konum);
           const x = etiket.tur === "il" ? p.x - etiket.genislik / 2 : p.x - 5;
@@ -247,7 +273,8 @@ export function TurHaritasi({
     };
 
     const olaylariBagla = (h: MaplibreHaritasi) => {
-      const katmanlar = ["yer-nokta", "il-dolgu"];
+      const katmanlar = ["yer-secili", "yer-nokta", "il-dolgu"];
+      const yerKatmani = (id: string) => id === "yer-nokta" || id === "yer-secili";
       let uzerindekiIl: number | null = null;
       const uzerineGel = (kod: number | null) => {
         if (kod === uzerindekiIl) return;
@@ -266,7 +293,7 @@ export function TurHaritasi({
         if (!ilk) {
           uzerineGel(null);
           ipucuGizle();
-        } else if (ilk.layer.id === "yer-nokta") {
+        } else if (yerKatmani(ilk.layer.id)) {
           uzerineGel(null);
           ipucuGoster(olay.point.x, olay.point.y, String(ilk.properties.ad), `${ilk.properties.il} · sayfasını aç`);
         } else {
@@ -284,7 +311,7 @@ export function TurHaritasi({
         const [ilk] = h.queryRenderedFeatures(olay.point, { layers: katmanlar });
         if (!ilk) return;
         ipucuGizle();
-        if (ilk.layer.id === "yer-nokta") {
+        if (yerKatmani(ilk.layer.id)) {
           geriCagirmalarRef.current.router.push(`/yerler/${ilk.properties.slug}/`);
           return;
         }
@@ -375,6 +402,7 @@ export function TurHaritasi({
           yukseklik: 16,
           sira: 0,
           enAzZoom: 4.5,
+          yerSlug: yer.slug,
         };
       });
 
@@ -485,18 +513,24 @@ export function TurHaritasi({
             });
     yerlestirRef.current();
 
+    const rota = seciliRotaRef.current;
+    const yer = seciliYerRef.current;
     if (ilkKameraRef.current) {
       ilkKameraRef.current = false;
-      if (secim.tur === "turkiye" && !seciliRotaRef.current) return;
+      if (secim.tur === "turkiye" && !rota && !yer) return;
+    }
+    // Rota ya da yer seçiliyse (adresten gelince) harita oraya, fiyat etiketlerine yer kalacak payla yakınlaşır.
+    if (secim.tur === "turkiye" && (rota || yer)) {
+      const kutu = rota ? rotaKutulari.get(rota) : yer ? yerKutusu(yer) : undefined;
+      if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
+      return;
     }
     const kutu: Kutu | undefined =
-      seciliRotaRef.current && secim.tur === "turkiye"
-        ? rotaKutulari.get(seciliRotaRef.current)
-        : secim.tur === "il"
-          ? veri.ilKutulari.get(secim.kod)
-          : secim.tur === "bolge"
-            ? veri.bolgeKutulari.get(secim.bolge)
-            : TURKIYE_KUTUSU;
+      secim.tur === "il"
+        ? veri.ilKutulari.get(secim.kod)
+        : secim.tur === "bolge"
+          ? veri.bolgeKutulari.get(secim.bolge)
+          : TURKIYE_KUTUSU;
     // İl seçilince çevresi de görünsün diye kenarda daha çok pay bırakılır.
     const il = secim.tur === "il";
     h.fitBounds(kutu ?? TURKIYE_KUTUSU, {
@@ -516,15 +550,59 @@ export function TurHaritasi({
     if (oncekiRotaRef.current === seciliRota) return;
     oncekiRotaRef.current = seciliRota;
     const s = secimRef.current;
+    const yer = seciliYerRef.current;
     const kutu = seciliRota
       ? rotaKutulari.get(seciliRota)
-      : s.tur === "il"
-        ? veri.ilKutulari.get(s.kod)
-        : s.tur === "bolge"
-          ? veri.bolgeKutulari.get(s.bolge)
-          : TURKIYE_KUTUSU;
+      : yer && s.tur === "turkiye"
+        ? yerKutusu(yer)
+        : s.tur === "il"
+          ? veri.ilKutulari.get(s.kod)
+          : s.tur === "bolge"
+            ? veri.bolgeKutulari.get(s.bolge)
+            : TURKIYE_KUTUSU;
     if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
   }, [seciliRota, durum]);
+
+  // Yer süzgeci değişince (kaldırılınca ya da başka bir yer gelince) harita ona göre yakınlaşır.
+  const oncekiYerRef = useRef(seciliYer);
+  useEffect(() => {
+    const h = haritaRef.current;
+    const kap = kapRef.current;
+    const veri = veriRef.current;
+    if (durum !== "hazir" || !h || !kap || !veri) return;
+    if (oncekiYerRef.current === seciliYer) return;
+    oncekiYerRef.current = seciliYer;
+    // Rota seçiliyse harita rotada kalır; il ya da bölge seçilince onların kendi yakınlaşması çalışır.
+    const s = secimRef.current;
+    if (seciliRotaRef.current || s.tur !== "turkiye") return;
+    if (seciliYer) {
+      const kutu = yerKutusu(seciliYer);
+      if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
+    } else {
+      h.fitBounds(TURKIYE_KUTUSU, { padding: kenarPayi(kap), maxZoom: 7.4, duration: 900 });
+    }
+  }, [seciliYer, durum]);
+
+  // Seçili yer: halkalı turuncu nokta ve koyu yazı. Genel katmanda ikinci kez çizilmez.
+  useEffect(() => {
+    const h = haritaRef.current;
+    if (durum !== "hazir" || !h) return;
+    const secili: FilterSpecification = ["==", ["get", "slug"], seciliYer ?? ""];
+    h.setFilter("yer-secili-hale", secili);
+    h.setFilter("yer-secili", secili);
+    h.setFilter("yer-nokta", seciliYer ? ["!=", ["get", "slug"], seciliYer] : null);
+    for (const etiket of yerEtiketleriRef.current) {
+      const secili = etiket.yerSlug === seciliYer;
+      etiket.el.toggleAttribute("data-secili", secili);
+      const yazi = etiket.el.lastElementChild;
+      yazi?.classList.toggle("text-accent", !secili);
+      yazi?.classList.toggle("font-semibold", !secili);
+      yazi?.classList.toggle("text-ink", secili);
+      yazi?.classList.toggle("font-bold", secili);
+    }
+    seciliYerRef.current = seciliYer;
+    yerlestirRef.current();
+  }, [seciliYer, durum]);
 
   // Tur kartına tıklanınca o turun rotasına yakınlaş.
   useEffect(() => {
@@ -575,15 +653,28 @@ export function TurHaritasi({
   }, [yerlerAcik, durum]);
 
   const seciliRotaAdi = seciliRota ? rotalar.find((r) => r.slug === seciliRota)?.ad : undefined;
-  const secimYazisi = seciliRotaAdi ? `${seciliRotaAdi} rotası` : secim.tur !== "turkiye" ? secimAdi(secim) : null;
+  const seciliYerAdi = seciliYer ? yerBul.get(seciliYer)?.ad : undefined;
+  const secimYazisi = seciliRotaAdi
+    ? `${seciliRotaAdi} rotası`
+    : seciliYerAdi
+      ? seciliYerAdi
+      : secim.tur !== "turkiye"
+        ? secimAdi(secim)
+        : null;
+  // Haritadaki seçimi kaldırma sırası (çarpı düğmesi ve Esc): önce rota, sonra yer, sonra il ya da bölge.
+  // Çarpılı yazı ya da odaktaki fiyat etiketi kaybolursa odak "Gezilecek yerler" düğmesine geçer, sayfanın başına düşmez.
+  const secimiKaldir = () => {
+    if (seciliRota) onRotaSec(null);
+    else if (seciliYer) onYerKaldir();
+    else if (secim.tur !== "turkiye") onSecim({ tur: "turkiye" });
+    odakBostaKalirsa(() => yerlerDugmesiRef.current);
+  };
 
   return (
     <div
       className={`tg-tur-haritasi relative overflow-hidden bg-[#eceae3] ${className}`}
       onKeyDown={(olay) => {
-        if (olay.key !== "Escape") return;
-        if (seciliRota) onRotaSec(null);
-        else if (secim.tur !== "turkiye") onSecim({ tur: "turkiye" });
+        if (olay.key === "Escape") secimiKaldir();
       }}
     >
       {/* MapLibre bu kaba kendi konumunu (relative) verdiği için boyutu yüzde ile veriliyor. */}
@@ -606,7 +697,7 @@ export function TurHaritasi({
         {secimYazisi ? (
           <button
             type="button"
-            onClick={() => (seciliRota ? onRotaSec(null) : onSecim({ tur: "turkiye" }))}
+            onClick={secimiKaldir}
             className="pointer-events-auto inline-flex min-w-0 items-center gap-2 rounded-full bg-ink py-2 pl-4 pr-3 text-sm font-semibold text-white shadow-lg transition hover:bg-ink/90"
           >
             <span className="truncate">{secimYazisi}</span>
@@ -620,6 +711,7 @@ export function TurHaritasi({
           </p>
         )}
         <button
+          ref={yerlerDugmesiRef}
           type="button"
           aria-pressed={yerlerAcik}
           onClick={() => setYerlerAcik((acik) => !acik)}

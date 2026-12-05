@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
+import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { AcilirMenu, SecenekListesi } from "@/components/turlar/acilir-menu";
 import { TurKarti } from "@/components/turlar/tur-karti";
 import { YerAramasi } from "@/components/turlar/yer-aramasi";
 import { bolgeBul, bolgeler, ilKoduylaBul, type BolgeId } from "@/data/iller";
 import { rotalar, temaAdlari, type Tema } from "@/data/rotalar";
 import { kalkisSehirleri } from "@/data/turlar";
-import { yerler } from "@/data/yerler";
+import { turSayisi, yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
 import { site } from "@/lib/site";
 import {
@@ -19,6 +20,7 @@ import {
   BOS_FILTRELER,
   butceSecenekleri,
   metniCoz,
+  odakBostaKalirsa,
   rotaFiyatlari,
   secimAdi,
   siralamaAdlari,
@@ -58,19 +60,28 @@ export function TurAramasi() {
   const [kameraIstegi, setKameraIstegi] = useState<KameraIstegi | null>(null);
   const [gorunum, setGorunum] = useState<"liste" | "harita">("liste");
   const [gosterilen, setGosterilen] = useState(SAYFA);
+  const filtreSirasiRef = useRef<HTMLDivElement>(null);
+  const listeBasligiRef = useRef<HTMLHeadingElement>(null);
+  /** Filtre sırasındaki ilk düğme: yer düğmesi ya da Temizle kalkınca odak buraya geçer. */
+  const ilkFiltre = () => filtreSirasiRef.current?.querySelector<HTMLElement>("button");
 
   const suzulmus = useMemo(() => turlariSuz(secim, filtreler), [secim, filtreler]);
   const sirali = useMemo(() => turlariSirala(suzulmus, siralama), [suzulmus, siralama]);
   const fiyatlar = useMemo(() => rotaFiyatlari(suzulmus), [suzulmus]);
+  const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
+  const seciliYer = filtreler.yer ? yerBul.get(filtreler.yer) : undefined;
+  /** Rota seçimi kalkınca arama kutusunda kalan yazı: yer, il ya da bölge adı. */
+  const genelAramaMetni = seciliYer ? seciliYer.ad : secim.tur === "turkiye" ? "" : secimAdi(secim);
 
   // Arama adres satırına yazılır: sayfa yenilenince ya da bağlantı paylaşılınca aynı arama açılır.
   useEffect(() => {
     window.history.replaceState(null, "", `${window.location.pathname}${adresiYaz({ secim, filtreler, siralama })}`);
   }, [secim, filtreler, siralama]);
 
+  // Haritada il ya da bölge seçmek yeni bir arama gibidir: rota ve yer seçimi kalkar.
   const secimiDegistir = (yeni: Secim) => {
     setSecim(yeni);
-    setFiltreler((f) => ({ ...f, rota: null }));
+    setFiltreler((f) => ({ ...f, rota: null, yer: null }));
     setAramaMetni(yeni.tur === "turkiye" ? "" : secimAdi(yeni));
     setBulunamayan(null);
     setGosterilen(SAYFA);
@@ -78,8 +89,24 @@ export function TurAramasi() {
 
   const rotaSec = (slug: string | null) => {
     setFiltreler((f) => ({ ...f, rota: slug }));
-    setAramaMetni(slug ? (rotaBul.get(slug)?.ad ?? "") : secim.tur === "turkiye" ? "" : secimAdi(secim));
+    setAramaMetni(slug ? (rotaBul.get(slug)?.ad ?? "") : genelAramaMetni);
     setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  /** Sayfası olan bir gezilecek yer seçilince (aramada ya da adresten): o yere uğrayan turlar. */
+  const yerSec = (slug: string) => {
+    setSecim(TURKIYE);
+    setFiltreler((f) => ({ ...f, rota: null, yer: slug }));
+    setAramaMetni(yerBul.get(slug)?.ad ?? "");
+    setBulunamayan(null);
+    setGosterilen(SAYFA);
+  };
+
+  /** Yer süzgecini kaldırır (filtre çubuğundaki yer düğmesi, haritadaki yazının çarpısı, Esc). */
+  const yerKaldir = () => {
+    setFiltreler((f) => ({ ...f, yer: null }));
+    setAramaMetni(seciliRota ? seciliRota.ad : secim.tur === "turkiye" ? "" : secimAdi(secim));
     setGosterilen(SAYFA);
   };
 
@@ -91,9 +118,12 @@ export function TurAramasi() {
   const oneriSec = (oneri: Oneri) => {
     if (oneri.tur === "rota") {
       setSecim(TURKIYE);
+      setFiltreler((f) => ({ ...f, yer: null }));
       rotaSec(oneri.slug);
     } else if (oneri.tur === "bolge") {
       secimiDegistir({ tur: "bolge", bolge: oneri.bolge });
+    } else if (oneri.tur === "yer" && oneri.slug) {
+      yerSec(oneri.slug);
     } else {
       secimiDegistir({ tur: "il", kod: oneri.kod });
     }
@@ -115,12 +145,13 @@ export function TurAramasi() {
     }
   };
 
-  const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
   const baslik = seciliRota
     ? `${seciliRota.ad} turları`
-    : secim.tur === "turkiye"
-      ? "Türkiye’deki turlar"
-      : `${secimAdi(secim)} turları`;
+    : seciliYer
+      ? `${seciliYer.ad} turları`
+      : secim.tur === "turkiye"
+        ? "Türkiye’deki turlar"
+        : `${secimAdi(secim)} turları`;
   const filtreVar =
     secim.tur !== "turkiye" || Object.values(filtreler).some((deger) => deger !== null) || aramaMetni !== "";
   const seciliIl = secim.tur === "il" ? ilKoduylaBul.get(secim.kod) : undefined;
@@ -150,11 +181,29 @@ export function TurAramasi() {
             onTemizle={() => {
               setAramaMetni("");
               setBulunamayan(null);
-              if (filtreler.rota) rotaSec(null);
+              if (filtreler.rota || filtreler.yer) filtreDegistir({ rota: null, yer: null });
               if (secim.tur !== "turkiye") secimiDegistir(TURKIYE);
             }}
           />
-          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+          <div
+            ref={filtreSirasiRef}
+            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
+          >
+            {seciliYer && (
+              <button
+                type="button"
+                onClick={() => {
+                  yerKaldir();
+                  odakBostaKalirsa(ilkFiltre);
+                }}
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand bg-brand-soft pl-3 pr-2.5 text-sm font-semibold text-brand-strong transition hover:border-brand-strong"
+              >
+                <KonumIkonu className="h-4 w-4" />
+                {seciliYer.ad}
+                <CarpiIkonu className="h-4 w-4" />
+                <span className="sr-only">: yer süzgecini kaldır</span>
+              </button>
+            )}
             <AcilirMenu
               baslik="Bölge"
               etiket={seciliBolge ? (bolgeBul.get(seciliBolge)?.ad ?? "Bölge") : "Bölge"}
@@ -250,7 +299,10 @@ export function TurAramasi() {
             {filtreVar && (
               <button
                 type="button"
-                onClick={hepsiniTemizle}
+                onClick={() => {
+                  hepsiniTemizle();
+                  odakBostaKalirsa(ilkFiltre);
+                }}
                 className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand-soft"
               >
                 Temizle
@@ -275,6 +327,8 @@ export function TurAramasi() {
           vurguluRota={vurguluRota}
           onRotaVurgula={setVurguluRota}
           kameraIstegi={kameraIstegi}
+          seciliYer={filtreler.yer}
+          onYerKaldir={yerKaldir}
         />
 
         {/* Tur listesi */}
@@ -283,9 +337,27 @@ export function TurAramasi() {
           className={`${gorunum === "harita" ? "hidden" : ""} lg:flex lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem] lg:flex-col lg:overflow-y-auto lg:border-l lg:border-line`}
         >
           <div className="px-4 pb-24 pt-5 lg:flex-1 lg:px-5 lg:pb-8">
-            <h1 id="tur-listesi-basligi" className="text-xl font-bold tracking-tight text-ink md:text-2xl">
+            <h1
+              ref={listeBasligiRef}
+              id="tur-listesi-basligi"
+              tabIndex={-1}
+              className="text-xl font-bold tracking-tight text-ink focus:outline-none md:text-2xl"
+            >
               {baslik}
             </h1>
+            {/* Yer sayfasından gelince: listenin neye göre süzüldüğü ve yer sayfasına dönüş. */}
+            {seciliYer && (
+              <p className="mt-0.5 text-sm text-ink-soft">
+                Rotasında <strong className="font-semibold text-ink">{seciliYer.ad}</strong> ({seciliYer.il}) olan turlar
+                {" · "}
+                <Link
+                  href={`/yerler/${seciliYer.slug}/`}
+                  className="whitespace-nowrap font-semibold text-brand underline-offset-2 hover:underline"
+                >
+                  Yer sayfası
+                </Link>
+              </p>
+            )}
             <div className="mt-1 flex items-center justify-between gap-x-4">
               <p className="shrink-0 text-sm text-ink-soft" aria-live="polite">
                 {sirali.length} tur · {fiyatlar.size} rota
@@ -309,7 +381,7 @@ export function TurAramasi() {
 
             {bulunamayan && (
               <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm text-ink">
-                “{bulunamayan}” için bir il, bölge ya da rota bulamadık. Bütün turları gösteriyoruz.
+                “{bulunamayan}” için bir il, bölge, rota ya da gezilecek yer bulamadık. Bütün turları gösteriyoruz.
               </p>
             )}
 
@@ -354,11 +426,22 @@ export function TurAramasi() {
               </ul>
             ) : (
               <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-                <p className="font-semibold text-ink">Bu seçime uyan tur yok.</p>
-                <p className="mt-1 text-sm text-ink-soft">Filtreleri gevşetmeyi ya da haritada başka bir ili seçmeyi dene.</p>
+                <p className="font-semibold text-ink">
+                  {seciliYer && turSayisi(seciliYer.slug) === 0
+                    ? `Şu an rotasında ${seciliYer.ad} olan tur yok.`
+                    : "Bu seçime uyan tur yok."}
+                </p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {seciliYer && turSayisi(seciliYer.slug) === 0
+                    ? "Yer sayfasında turu olan en yakın yeri bulabilirsin."
+                    : "Filtreleri gevşetmeyi ya da haritada başka bir ili seçmeyi dene."}
+                </p>
                 <button
                   type="button"
-                  onClick={hepsiniTemizle}
+                  onClick={() => {
+                    hepsiniTemizle();
+                    odakBostaKalirsa(() => listeBasligiRef.current);
+                  }}
                   className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
                 >
                   Bütün turları göster

@@ -4,7 +4,7 @@ import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, GeometryObject, Topology } from "topojson-specification";
 import { bolgeBul, ilKoduylaBul, type BolgeId } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
-import { yerler } from "@/data/yerler";
+import { yerBul, yerler } from "@/data/yerler";
 import type { Konum } from "@/lib/cizim";
 
 /** Haritada bir alan: [[batı, güney], [doğu, kuzey]] (boylam, enlem). */
@@ -221,6 +221,30 @@ export const rotaKutulari = new Map<string, Kutu>(
     ];
   }),
 );
+
+/**
+ * Bir gezilecek yere uğrayan rotaları ve yerin kendisini içine alan kutu (Turlar sayfasına yer sayfasından
+ * gelince harita buraya yakınlaşır). O yere uğrayan rota yoksa yerin çevresi gösterilir.
+ */
+export function yerKutusu(slug: string): Kutu | undefined {
+  const yer = yerBul.get(slug);
+  if (!yer) return undefined;
+  const [boylam, enlem] = yer.konum;
+  const kutular = yer.rotalar.flatMap((rota) => {
+    const kutu = rotaKutulari.get(rota);
+    return kutu ? [kutu] : [];
+  });
+  if (kutular.length === 0) {
+    return [
+      [boylam - 0.8, enlem - 0.5],
+      [boylam + 0.8, enlem + 0.5],
+    ];
+  }
+  return [
+    [Math.min(boylam, ...kutular.map((k) => k[0][0])), Math.min(enlem, ...kutular.map((k) => k[0][1]))],
+    [Math.max(boylam, ...kutular.map((k) => k[1][0])), Math.max(enlem, ...kutular.map((k) => k[1][1]))],
+  ];
+}
 
 /** Haritada yazılan şehir ve ilçe adları (OpenStreetMap). `sehir`: il merkezi ya da büyükşehir. */
 export type Yerlesim = { ad: string; sehir: boolean; il: number; konum: [number, number]; nufus: number };

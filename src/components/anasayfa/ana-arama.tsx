@@ -16,6 +16,7 @@ export function AnaArama({ className = "" }: { className?: string }) {
 
   const git = (oneri: Oneri) => {
     if (oneri.tur === "rota") router.push(`/turlar/?rota=${oneri.slug}`);
+    else if (oneri.tur === "yer" && oneri.slug) router.push(`/turlar/?yer=${oneri.slug}`);
     else if (oneri.tur === "yer") router.push(`/turlar/?nereye=${encodeURIComponent(ilKoduylaBul.get(oneri.kod)?.ad ?? oneri.ad)}`);
     else router.push(`/turlar/?nereye=${encodeURIComponent(oneri.ad)}`);
   };
