@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import type { Rota } from "@/data/rotalar";
 import { ulasimAdlari, type Tur } from "@/data/turlar";
@@ -57,6 +58,35 @@ type Props = {
   onVurgula: (slug: string | null) => void;
   onHaritadaGoster: (slug: string) => void;
 };
+
+/**
+ * İletişim sayfasındaki "Yanlış bilgi" kartını bu tur ya da rota için açan adres (docs/sayfalar/turlar.md bölüm 4,
+ * iletisim.md): `/iletisim/?konu=yanlis-bilgi&tur=kapadokya-3`. Karşılaştırma tablosu tek bir tura değil rotaya ait
+ * olduğu için oradan `rota=<slug>` gider.
+ */
+export function yanlisBilgiAdresi(hedef: { tur: string } | { rota: string }): string {
+  return `/iletisim/?${new URLSearchParams({ konu: "yanlis-bilgi", ...hedef }).toString()}`;
+}
+
+/** Küçük "Yanlış bilgi bildir" bağlantısı. Ekran okuyucu hangi tur ya da rota için olduğunu da duyar. */
+export function YanlisBilgiBaglantisi({
+  href,
+  neIcin,
+  className = "",
+}: {
+  href: string;
+  neIcin: string;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`inline-flex min-h-6 items-center whitespace-nowrap text-ink-soft underline decoration-ink-soft/40 underline-offset-2 transition hover:text-ink hover:decoration-ink ${className}`}
+    >
+      Yanlış bilgi bildir<span className="sr-only">: {neIcin}</span>
+    </Link>
+  );
+}
 
 /**
  * Zillow'daki ilan kartı gibi: rotanın haritası, büyük rakamla her şey dahil fiyat (tahminse "≈" ile), süre, kalkış, duraklar
@@ -158,6 +188,13 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
           haritada göster
         </span>
       </button>
+      {/*
+        Kartı kaplayan düğmenin önünde durur (z-10), kendi başına tıklanır. Sayfa sırasında düğmeden sonra gelir: Tab
+        önce kartın kendisine, sonra bu bağlantıya uğrar.
+      */}
+      <div className="relative z-10 col-span-2 -mb-1 flex justify-end text-[11px] sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
+        <YanlisBilgiBaglantisi href={yanlisBilgiAdresi({ tur: tur.id })} neIcin={`${tur.ad}, ${tur.acenta}`} />
+      </div>
     </article>
   );
 }

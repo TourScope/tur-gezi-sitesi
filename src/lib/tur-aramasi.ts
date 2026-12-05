@@ -461,6 +461,28 @@ export function adresiOku(
   return { secim, filtreler, siralama, listeGorunumu, aranan, bulunamayan };
 }
 
+/** "Yanlış bilgi bildir" bağlantısıyla gelinen tur ya da rota (İletişim sayfası için, docs/sayfalar/iletisim.md). */
+export type BildirilenTur = {
+  /** Tek tur kartından gelindiyse turun adı; karşılaştırma tablosundan gelindiyse `null` (tablo bütün rotaya ait). */
+  tur: string | null;
+  acenta: string | null;
+  rota: string;
+  /** Turun bu sitedeki yeri: rotanın karşılaştırması açık Turlar sayfası. */
+  sayfa: string;
+};
+
+/**
+ * İletişim sayfası `?konu=yanlis-bilgi&tur=<id>` ya da `&rota=<slug>` ile açılınca e-postanın konu satırına ve
+ * gövdesine yazılacak bilgiler. Tur verisinin nereden geldiği (örnek veri, sonra gerçek ilanlar) burada kalır;
+ * İletişim sayfası yalnızca bu fonksiyonu kullanır. Tanınmayan değerde `null`.
+ */
+export function bildirilenTur(parametreler: URLSearchParams): BildirilenTur | null {
+  const tur = turlar.find((t) => t.id === parametreler.get("tur"));
+  const rota = rotaBul.get(tur?.rota ?? parametreler.get("rota") ?? "");
+  if (!rota) return null;
+  return { tur: tur?.ad ?? null, acenta: tur?.acenta ?? null, rota: rota.ad, sayfa: `/turlar/?rota=${rota.slug}` };
+}
+
 /** Durumu adres satırına yazılacak hale getirir (paylaşılan bağlantı aynı aramayı açsın). */
 export function adresiYaz({ secim, filtreler, siralama, listeGorunumu }: AramaDurumu): string {
   const p = new URLSearchParams();

@@ -3,7 +3,15 @@
 import { useId, useRef } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { AsagiIkonu, YonlendirIkonu } from "@/components/ikonlar";
-import { HerSeyDahilFiyat, kisaTarih, kontrolGunu, ReklamEtiketi, sonKontrol } from "@/components/turlar/tur-karti";
+import {
+  HerSeyDahilFiyat,
+  kisaTarih,
+  kontrolGunu,
+  ReklamEtiketi,
+  sonKontrol,
+  yanlisBilgiAdresi,
+  YanlisBilgiBaglantisi,
+} from "@/components/turlar/tur-karti";
 import { ulasimAdlari, type Tur, type Ulasim } from "@/data/turlar";
 import { geceAraligi, tl } from "@/lib/bicim";
 import { tahminiFiyatMi, type RotaGrubu } from "@/lib/tur-aramasi";
@@ -139,11 +147,18 @@ export function RotaGrubuKarti({ grup, acik, vurgulu, onAcKapat, onVurgula, onHa
             <div className="@min-[48rem]:hidden">
               <KarsilastirmaSatirlari grup={grup} />
             </div>
-            <p className="border-t border-line bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
-              Fiyatlar kişi başı, her şey dahil fiyata göre sıralı. ≈ işaretli rakamlara acentanın fiyatına dahil
-              olmayan kalemler için bizim tahminimiz eklendi; fiyatı acentadan teyit et.
-              {turlar.some((tur) => !tur.adres) && " Örnek veride acentaların sayfası yok; “İncele” şimdilik pasif."}
-            </p>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
+              <p className="min-w-0 flex-1 basis-80">
+                Fiyatlar kişi başı, her şey dahil fiyata göre sıralı. ≈ işaretli rakamlara acentanın fiyatına dahil
+                olmayan kalemler için bizim tahminimiz eklendi; fiyatı acentadan teyit et.
+                {turlar.some((tur) => !tur.adres) && " Örnek veride acentaların sayfası yok; “İncele” şimdilik pasif."}
+              </p>
+              <YanlisBilgiBaglantisi
+                href={yanlisBilgiAdresi({ rota: rota.slug })}
+                neIcin={`${rota.ad} karşılaştırması`}
+                className="ml-auto"
+              />
+            </div>
           </>
         )}
       </div>
