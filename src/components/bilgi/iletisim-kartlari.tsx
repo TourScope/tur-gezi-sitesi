@@ -1,8 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { rotalar } from "@/data/rotalar";
-import { turlar } from "@/data/turlar";
+import { bildirilenTur } from "@/lib/tur-aramasi";
 import { site } from "@/lib/site";
 
 type Konu = "genel" | "yanlis-bilgi" | "acenta";
@@ -37,28 +36,28 @@ function mailto(konuSatiri: string, govde: string): string {
 
 /**
  * Üç konu kartı. Adreste ?konu=yanlis-bilgi ya da ?konu=acenta varsa o kart vurgulanır;
- * &tur=<tur-id> de varsa "Yanlış bilgi" e-postasına turun adı ve acentası yazılır.
+ * &tur=<tur-id> ya da &rota=<slug> de varsa e-postaya turun (ya da rotanın) adı ve sayfası yazılır.
  * JS çalışmazsa kartlar vurgusuz görünür, bağlantılar yine çalışır.
  */
 export function IletisimKartlari() {
   const parametreler = useSearchParams();
   const secili = parametreler.get("konu");
-  // TODO: #19 eklenince src/lib/tur-aramasi.ts içindeki bildirilenTur() kullanılacak.
-  const tur = turlar.find((t) => t.id === parametreler.get("tur"));
-  const rota = tur ? undefined : rotalar.find((r) => r.slug === parametreler.get("rota"));
+  const bildirilen = bildirilenTur(new URLSearchParams(parametreler.toString()));
+  const adres = (yol: string) => `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${yol}`;
+  const baslik = bildirilen ? (bildirilen.tur ? `${bildirilen.tur} (${bildirilen.acenta})` : `${bildirilen.rota} turları`) : null;
 
   return (
     <ul className="space-y-3">
       {konular.map((konu) => {
         const vurgulu = konu.id === secili;
         let { konuSatiri, sablon } = konu;
-        if (konu.id === "yanlis-bilgi" && tur) {
-          konuSatiri = `Yanlış bilgi: ${tur.ad} (${tur.acenta})`;
-          sablon = `Tur: ${tur.ad}, ${tur.acenta} (kimlik: ${tur.id})\nSayfa: ${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turlar/?rota=${tur.rota}\n\nNe yanlış:\nDoğrusu ne (kaynağıyla):\n`;
+        if (bildirilen && baslik && konu.id === "yanlis-bilgi") {
+          konuSatiri = `Yanlış bilgi: ${baslik}`;
+          sablon = `${bildirilen.tur ? "Tur" : "Rota"}: ${baslik}\nSayfa: ${adres(bildirilen.sayfa)}\n\n${bildirilen.tur ? "" : "Hangi tur ya da acenta:\n"}Ne yanlış:\nDoğrusu ne (kaynağıyla):\n`;
         }
-        if (konu.id === "yanlis-bilgi" && rota) {
-          konuSatiri = `Yanlış bilgi: ${rota.ad} turları`;
-          sablon = `Rota: ${rota.ad}\nSayfa: ${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turlar/?rota=${rota.slug}\n\nHangi tur ya da acenta:\nNe yanlış:\nDoğrusu ne (kaynağıyla):\n`;
+        if (bildirilen?.tur && konu.id === "acenta") {
+          konuSatiri = `Acenta başvurusu: ${baslik}`;
+          sablon = `İlan: ${baslik}\nSayfa: ${adres(bildirilen.sayfa)}\n\n${konu.sablon}`;
         }
         return (
           <li key={konu.id}>
@@ -74,14 +73,9 @@ export function IletisimKartlari() {
                 <span className="shrink-0 text-sm font-semibold text-brand-strong">E-posta yaz</span>
               </span>
               <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{konu.metin}</span>
-              {vurgulu && tur && konu.id === "yanlis-bilgi" && (
+              {vurgulu && baslik && (konu.id === "yanlis-bilgi" || (konu.id === "acenta" && bildirilen?.tur)) && (
                 <span className="mt-2 block text-sm text-ink">
-                  Bildirilen tur: <strong className="font-semibold">{tur.ad}</strong>, {tur.acenta}
-                </span>
-              )}
-              {vurgulu && rota && konu.id === "yanlis-bilgi" && (
-                <span className="mt-2 block text-sm text-ink">
-                  Bildirilen rota: <strong className="font-semibold">{rota.ad}</strong>
+                  {bildirilen?.tur ? "İlan" : "Rota"}: <strong className="font-semibold">{baslik}</strong>
                 </span>
               )}
             </a>
