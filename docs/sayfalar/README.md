@@ -11,4 +11,4 @@ Bütün sayfalarda: satış, rezervasyon ve ödeme yok; reklam her zaman "Reklam
 | [nasil-calisir.md](nasil-calisir.md) | `/nasil-calisir` | Tarif hazır |
 | [acentalar.md](acentalar.md) | `/acentalar` | Tarif hazır |
 | [iletisim.md](iletisim.md) | `/iletisim` | Tarif hazır |
-| [tur-detay.md](tur-detay.md) | `/turlar/[tur]` | Öneri, Emre'nin kararını bekliyor |
+| [tur-detay.md](tur-detay.md) | `/turlar/[tur]` | Onaylandı: önce sayfa, sonra harita üstü pencere |
