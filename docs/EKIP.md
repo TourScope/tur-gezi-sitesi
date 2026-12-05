@@ -20,7 +20,7 @@ Ekipler kendi aralarında konuşur ve karar verir; fikirleri Emre'den beklemez. 
 
 | Dosya alanı | Sahibi |
 | --- | --- |
-| `src/components/harita/`, `src/components/turlar/`, `src/components/anasayfa/kahraman.tsx`, `ana-arama.tsx`, `kapadokya-cizimi.tsx`, `src/lib/harita-*`, `src/lib/tur-aramasi.ts`, `src/data/turlar.ts`, `src/app/turlar/`, `scripts/yerlesimleri-cikar.mjs` | Harita ve Turlar |
+| `src/components/harita/`, `src/components/turlar/`, `src/components/anasayfa/kahraman.tsx`, `ana-arama.tsx`, `hazir-aramalar.tsx`, `turkiye-arka-plani.tsx`, `turkiye-simgeleri.ts`, `src/lib/harita-*`, `src/lib/tur-aramasi.ts`, `src/data/turlar.ts`, `src/app/turlar/`, `scripts/yerlesimleri-cikar.mjs` | Harita ve Turlar |
 | `src/components/anasayfa/populer-rotalar.tsx`, `karsilastirma-onizleme.tsx`, `src/data/rotalar.ts`, `src/data/karsilastirma.ts`, `src/lib/cizim.ts`, `src/lib/turkiye-harita.ts`, `src/data/iller.ts`, `public/harita/` | Harita ve Turlar |
 | `src/app/yerler/`, `src/components/yerler/`, `src/data/yerler.ts`, `src/components/anasayfa/yerler-onizleme.tsx` | Yerler |
 | `src/app/notlar/`, `src/components/notlar/`, `src/data/notlar.ts`, `src/components/anasayfa/notlar-onizleme.tsx` | Gezgin notları |
