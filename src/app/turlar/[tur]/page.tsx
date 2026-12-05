@@ -14,7 +14,6 @@ import { tl } from "@/lib/bicim";
 import { bugunuBul, tahminiFiyatMi } from "@/lib/tur-aramasi";
 import {
   ayniRotadakiTurlar,
-  gunlereBol,
   rotaBul,
   tarihinDonemleri,
   turBul,
@@ -60,7 +59,7 @@ function Numara({ sira }: { sira: number }) {
 }
 
 /**
- * Bir turun sayfası (docs/sayfalar/tur-detay.md): solda rota haritası, gün gün duraklar, fiyata dahil olanlar ve aynı
+ * Bir turun sayfası (docs/sayfalar/tur-detay.md): solda rota haritası, sırayla duraklar, fiyata dahil olanlar ve aynı
  * rotadaki turlar; sağda sayfa kayarken yerinde duran fiyat kutusu. Telefonda tek sütun ve altta sabit fiyat şeridi.
  * Sayfada satın alma ya da rezervasyon yok; tek dış düğme acentanın sayfasına gider.
  */
@@ -74,7 +73,6 @@ export default async function TurSayfasi({ params }: PageProps<"/turlar/[tur]">)
   const bugun = bugunuBul();
   const kayit = acentaKaydi(tur.acenta);
   const duraklar = turunDuraklari(tur);
-  const gunler = gunlereBol(duraklar, tur.gece);
   const tahmini = tahminiFiyatMi(tur);
   const kalemler = eklenenKalemler(tur);
   const gelecekKalkislar = tur.tarihler.filter((tarih) => tarih >= bugun);
@@ -122,30 +120,26 @@ export default async function TurSayfasi({ params }: PageProps<"/turlar/[tur]">)
                 Rota ve duraklar
               </h2>
               <RotaHaritasi baslik={haritaBasligi} duraklar={duraklar} className="mt-4 aspect-[4/3] sm:aspect-[16/10]" />
-              <ol aria-label="Gün gün duraklar" className="mt-5 divide-y divide-line border-y border-line">
-                {gunler.map((gun, i) => (
-                  <li key={gun.gun} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 py-3">
-                    <p className="pt-0.5 text-sm font-semibold text-ink">{gun.gun}. gün</p>
-                    <ul className="flex flex-wrap items-center gap-x-2 gap-y-2 text-base text-ink">
-                      {i === 0 && duraklar[0]?.ad !== tur.kalkis && (
-                        <li className="text-sm text-ink-soft">Kalkış: {tur.kalkis} ›</li>
-                      )}
-                      {gun.duraklar.map(({ sira, durak }) => (
-                        <li key={sira} className="inline-flex items-center gap-1.5">
-                          <Numara sira={sira} />
-                          {durak.ad}
-                        </li>
-                      ))}
-                      {i === gunler.length - 1 && (
-                        <li className="text-sm text-ink-soft">{gun.duraklar.length > 0 ? "› Dönüş" : "Dönüş"}</li>
-                      )}
-                    </ul>
+              {/*
+                Örnek veride turun hangi gün nereye gittiği yok: duraklar yalnızca sırayla, numaralı (numaralar haritayla
+                aynı). Gerçek veride gün bilgisi gelince (Veri: `gunler`) gün başlıkları eklenecek; gün uydurulmaz.
+              */}
+              <h3 id="duraklar-basligi" className="mt-6 text-base font-semibold text-ink">
+                Duraklar (sırayla)
+              </h3>
+              <ol aria-labelledby="duraklar-basligi" className="mt-3 space-y-0">
+                {duraklar.map((durak, i) => (
+                  <li key={`${i}-${durak.ad}`} className="relative flex items-center gap-3 pb-3 last:pb-0">
+                    {/* Numaraları birbirine bağlayan ince çizgi. */}
+                    {i < duraklar.length - 1 && (
+                      <span aria-hidden="true" className="absolute left-3 top-6 h-[calc(100%-1.5rem)] w-px -translate-x-1/2 bg-line" />
+                    )}
+                    <Numara sira={i + 1} />
+                    <span className="text-base text-ink">{durak.ad}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-3 text-sm text-ink-soft">
-                Durakların günlere dağılımı yaklaşıktır. Saatler, oteller ve programın ayrıntısı acentanın sayfasında.
-              </p>
+              <p className="mt-4 text-sm text-ink-soft">Hangi gün nereye gidildiği, saatler ve oteller acentanın sayfasında.</p>
             </section>
           </div>
 
@@ -348,9 +342,16 @@ function FiyatKutusu({
       </ul>
 
       <div className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
-        <p>
-          <Link href="/acentalar/" className="inline-flex min-h-6 items-center font-semibold text-brand hover:text-brand-strong">
+        {/* Acentanın başvurusu tura bağlı gelsin diye İletişim bu turla açılır (iletisim.md). */}
+        <p className="flex flex-wrap items-center gap-x-3">
+          <Link
+            href={`/iletisim/?${new URLSearchParams({ konu: "acenta", tur: tur.id }).toString()}`}
+            className="inline-flex min-h-6 items-center font-semibold text-brand hover:text-brand-strong"
+          >
             Bu tur sizin mi? Düzenleyin ya da kaldırın ›
+          </Link>
+          <Link href="/acentalar/" className="inline-flex min-h-6 items-center text-xs text-ink-soft underline underline-offset-2 hover:text-ink">
+            Nasıl çalışır?<span className="sr-only"> (acentalar için)</span>
           </Link>
         </p>
         <p className="text-xs">
