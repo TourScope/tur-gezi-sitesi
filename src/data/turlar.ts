@@ -47,7 +47,10 @@ type RotaAyari = {
   adlar: string[];
   kalkislar: string[];
   ulasimlar: Ulasim[];
-  /** Sezonun ilk kalkış günü; sonraki kalkışlar haftada bir. */
+  /**
+   * Sezonun ilk kalkış günü; sonraki kalkışlar haftada bir, hep aynı gün. Gün, bayram ve tatil kalkışları da olsun
+   * diye seçildi (GAP salı: Ramazan Bayramı 9 Mart; Karadeniz cumartesi: Kurban Bayramı arifesi 15 Mayıs).
+   */
   ilkKalkis: string;
 };
 
@@ -62,13 +65,13 @@ const AYARLAR: Record<string, RotaAyari> = {
     adlar: ["Karadeniz yaylaları", "Uzungöl, Ayder ve Sümela", "Yeşil Karadeniz turu", "Doğu Karadeniz ve yaylalar", "Rize ve Artvin yaylaları"],
     kalkislar: ["İstanbul", "Ankara", "İzmir", "Bursa"],
     ulasimlar: ["ucak", "otobus"],
-    ilkKalkis: "2027-05-14",
+    ilkKalkis: "2027-05-15",
   },
   "gap-mardin": {
     adlar: ["GAP ve Mardin", "Mezopotamya turu", "Göbeklitepe, Urfa ve Mardin", "Nemrut ve GAP turu"],
     kalkislar: ["İstanbul", "Ankara", "İzmir"],
     ulasimlar: ["ucak", "otobus"],
-    ilkKalkis: "2027-03-12",
+    ilkKalkis: "2027-03-02",
   },
   kapadokya: {
     adlar: ["Kapadokya", "Kapadokya ve balon turu", "Peri bacaları turu", "Hafta sonu Kapadokya", "Kapadokya ve yer altı şehirleri"],
