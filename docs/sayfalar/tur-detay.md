@@ -1,6 +1,8 @@
-# Tur sayfası (/turlar/[tur]): öneri
+# Tur sayfası (/turlar/[tur])
 
-Durum: **öneri, Emre'nin kararını bekliyor.** Karar verilmeden kodlanmaz. Sahibi (karar olursa): Harita ve Turlar ekibi. Tel kafes: [belge](https://claude.ai/artifact/GrFJbufTk8GKQMm9qTNRmE), "Tur detay sayfası".
+Durum: **onaylandı** (Emre, 5 Aralık 2026: "ikisi de, bu sırayla"). Sahibi: Harita ve Turlar ekibi.
+
+**Sıra:** 1) her turun kendi adresi olan sayfa (bu tarif); 2) sonra Turlar'da karta ya da "Ayrıntılar"a tıklayınca aynı içerik haritanın üstünde pencerede açılır ve adres çubuğu yine `/turlar/<tur>` olur (Zillow gibi). Adres doğrudan açılınca ya da paylaşılınca pencere değil tam sayfa gelir. Pencere kapanınca ya da geri basınca Turlar aynı filtrelerle ve harita aynı konumda kalır. Tel kafes: [belge](https://claude.ai/artifact/GrFJbufTk8GKQMm9qTNRmE), "Tur detay sayfası".
 
 **Neden:** rota haritası, gün gün duraklar ve her şey dahil fiyatın açıklaması karta sığmıyor; her turun kendi adresi olunca paylaşılır ve ileride aramada bulunur; yasal notlar için yer açılır; aynı rotayı yapan diğer acentalar yan yana görünür.
 
@@ -14,7 +16,7 @@ Durum: **öneri, Emre'nin kararını bekliyor.** Karar verilmeden kodlanmaz. Sah
 
 **Sayfada ne yok:** satın al ya da rezervasyon düğmesi; acentanın program metni ve fotoğrafları (telif).
 
-**Sonraya:** Zillow'daki gibi haritanın üstünde açılan pencere görünümü, aynı adresle.
+**Pencere (2. adım) kabul ölçütleri:** pencere açıkken adres `/turlar/<tur>`; Esc ve geri tuşu pencereyi kapatır; odak pencerede tutulur; kapanınca odak tıklanan karta döner; telefonda pencere yerine tam sayfa açılır.
 
 **Kabul ölçütleri:**
 
