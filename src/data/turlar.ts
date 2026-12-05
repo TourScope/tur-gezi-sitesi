@@ -182,6 +182,12 @@ function turlariUret(): Tur[] {
 export const turlar: Tur[] = turlariUret();
 
 export const toplamTur = turlar.length;
+
+/** Her rotanın en uygun her şey dahil fiyatı (ana sayfadaki rota kartları; Turlar sayfasıyla aynı rakam). */
+export const rotaEnUygunFiyatlari: ReadonlyMap<string, number> = turlar.reduce(
+  (harita, tur) => harita.set(tur.rota, Math.min(tur.herSeyDahil, harita.get(tur.rota) ?? Infinity)),
+  new Map<string, number>(),
+);
 export const toplamAcenta = new Set(turlar.map((tur) => tur.acenta)).size;
 
 /** Filtrelerde kalkış şehri seçenekleri, en çok turu olandan aza. */
