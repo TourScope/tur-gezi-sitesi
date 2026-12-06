@@ -21,7 +21,7 @@ const KAPATMA_MESAFESI = 64;
  * Telefon ve tablette haritada bir rotaya dokununca alttan açılan kart (docs/sayfalar/turlar.md §6): rota adı, en
  * uygun her şey dahil fiyat, durak sayısı, gece aralığı ve en yakın kalkış; düğme listeye ya da tek turun sayfasına
  * gider. X düğmesi, aşağı kaydırma, Esc ya da haritada boş yere dokunma kapatır. Adres ve tarayıcı geçmişi değişmez.
- * Ekranın en fazla %40'ını kaplar; sığmazsa kendi içinde kayar.
+ * Ekranın en fazla %40'ını kaplar; sığmazsa kendi içinde kayar. Tablette ekranın altında ortada, köşeleri yuvarlak.
  */
 export function RotaAltKarti({ grup, onKapat, onTurlariGor }: Props) {
   const { rota, turlar } = grup;
@@ -96,7 +96,7 @@ export function RotaAltKarti({ grup, onKapat, onTurlariGor }: Props) {
       ref={kartRef}
       role="region"
       aria-label={rota.ad}
-      className="tg-alt-kart max-h-[40dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_24px_rgb(22_32_46/0.18)]"
+      className="tg-alt-kart max-h-[40dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_24px_rgb(22_32_46/0.18)] sm:mx-auto sm:mb-4 sm:max-w-md sm:rounded-2xl sm:pb-4"
     >
       {/* Tutamak: kartın aşağı kaydırılarak kapandığını gösterir. */}
       <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-line" />

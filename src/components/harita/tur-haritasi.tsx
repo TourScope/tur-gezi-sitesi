@@ -794,22 +794,32 @@ export function TurHaritasi({
       dugme.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${ne}`;
       dugme.classList.toggle("tg-fiyat-secili", secili);
       dugme.setAttribute("aria-pressed", String(secili));
-      isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
+      // Soluk etiketin yazısı yine okunur kalsın (WCAG 1.4.3, 4,5:1): %70'ten aşağı inmez.
+      isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.7" : "1");
     }
     yerlestirRef.current();
   }, [fiyatlar, vurguluRota, seciliRota, kartRota, kartModu, durum]);
 
-  // Telefonda rota kartı açılınca (ya da başka rotaya geçince) harita rotayı kartın üstünde kalan alana sığdırır.
+  // Telefonda rota kartı açılınca (ya da başka rotaya geçince) harita rotayı ve fiyat etiketini kartın üstünde kalan
+  // alana sığdırır.
   useEffect(() => {
     const h = haritaRef.current;
     const kap = kapRef.current;
-    const kutu = kartRota ? rotaKutulari.get(kartRota) : undefined;
-    if (durum !== "hazir" || !h || !kap || !kutu) return;
+    const rota = kartRota ? rotaBul.get(kartRota) : undefined;
+    const duraklar = kartRota ? rotaKutulari.get(kartRota) : undefined;
+    if (durum !== "hazir" || !h || !kap || !rota || !duraklar) return;
+    const [boylam, enlem] = rota.etiket;
+    const kutu: Kutu = [
+      [Math.min(duraklar[0][0], boylam), Math.min(duraklar[0][1], enlem)],
+      [Math.max(duraklar[1][0], boylam), Math.max(duraklar[1][1], enlem)],
+    ];
     // Yanlarda durakların adları ve sağdaki yakınlaştırma düğmeleri için pay.
     const yan = Math.max(kenarPayi(kap), 48);
-    // Yukarıda düğmeler, aşağıda kart; ikisinin arasında rotaya en az 120 px kalsın (yatay telefonda kart yüksek).
-    const ust = Math.min(64, Math.max(12, kap.clientHeight - 120 - (altKartRef.current?.offsetHeight ?? 0)));
-    const alt = Math.max(12, Math.min((altKartRef.current?.offsetHeight ?? 0) + 24, kap.clientHeight - ust - 120));
+    // Yukarıda düğmeler, aşağıda kart ve kaynak yazısı; aradaki alanda rotaya en az 120 px kalsın (yatay telefonda kart
+    // ekranın büyük kısmını tutar).
+    const kart = altKartRef.current?.offsetHeight ?? 0;
+    const ust = Math.min(72, Math.max(12, kap.clientHeight - 120 - kart));
+    const alt = Math.max(12, Math.min(kart + 44, kap.clientHeight - ust - 120));
     h.fitBounds(kutu, { padding: { top: ust, bottom: alt, left: yan, right: yan }, maxZoom: 6.8, duration: 700 });
   }, [kartRota, durum]);
 
