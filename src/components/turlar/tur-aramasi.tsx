@@ -308,10 +308,11 @@ function Arama() {
     >
       {/* Arama ve filtreler */}
       {/* z-40: açılan filtre menüsü telefonda alttaki "Haritada gör" düğmesinin de üstünde kalsın. */}
+      {/* Yatay telefonda (kisa) arama ve süzgeçler tek satır: harita ve liste için yer kalsın. */}
       <div className="sticky top-16 z-40 border-b border-line bg-surface lg:static lg:z-20">
-        <div className="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:px-5">
+        <div className="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:px-5 kisa:flex-row kisa:items-center">
           <YerAramasi
-            className="lg:w-[22rem] xl:w-[26rem]"
+            className="lg:w-[22rem] xl:w-[26rem] kisa:w-72 kisa:shrink-0"
             deger={aramaMetni}
             onDegistir={setAramaMetni}
             onSec={oneriSec}
@@ -330,7 +331,7 @@ function Arama() {
           />
           <div
             ref={filtreSirasiRef}
-            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
+            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 kisa:ml-0 kisa:min-w-0 kisa:flex-1 kisa:pl-0"
           >
             {seciliYer && (
               <button
@@ -812,10 +813,12 @@ function Arama() {
         </section>
       </div>
 
-      {/* Telefonda liste ile harita arasında geçiş (Zillow'daki gibi alttaki düğme). Alttaki rota kartı açıkken gizli. */}
+      {/* Telefonda liste ile harita arasında geçiş (Zillow'daki gibi alttaki düğme). Alttaki rota kartı açıkken gizli.
+          data-haritanin-ustunde: haritadaki fiyat etiketleri düğmenin altında kalmaz, noktaya döner. */}
       {!kartGrubu && (
         <button
           type="button"
+          data-haritanin-ustunde=""
           onClick={() => {
             window.scrollTo(0, 0);
             setKartRota(null);
@@ -868,7 +871,8 @@ function ListeAltligi() {
 export function TurAramasiIskeleti() {
   return (
     <div className="tg-arama flex flex-col bg-surface lg:min-h-0 lg:flex-1">
-      <div className="h-[6.75rem] border-b border-line lg:h-[4.25rem]" />
+      {/* Arama ve süzgeç çubuğunun yüksekliği (ölçüldü): telefonda iki satır, yatay telefonda ve geniş ekranda tek. */}
+      <div className="h-[7.4375rem] border-b border-line lg:h-[4.0625rem] kisa:h-[4.1875rem]" />
       <div className="lg:flex lg:min-h-0 lg:flex-1">
         <div className="hidden bg-[#d8e3e7] lg:block lg:flex-1" />
         <div className="px-4 py-6 text-sm text-ink-soft lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem]" role="status">

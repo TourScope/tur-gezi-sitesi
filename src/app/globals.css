@@ -22,6 +22,12 @@
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
+/*
+ * Kısa ekran: yatay tutulan telefon (64rem ve üstü geniş ekran düzeni). Turlar sayfasında arama ile süzgeçler tek
+ * satırda durur, haritadaki rota kartı alttan değil solda açılır. Kullanımı: `kisa:flex-row`.
+ */
+@custom-variant kisa (@media (max-width: 63.98rem) and (max-height: 30rem));
+
 html {
   scroll-behavior: smooth;
 }
@@ -109,6 +115,11 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
 
 .tg-fiyat .tg-fiyat-ad {
   color: var(--color-ink-soft);
+}
+
+/* Başka bir rota öne çıkınca etiket %70 saydam: rota adı gri kalsaydı 4,5:1'in altına inerdi (3,7:1). */
+.tg-fiyat-soluk .tg-fiyat-ad {
+  color: var(--color-ink);
 }
 
 .tg-fiyat.tg-fiyat-secili {
@@ -225,7 +236,8 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
 
 /*
  * Telefonda alttan açılan rota kartı: aşağıdan kayarak gelir. Haritanın düğmeleri, kaynak yazısı ve "≈" notu kartın
- * üstüne çıkar (--alt-pay kartın yüksekliği, haritanın kabında).
+ * üstüne çıkar (--alt-pay kartın yüksekliği, haritanın kabında). Yatay telefonda kart solda durur, soldan gelir;
+ * üstteki düğmeler kartın sağına geçer (--sol-pay, tur-haritasi.tsx).
  */
 @keyframes tg-alt-kart-gel {
   from {
@@ -233,10 +245,22 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
   }
 }
 
+@keyframes tg-alt-kart-yandan {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tg-alt-kart {
     animation: tg-alt-kart-gel 0.22s ease-out;
     transition: transform 0.2s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.98rem) and (max-height: 30rem) {
+  .tg-alt-kart {
+    animation-name: tg-alt-kart-yandan;
   }
 }
 
@@ -249,8 +273,11 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
   bottom: calc(var(--alt-pay, 0px) + 0.5rem);
 }
 
-/* Telefonda kart kapalıyken notun altında "Listeyi gör" düğmesi var: not onun üstünde durur. */
-@media (max-width: 63.98rem) {
+/*
+ * Dar telefonda kart kapalıyken notun altında "Listeyi gör" düğmesi var: not onun üstünde durur. Daha geniş ekranda
+ * düğme ortada, not solda, çakışmazlar; yatay telefonda harita kısa, not yükselirse üstteki ipucuna biner.
+ */
+@media (max-width: 39.98rem) and (min-height: 30.01rem) {
   .tg-harita-notu {
     bottom: max(5.5rem, calc(var(--alt-pay, 0px) + 0.5rem));
   }
@@ -262,8 +289,11 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
   font-family: var(--font-sans);
 }
 
-/* Telefonda Türkiye küçük göründüğü için fiyat etiketleri sadece fiyatı yazar. */
-@media (max-width: 40rem) {
+/*
+ * Telefonda Türkiye küçük göründüğü için fiyat etiketleri sadece fiyatı yazar. Yatay telefonda da (kısa ekran) harita
+ * kısa ve yanında kart açılıyor: rotanın adı kartta yazar.
+ */
+@media (max-width: 40rem), (max-width: 63.98rem) and (max-height: 30rem) {
   .tg-fiyat {
     padding: 0.25rem 0.55rem;
     font-size: 0.75rem;

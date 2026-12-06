@@ -73,6 +73,44 @@ type Olcu = { genislik: number; yukseklik: number };
 /** Küçük noktanın çakışma hesabındaki yarı genişliği: 12 px nokta, çevresinde 2 px pay. */
 const NOKTA_YARICAPI = 8;
 
+const merkatorX = (boylam: number) => (boylam + 180) / 360;
+const merkatorY = (enlem: number) => (1 - Math.log(Math.tan(Math.PI / 4 + (enlem * Math.PI) / 360)) / Math.PI) / 2;
+const boylama = (x: number) => x * 360 - 180;
+const enleme = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+
+/**
+ * Kutuyu fiyat etiketini de içine alacak kadar büyütür: etiket noktasının çevresinde, verilen yakınlıkta etiketin yarı
+ * boyu ve 6 px pay kadar (seçili etiket %6 büyür). MapLibre'de dünya 512 × 2^zoom piksel.
+ */
+function etiketleKutu(kutu: Kutu, boylam: number, enlem: number, olcu: Olcu, zoom: number): Kutu {
+  const dunya = 512 * 2 ** zoom;
+  const x = merkatorX(boylam);
+  const y = merkatorY(enlem);
+  const yariX = (olcu.genislik / 2 + 6) / dunya;
+  const yariY = (olcu.yukseklik / 2 + 6) / dunya;
+  return [
+    [Math.min(kutu[0][0], boylama(x - yariX)), Math.min(kutu[0][1], enleme(y + yariY))],
+    [Math.max(kutu[1][0], boylama(x + yariX)), Math.max(kutu[1][1], enleme(y - yariY))],
+  ];
+}
+
+/** Açık rota kartının haritadaki kutusu (piksel, haritanın sol üst köşesinden) ve haritanın neresinde durduğu. */
+type KartAlani = { sol: number; ust: number; sag: number; alt: number; yanda: boolean };
+
+/**
+ * Kart telefonda haritanın altında, yatay telefonda (kısa ekran) solda durur. Hangisi olduğu kartın bıraktığı boş
+ * alandan anlaşılır: kartın üstü mü, sağı mı daha geniş. Kayarak gelirken de son yeri ölçülür (transform sayılmaz).
+ */
+function kartAlani(yuva: HTMLElement | null, genislik: number, yukseklik: number): KartAlani | null {
+  const kart = yuva?.firstElementChild;
+  if (!yuva || !(kart instanceof HTMLElement)) return null;
+  const sol = yuva.offsetLeft + kart.offsetLeft;
+  const ust = yuva.offsetTop + kart.offsetTop;
+  const sag = sol + kart.offsetWidth;
+  const alt = ust + kart.offsetHeight;
+  return { sol, ust, sag, alt, yanda: (genislik - sag) * yukseklik > ust * genislik };
+}
+
 /** Yakınlaşırken haritanın kenarında bırakılan boşluk (piksel). */
 const kenarPayi = (kap: HTMLElement) => Math.round(Math.min(64, Math.max(20, kap.clientWidth * 0.06)));
 
@@ -187,6 +225,7 @@ export function TurHaritasi({
   const sariciRef = useRef<HTMLDivElement>(null);
   const altKartRef = useRef<HTMLDivElement>(null);
   const notRef = useRef<HTMLParagraphElement>(null);
+  const ustSatirRef = useRef<HTMLDivElement>(null);
   const yerlerDugmesiRef = useRef<HTMLButtonElement>(null);
   const haritaRef = useRef<MaplibreHaritasi | null>(null);
   const veriRef = useRef<HaritaVerisi | null>(null);
@@ -296,9 +335,30 @@ export function TurHaritasi({
       if (not && notGerekebilir) {
         dolu.push([not.offsetLeft - 2, not.offsetTop - 2, not.offsetLeft + not.offsetWidth + 2, not.offsetTop + not.offsetHeight + 2]);
       }
-      // Alttaki kartın arkasında kalan etiketler noktaya döner (kartın kenarından yarım etiket görünmesin).
-      const kartYuksekligi = kartRotaRef.current ? (altKartRef.current?.offsetHeight ?? 0) : 0;
-      if (kartYuksekligi > 0) dolu.push([0, yukseklik - kartYuksekligi, genislik, yukseklik]);
+      // Haritanın üstündeki düğmelerin (seçim, Gezilecek yerler, yakınlaştırma, sayfanın "Listeyi gör" düğmesi) ve
+      // kaynak yazısının altında da etiket kalmaz, o etiketler noktaya döner. Kısa ekranda bunlar haritanın büyük
+      // kısmını tutar.
+      const kapKutusu = kap.getBoundingClientRect();
+      const ustundekiler = [
+        ...(ustSatirRef.current?.children ?? []),
+        ...kap.querySelectorAll(".maplibregl-ctrl-group, .maplibregl-ctrl-attrib"),
+        ...document.querySelectorAll("[data-haritanin-ustunde]"),
+      ];
+      for (const oge of ustundekiler) {
+        const r = oge.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        dolu.push([r.left - kapKutusu.left - 2, r.top - kapKutusu.top - 2, r.right - kapKutusu.left + 2, r.bottom - kapKutusu.top + 2]);
+      }
+      // Kartın arkasında kalan etiketler noktaya döner (kartın kenarından yarım etiket görünmesin). Kartla haritanın
+      // kenarı arasındaki ince şerit de kartın sayılır.
+      const kart = kartRotaRef.current ? kartAlani(altKartRef.current, genislik, yukseklik) : null;
+      if (kart) {
+        dolu.push(
+          kart.yanda
+            ? [0, kart.ust - 2, kart.sag + 2, kart.alt + 2]
+            : [kart.sol - 2, kart.ust - 2, kart.sag + 2, yukseklik],
+        );
+      }
       const gorunenler = [...isaretlerRef.current]
         .flatMap(([slug, isaret]) => {
           const fiyat = fiyatlarNe.get(slug);
@@ -798,14 +858,18 @@ export function TurHaritasi({
       dugme.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${ne}`;
       dugme.classList.toggle("tg-fiyat-secili", secili);
       dugme.setAttribute("aria-pressed", String(secili));
-      // Soluk etiketin yazısı yine okunur kalsın (WCAG 1.4.3, 4,5:1): %70'ten aşağı inmez.
-      isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.7" : "1");
+      // Soluk etiketin yazısı yine okunur kalsın (WCAG 1.4.3, 4,5:1): %70'ten aşağı inmez, rota adı da koyulaşır
+      // (tg-fiyat-soluk; gri ad %70'te 3,7:1'e düşüyordu).
+      const soluk = soluklar.includes(slug) && !secili;
+      isaret.setOpacity(soluk ? "0.7" : "1");
+      isaret.getElement().classList.toggle("tg-fiyat-soluk", soluk);
     }
     yerlestirRef.current();
   }, [fiyatlar, vurguluRota, seciliRota, kartRota, kartModu, durum]);
 
   // Telefonda rota kartı açılınca (ya da başka rotaya geçince) harita rotayı ve fiyat etiketini kartın üstünde kalan
-  // alana sığdırır.
+  // alana sığdırır; yatay telefonda kart solda durur, rota kartın sağında kalan alana sığar. Kart açıkken telefon
+  // çevrilirse (kart alttan yana ya da yandan alta geçer) rota yeniden sığdırılır.
   useEffect(() => {
     const h = haritaRef.current;
     const kap = kapRef.current;
@@ -817,23 +881,61 @@ export function TurHaritasi({
       [Math.min(duraklar[0][0], boylam), Math.min(duraklar[0][1], enlem)],
       [Math.max(duraklar[1][0], boylam), Math.max(duraklar[1][1], enlem)],
     ];
-    // Yanlarda durakların adları ve sağdaki yakınlaştırma düğmeleri için pay.
-    const yan = Math.max(kenarPayi(kap), 48);
-    // Yukarıda düğmeler, aşağıda kart ve kaynak yazısı; aradaki alanda rotaya en az 120 px kalsın (yatay telefonda kart
-    // ekranın büyük kısmını tutar).
-    const kart = altKartRef.current?.offsetHeight ?? 0;
-    const ust = Math.min(72, Math.max(12, kap.clientHeight - 120 - kart));
-    const alt = Math.max(12, Math.min(kart + 44, kap.clientHeight - ust - 120));
-    h.fitBounds(kutu, { padding: { top: ust, bottom: alt, left: yan, right: yan }, maxZoom: 6.8, duration: 700 });
+    const sigdir = (sure: number) => {
+      // Yanlarda durakların adları ve sağdaki yakınlaştırma düğmeleri için pay.
+      const yan = Math.max(kenarPayi(kap), 48);
+      const alan = kartAlani(altKartRef.current, kap.clientWidth, kap.clientHeight);
+      // Yukarıda düğmeler, aşağıda kart (altta duruyorsa) ve kaynak yazısı; aradaki alanda rotaya en az 120 px kalsın.
+      const kart = alan && !alan.yanda ? kap.clientHeight - alan.ust : 0;
+      let ust = Math.min(72, Math.max(12, kap.clientHeight - 120 - kart));
+      let alt = Math.max(12, Math.min(kart + 44, kap.clientHeight - ust - 120));
+      if (alan?.yanda) {
+        // Yatay telefonda harita çok kısa: üst ve alt pay tam olarak kartın sağında kalan düğmelerin (Gezilecek
+        // yerler, seçim) ve kaynak yazısının yüksekliği kadar.
+        const kapKutusu = kap.getBoundingClientRect();
+        const ustte = [...(ustSatirRef.current?.children ?? [])].map((oge) => oge.getBoundingClientRect());
+        const altta = [...kap.querySelectorAll(".maplibregl-ctrl-attrib")].map((oge) => oge.getBoundingClientRect());
+        ust = Math.max(12, ...ustte.filter((r) => r.height > 0).map((r) => r.bottom - kapKutusu.top + 6));
+        alt = Math.max(12, ...altta.filter((r) => r.height > 0).map((r) => kapKutusu.bottom - r.top + 6));
+      }
+      const sol = alan?.yanda ? alan.sag + yan : yan;
+      const padding = { top: ust, bottom: alt, left: sol, right: yan };
+      // Kutu fiyat etiketini de kapsasın: etiket noktası kutunun kenarındaysa etiketin yarısı taşmasın (yatay
+      // telefonda yer dar). Etiketin derece cinsinden boyu yakınlığa bağlı, iki adımda oturur.
+      const olcu = olculerRef.current.get(rota.slug) ?? { genislik: 96, yukseklik: 30 };
+      let hedef = kutu;
+      for (let adim = 0; adim < 2; adim++) {
+        const zoom = h.cameraForBounds(hedef, { padding, maxZoom: 6.8 })?.zoom;
+        if (zoom === undefined) break;
+        hedef = etiketleKutu(kutu, boylam, enlem, olcu, zoom);
+      }
+      h.fitBounds(hedef, { padding, maxZoom: 6.8, duration: sure });
+      return alan?.yanda ?? false;
+    };
+    let yanda = sigdir(700);
+    const cevrilince = () => {
+      const simdi = kartAlani(altKartRef.current, kap.clientWidth, kap.clientHeight)?.yanda ?? false;
+      if (simdi !== yanda) yanda = sigdir(0);
+    };
+    h.on("resize", cevrilince);
+    return () => {
+      h.off("resize", cevrilince);
+    };
   }, [kartRota, durum]);
 
-  // Alttaki kart yükseldikçe haritanın düğmeleri, kaynak yazısı ve "≈" notu kartın üstüne çıkar.
+  // Alttaki kart yükseldikçe haritanın düğmeleri, kaynak yazısı ve "≈" notu kartın üstüne çıkar (--alt-pay). Kart
+  // solda duruyorsa (yatay telefon) üstteki düğmeler kartın sağına geçer (--sol-pay).
   useEffect(() => {
-    const alt = altKartRef.current;
+    const yuva = altKartRef.current;
     const sarici = sariciRef.current;
-    if (!alt || !sarici) return;
-    const gozlemci = new ResizeObserver(() => sarici.style.setProperty("--alt-pay", `${alt.offsetHeight}px`));
-    gozlemci.observe(alt);
+    const kap = kapRef.current;
+    if (!yuva || !sarici || !kap) return;
+    const gozlemci = new ResizeObserver(() => {
+      const alan = kartAlani(yuva, kap.clientWidth, kap.clientHeight);
+      sarici.style.setProperty("--alt-pay", `${alan && !alan.yanda ? yuva.offsetHeight : 0}px`);
+      sarici.style.setProperty("--sol-pay", `${alan?.yanda ? alan.sag : 0}px`);
+    });
+    gozlemci.observe(yuva);
     return () => gozlemci.disconnect();
   }, []);
 
@@ -891,7 +993,12 @@ export function TurHaritasi({
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+      {/* Kart solda açıkken (yatay telefon) üstteki düğmeler kartın sağında durur. */}
+      <div
+        ref={ustSatirRef}
+        className="pointer-events-none absolute right-3 top-3 z-10 flex items-start justify-between gap-2"
+        style={{ left: "calc(var(--sol-pay, 0px) + 0.75rem)" }}
+      >
         {secimYazisi ? (
           <button
             type="button"
@@ -903,17 +1010,20 @@ export function TurHaritasi({
             <span className="sr-only">: seçimi kaldır</span>
           </button>
         ) : (
-          <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink-soft shadow-md">
-            <span className="hidden sm:inline">Bir ile tıkla, harita oraya yakınlaşsın</span>
-            <span className="sm:hidden">Bir ile dokun, yakınlaşsın</span>
-          </p>
+          // Kart açıkken ipucu yok: o sırada haritaya dokunmak ili seçmez, kartı kapatır.
+          !kartRota && (
+            <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink-soft shadow-md">
+              <span className="hidden sm:inline kisa:hidden">Bir ile tıkla, harita oraya yakınlaşsın</span>
+              <span className="sm:hidden kisa:inline">Bir ile dokun, yakınlaşsın</span>
+            </p>
+          )
         )}
         <button
           ref={yerlerDugmesiRef}
           type="button"
           aria-pressed={yerlerAcik}
           onClick={() => setYerlerAcik((acik) => !acik)}
-          className={`pointer-events-auto inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold shadow-md transition ${
+          className={`pointer-events-auto ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold shadow-md transition ${
             yerlerAcik ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink hover:border-ink"
           }`}
         >
@@ -937,8 +1047,8 @@ export function TurHaritasi({
         <span className="font-semibold text-ink">≈</span> tahmini, her şey dahil
       </p>
 
-      {/* Telefonda alttan açılan rota kartı (masaüstünde yok). */}
-      <div ref={altKartRef} className="absolute inset-x-0 bottom-0 z-20 lg:hidden">
+      {/* Telefonda alttan açılan rota kartı (masaüstünde yok). Yatay telefonda (kisa) solda, haritanın boyunca. */}
+      <div ref={altKartRef} className="pointer-events-none absolute inset-x-0 bottom-0 z-20 lg:hidden kisa:right-auto kisa:top-0">
         {children}
       </div>
 
