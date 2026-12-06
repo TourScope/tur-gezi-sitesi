@@ -18,6 +18,16 @@ export type Simge = {
   cizgi: string;
   /** Telefonda gösterilen birkaç simgeden biri mi? */
   telefonda?: boolean;
+  /**
+   * Simgenin bağlandığı yer sayfası (`src/data/yerler.ts`'teki slug). Yer sayfası olmayan simge (Aspendos, İshak Paşa
+   * Sarayı) süs kalır; Yerler o yerin sayfasını eklerse buraya slug'ı yazmak yeter.
+   */
+  yer?: string;
+  /**
+   * Simgenin adı altında değil üstünde çıksın: altında arama kutusu (geniş ekranda Safranbolu, Sümela) ya da hemen altında
+   * başka bir simge (Nemrut'un altında Göbeklitepe, Ani'nin altında İshak Paşa) olanlarda.
+   */
+  etiketUstte?: boolean;
 };
 
 /** Batıdan doğuya. */
@@ -25,6 +35,7 @@ export const simgeler: Simge[] = [
   {
     id: "truva",
     ad: "Truva",
+    yer: "troya",
     konum: [26.24, 39.96],
     cizgi: [
       "M13,27V20.5L9.5,12.8L5,14.8L3.8,12.6L8.3,9.2L9.3,6.8L10.9,9.4L16.3,20.5H31V27Z",
@@ -41,6 +52,7 @@ export const simgeler: Simge[] = [
   {
     id: "ayasofya",
     ad: "Ayasofya",
+    yer: "ayasofya",
     konum: [28.98, 41.01],
     telefonda: true,
     cizgi: [
@@ -62,6 +74,7 @@ export const simgeler: Simge[] = [
   {
     id: "efes",
     ad: "Efes",
+    yer: "efes",
     konum: [27.34, 37.94],
     telefonda: true,
     cizgi: [
@@ -78,6 +91,7 @@ export const simgeler: Simge[] = [
   {
     id: "pamukkale",
     ad: "Pamukkale",
+    yer: "pamukkale",
     konum: [29.12, 37.92],
     cizgi: [
       "M1,40H39",
@@ -105,6 +119,7 @@ export const simgeler: Simge[] = [
   {
     id: "mevlana",
     ad: "Mevlana",
+    yer: "mevlana-muzesi",
     konum: [32.5, 37.87],
     cizgi: [
       "M3,40H37",
@@ -121,6 +136,8 @@ export const simgeler: Simge[] = [
   {
     id: "safranbolu",
     ad: "Safranbolu",
+    yer: "safranbolu",
+    etiketUstte: true,
     konum: [32.69, 41.25],
     cizgi: [
       "M3,40H37",
@@ -137,6 +154,7 @@ export const simgeler: Simge[] = [
   {
     id: "kapadokya",
     ad: "Kapadokya",
+    yer: "goreme",
     konum: [34.83, 38.64],
     telefonda: true,
     cizgi: [
@@ -155,6 +173,8 @@ export const simgeler: Simge[] = [
   {
     id: "nemrut",
     ad: "Nemrut",
+    yer: "nemrut-dagi",
+    etiketUstte: true,
     konum: [38.74, 37.98],
     telefonda: true,
     dolgu: [
@@ -175,6 +195,7 @@ export const simgeler: Simge[] = [
   {
     id: "gobeklitepe",
     ad: "Göbeklitepe",
+    yer: "gobeklitepe",
     konum: [38.92, 37.22],
     dolgu: [
       "M18.3,35.5V17.5H14V13.5H26V17.5H21.7V35.5Z",
@@ -193,6 +214,8 @@ export const simgeler: Simge[] = [
   {
     id: "sumela",
     ad: "Sümela",
+    yer: "sumela-manastiri",
+    etiketUstte: true,
     konum: [39.66, 40.69],
     telefonda: true,
     dolgu: [
@@ -215,6 +238,7 @@ export const simgeler: Simge[] = [
   {
     id: "mardin",
     ad: "Mardin",
+    yer: "mardin-eski-sehir",
     konum: [40.74, 37.31],
     cizgi: [
       "M1,40H39",
@@ -235,6 +259,8 @@ export const simgeler: Simge[] = [
   {
     id: "ani",
     ad: "Ani",
+    yer: "ani-oren-yeri",
+    etiketUstte: true,
     konum: [43.57, 40.51],
     cizgi: [
       "M2,40H38",
