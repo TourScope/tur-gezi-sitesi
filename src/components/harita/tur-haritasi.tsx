@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { FilterSpecification, GeoJSONSource, Map as MaplibreHaritasi, Marker } from "maplibre-gl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
@@ -51,8 +51,27 @@ type Props = {
   /** Yer sayfasından gelince (`?yer=`) seçili gezilecek yer: harita o yere uğrayan rotalara yakınlaşır, yer öne çıkar. */
   seciliYer: string | null;
   onYerKaldir: () => void;
+  /**
+   * Telefon ve tablette (1024 px altı) bir fiyat etiketine, küçük noktaya ya da rota çizgisine dokununca alttan o
+   * rotanın kartı açılır (turlar.md §6). Masaüstünde kart yok, etiket rotayı seçer.
+   */
+  kartModu: boolean;
+  /** Alttaki kartı açık olan rota: etiketi seçili görünür, harita rotayı kartın üstünde kalan alana sığdırır. */
+  kartRota: string | null;
+  /** Kartı açar; `null` kapatır. */
+  onKartAc: (slug: string | null) => void;
+  /** Alttan açılan rota kartı. Haritanın altında durur; harita ve düğmeleri kartın üstünde kalan alana göre yerleşir. */
+  children?: ReactNode;
   className?: string;
 };
+
+const rotaBul = new Map(rotalar.map((rota) => [rota.slug, rota]));
+
+/** Fiyat etiketinin ölçüsü (piksel): çakışma hesabında etiketin kapladığı yer. */
+type Olcu = { genislik: number; yukseklik: number };
+
+/** Küçük noktanın çakışma hesabındaki yarı genişliği: 12 px nokta, çevresinde 2 px pay. */
+const NOKTA_YARICAPI = 8;
 
 /** Yakınlaşırken haritanın kenarında bırakılan boşluk (piksel). */
 const kenarPayi = (kap: HTMLElement) => Math.round(Math.min(64, Math.max(20, kap.clientWidth * 0.06)));
@@ -105,6 +124,10 @@ const FIYAT_SINIFI =
 /** Fiyat etiketinin düğmesi: işaretin kabının içinde (kabı MapLibre yerleştirir, düğme büyüyebilsin diye ayrı). */
 const fiyatDugmesi = (isaret: Marker) => isaret.getElement().firstElementChild as HTMLButtonElement;
 
+/** Haritada bir rotanın fiyat etiketi (alttaki kart kapanınca odak buna döner). */
+export const rotaEtiketi = (slug: string) =>
+  document.querySelector<HTMLButtonElement>(`.tg-fiyat[data-rota="${CSS.escape(slug)}"]`);
+
 /**
  * İstanbul dar bir il; adı Türkiye görünümünde il sınırlarına sığmıyor. Ama en bilinen şehir ve
  * turların çoğu oradan kalkıyor, bu yüzden adı her yakınlıkta ve diğer illerden önce yazılır.
@@ -152,11 +175,18 @@ export function TurHaritasi({
   kameraIstegi,
   seciliYer,
   onYerKaldir,
+  kartModu,
+  kartRota,
+  onKartAc,
+  children,
   className = "",
 }: Props) {
   const router = useRouter();
   const kapRef = useRef<HTMLDivElement>(null);
   const ipucuRef = useRef<HTMLDivElement>(null);
+  const sariciRef = useRef<HTMLDivElement>(null);
+  const altKartRef = useRef<HTMLDivElement>(null);
+  const notRef = useRef<HTMLParagraphElement>(null);
   const yerlerDugmesiRef = useRef<HTMLButtonElement>(null);
   const haritaRef = useRef<MaplibreHaritasi | null>(null);
   const veriRef = useRef<HaritaVerisi | null>(null);
@@ -166,10 +196,15 @@ export function TurHaritasi({
   const ilceEtiketleriRef = useRef<Etiket[]>([]);
   const yerEtiketleriRef = useRef<Etiket[]>([]);
   const isaretlerRef = useRef(new Map<string, Marker>());
+  /** Fiyat etiketlerinin tam ölçüleri. Yazı ya da ekran boyu değişince silinir, gerekince yeniden ölçülür. */
+  const olculerRef = useRef(new Map<string, Olcu>());
   const yerlestirRef = useRef<() => void>(() => {});
-  const geriCagirmalarRef = useRef({ onSecim, onRotaSec, onRotaVurgula, router });
+  const geriCagirmalarRef = useRef({ onSecim, onRotaSec, onRotaVurgula, onKartAc, router });
   const secimRef = useRef(secim);
   const seciliRotaRef = useRef(seciliRota);
+  const fiyatlarRef = useRef(fiyatlar);
+  const kartModuRef = useRef(kartModu);
+  const kartRotaRef = useRef(kartRota);
   const seciliYerRef = useRef(seciliYer);
   const yerlerAcikRef = useRef(seciliYer !== null);
   const ilkKameraRef = useRef(true);
@@ -184,9 +219,12 @@ export function TurHaritasi({
   }
 
   useEffect(() => {
-    geriCagirmalarRef.current = { onSecim, onRotaSec, onRotaVurgula, router };
+    geriCagirmalarRef.current = { onSecim, onRotaSec, onRotaVurgula, onKartAc, router };
     secimRef.current = secim;
     seciliRotaRef.current = seciliRota;
+    fiyatlarRef.current = fiyatlar;
+    kartModuRef.current = kartModu;
+    kartRotaRef.current = kartRota;
     seciliYerRef.current = seciliYer;
     yerlerAcikRef.current = yerlerAcik;
   });
@@ -219,6 +257,21 @@ export function TurHaritasi({
       ipucu.hidden = true;
     };
 
+    /** Fiyat etiketinin tam (nokta olmayan) ölçüsü; harita gizliyken ölçülemez, o zaman kabaca tahmin edilir. */
+    const etiketOlcusu = (slug: string, isaret: Marker): Olcu => {
+      const kayitli = olculerRef.current.get(slug);
+      if (kayitli) return kayitli;
+      const kabi = isaret.getElement();
+      const mini = kabi.classList.contains("tg-fiyat-kap-mini");
+      if (mini) kabi.classList.remove("tg-fiyat-kap-mini");
+      const dugme = fiyatDugmesi(isaret);
+      const olcu = { genislik: dugme.offsetWidth, yukseklik: dugme.offsetHeight };
+      if (mini) kabi.classList.add("tg-fiyat-kap-mini");
+      if (olcu.genislik === 0) return { genislik: 96, yukseklik: 30 };
+      olculerRef.current.set(slug, olcu);
+      return olcu;
+    };
+
     /** Yazıları yerleştirir: önceliğe göre sırayla, üst üste binen ya da ekran dışında kalan gizlenir. */
     const yerlestir = () => {
       const h = haritaRef.current;
@@ -230,16 +283,48 @@ export function TurHaritasi({
       const cakisiyor = (k: [number, number, number, number]) =>
         dolu.some((d) => k[0] < d[2] && k[2] > d[0] && k[1] < d[3] && k[3] > d[1]);
 
-      // Fiyat etiketleri de yer kaplar; yazılar onların altında kalmasın.
-      for (const [slug, isaret] of isaretlerRef.current) {
-        const el = isaret.getElement();
-        if (el.style.display === "none") continue;
-        const rota = rotalar.find((r) => r.slug === slug);
-        if (!rota) continue;
-        const p = h.project([...rota.etiket]);
-        const w = el.offsetWidth || 130;
-        dolu.push([p.x - w / 2 - 4, p.y - 20, p.x + w / 2 + 4, p.y + 20]);
+      // Fiyat etiketleri (turlar.md §6): öncelik sırasıyla yerleşir; yer kalmayan küçük noktaya döner, yakınlaşınca
+      // fiyat geri gelir. Sıra: seçili rota (ya da kartı açık rota), sonra tur sayısı çok olan, sonra ucuz olan.
+      // Ekran dışındakiler de hesaba girer ki harita kaydırılırken etiketler nokta ile fiyat arasında gidip gelmesin.
+      const fiyatlarNe = fiyatlarRef.current;
+      const oncelikli = kartRotaRef.current ?? seciliRotaRef.current;
+      // "≈" notunun yeri de dolu sayılır, etiket notun altında kalmasın. Not görünse de görünmese de (listede tahmini
+      // fiyat varken) aynı yer ayrılır: yoksa not açılıp kapandıkça etiketler nokta ile fiyat arasında gidip gelirdi.
+      // Alttaki kart açıkken not gizli (kart kendi fiyatının tahmini olduğunu yazıyor).
+      const not = notRef.current;
+      const notGerekebilir = !kartRotaRef.current && [...fiyatlarNe.values()].some((fiyat) => fiyat.tahmini);
+      if (not && notGerekebilir) {
+        dolu.push([not.offsetLeft - 2, not.offsetTop - 2, not.offsetLeft + not.offsetWidth + 2, not.offsetTop + not.offsetHeight + 2]);
       }
+      const gorunenler = [...isaretlerRef.current]
+        .flatMap(([slug, isaret]) => {
+          const fiyat = fiyatlarNe.get(slug);
+          const rota = rotaBul.get(slug);
+          return fiyat && rota ? [{ slug, isaret, fiyat, rota }] : [];
+        })
+        .sort(
+          (a, b) =>
+            Number(b.slug === oncelikli) - Number(a.slug === oncelikli) ||
+            b.fiyat.turSayisi - a.fiyat.turSayisi ||
+            a.fiyat.fiyat - b.fiyat.fiyat ||
+            a.slug.localeCompare(b.slug),
+        );
+      let tahminiGorunur = false;
+      for (const { slug, isaret, fiyat, rota } of gorunenler) {
+        const p = h.project([...rota.etiket]);
+        const { genislik: w, yukseklik: y } = etiketOlcusu(slug, isaret);
+        const tam: [number, number, number, number] = [p.x - w / 2 - 2, p.y - y / 2 - 2, p.x + w / 2 + 2, p.y + y / 2 + 2];
+        const mini = cakisiyor(tam);
+        isaret.getElement().classList.toggle("tg-fiyat-kap-mini", mini);
+        const r = NOKTA_YARICAPI;
+        dolu.push(mini ? [p.x - r, p.y - r, p.x + r, p.y + r] : tam);
+        if (!mini && fiyat.tahmini && tam[2] > 0 && tam[0] < genislik && tam[3] > 0 && tam[1] < yukseklik) {
+          tahminiGorunur = true;
+        }
+      }
+      // "≈ tahmini, her şey dahil" notu yalnızca ekranda ≈'li bir fiyat yazıyorsa. Yeri hep ölçülebilsin diye
+      // gizlenince de kutusu kalır (görünmez ve ekran okuyucuya kapalı).
+      if (not) not.style.visibility = notGerekebilir && tahminiGorunur ? "visible" : "hidden";
 
       // Öncelik: seçili yer, gezilecek yerler, seçili ilin ilçeleri, seçili bölgenin illeri, diğer iller.
       // Seçili yerin adı "Gezilecek yerler" kapalıyken de, her yakınlıkta yazılır.
@@ -332,6 +417,29 @@ export function TurHaritasi({
       h.on("dragstart", ipucuGizle);
       h.on("click", (olay) => {
         const [ilk] = h.queryRenderedFeatures(olay.point, { layers: katmanlar });
+        // Telefonda: rota çizgisine dokununca o rotanın kartı açılır; kart açıkken boş yere dokunmak yalnızca kartı
+        // kapatır (altındaki il seçilmez). Gezilecek yer noktası her zaman kendi sayfasını açar.
+        if (kartModuRef.current && !(ilk && yerKatmani(ilk.layer.id))) {
+          const { x, y } = olay.point;
+          const rota = h
+            .queryRenderedFeatures(
+              [
+                [x - 12, y - 12],
+                [x + 12, y + 12],
+              ],
+              { layers: ["rota-cizgi", "rota-durak"] },
+            )
+            .map((parca) => String(parca.properties.slug))
+            .find((slug) => fiyatlarRef.current.has(slug));
+          if (rota) {
+            geriCagirmalarRef.current.onKartAc(rota);
+            return;
+          }
+          if (kartRotaRef.current) {
+            geriCagirmalarRef.current.onKartAc(null);
+            return;
+          }
+        }
         if (!ilk) return;
         ipucuGizle();
         if (yerKatmani(ilk.layer.id)) {
@@ -344,7 +452,11 @@ export function TurHaritasi({
         geriCagirmalarRef.current.onSecim({ tur: "il", kod });
       });
       h.on("move", yerlestirmeIste);
-      h.on("resize", yerlestirmeIste);
+      // Ekran boyu değişince (telefonda etiketler kısalır) etiketler yeniden ölçülür.
+      h.on("resize", () => {
+        olculerRef.current.clear();
+        yerlestirmeIste();
+      });
     };
 
     async function kur() {
@@ -434,6 +546,7 @@ export function TurHaritasi({
         const etiket = document.createElement("button");
         etiket.type = "button";
         etiket.className = FIYAT_SINIFI;
+        etiket.dataset.rota = rota.slug;
         const fiyat = document.createElement("span");
         fiyat.className = "font-semibold";
         const ad = document.createElement("span");
@@ -446,13 +559,30 @@ export function TurHaritasi({
         etiket.append(fiyat, ad, aciklama);
         etiket.addEventListener("click", (olay) => {
           olay.stopPropagation();
-          const secili = seciliRotaRef.current === rota.slug;
-          geriCagirmalarRef.current.onRotaSec(secili ? null : rota.slug);
+          const { onKartAc, onRotaSec } = geriCagirmalarRef.current;
+          // Telefonda alttan rotanın kartı açılır (açık kartın etiketine yeniden dokununca kapanır); masaüstünde
+          // liste o rotanın turlarına iner.
+          if (kartModuRef.current) onKartAc(kartRotaRef.current === rota.slug ? null : rota.slug);
+          else onRotaSec(seciliRotaRef.current === rota.slug ? null : rota.slug);
         });
-        etiket.addEventListener("mouseenter", () => geriCagirmalarRef.current.onRotaVurgula(rota.slug));
-        etiket.addEventListener("mouseleave", () => geriCagirmalarRef.current.onRotaVurgula(null));
-        etiket.addEventListener("focus", () => geriCagirmalarRef.current.onRotaVurgula(rota.slug));
-        etiket.addEventListener("blur", () => geriCagirmalarRef.current.onRotaVurgula(null));
+        // Küçük noktaya fareyle gelince ya da klavyeyle odaklanınca tam etiket görünür, fiyat okunsun.
+        const ac = (acik: boolean) => kabi.classList.toggle("tg-fiyat-acik", acik);
+        etiket.addEventListener("pointerenter", (olay) => {
+          if (olay.pointerType === "mouse") ac(true);
+          geriCagirmalarRef.current.onRotaVurgula(rota.slug);
+        });
+        etiket.addEventListener("pointerleave", () => {
+          ac(false);
+          geriCagirmalarRef.current.onRotaVurgula(null);
+        });
+        etiket.addEventListener("focus", () => {
+          if (etiket.matches(":focus-visible")) ac(true);
+          geriCagirmalarRef.current.onRotaVurgula(rota.slug);
+        });
+        etiket.addEventListener("blur", () => {
+          ac(false);
+          geriCagirmalarRef.current.onRotaVurgula(null);
+        });
         kabi.append(etiket);
         const isaret = new ml.Marker({ element: kabi, anchor: "center" }).setLngLat([...rota.etiket]).addTo(h);
         isaretler.set(rota.slug, isaret);
@@ -650,23 +780,48 @@ export function TurHaritasi({
     h.setPaintProperty("rota-durak", "circle-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
     h.setPaintProperty("rota-durak", "circle-stroke-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
 
+    // Yazılar değişebilir: etiketler yerleşirken yeniden ölçülür.
+    olculerRef.current.clear();
     for (const [slug, isaret] of isaretlerRef.current) {
       const fiyat = fiyatlar.get(slug);
-      const rota = rotalar.find((r) => r.slug === slug);
+      const rota = rotaBul.get(slug);
       isaret.getElement().style.display = fiyat === undefined ? "none" : "";
       if (fiyat === undefined || !rota) continue;
-      const secili = seciliRota === slug;
+      const secili = seciliRota === slug || kartRota === slug;
       const dugme = fiyatDugmesi(isaret);
+      const ne = kartModu ? (secili ? "Kartı kapat" : "Rotanın kartını aç") : secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele";
       dugme.firstElementChild!.textContent = `${fiyat.tahmini ? "≈ " : ""}${tl(fiyat.fiyat)}`;
-      dugme.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${
-        secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"
-      }`;
+      dugme.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${ne}`;
       dugme.classList.toggle("tg-fiyat-secili", secili);
       dugme.setAttribute("aria-pressed", String(secili));
       isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
     }
     yerlestirRef.current();
-  }, [fiyatlar, vurguluRota, seciliRota, durum]);
+  }, [fiyatlar, vurguluRota, seciliRota, kartRota, kartModu, durum]);
+
+  // Telefonda rota kartı açılınca (ya da başka rotaya geçince) harita rotayı kartın üstünde kalan alana sığdırır.
+  useEffect(() => {
+    const h = haritaRef.current;
+    const kap = kapRef.current;
+    const kutu = kartRota ? rotaKutulari.get(kartRota) : undefined;
+    if (durum !== "hazir" || !h || !kap || !kutu) return;
+    // Yanlarda durakların adları ve sağdaki yakınlaştırma düğmeleri için pay.
+    const yan = Math.max(kenarPayi(kap), 48);
+    // Yukarıda düğmeler, aşağıda kart; ikisinin arasında rotaya en az 120 px kalsın (yatay telefonda kart yüksek).
+    const ust = Math.min(64, Math.max(12, kap.clientHeight - 120 - (altKartRef.current?.offsetHeight ?? 0)));
+    const alt = Math.max(12, Math.min((altKartRef.current?.offsetHeight ?? 0) + 24, kap.clientHeight - ust - 120));
+    h.fitBounds(kutu, { padding: { top: ust, bottom: alt, left: yan, right: yan }, maxZoom: 6.8, duration: 700 });
+  }, [kartRota, durum]);
+
+  // Alttaki kart yükseldikçe haritanın düğmeleri, kaynak yazısı ve "≈" notu kartın üstüne çıkar.
+  useEffect(() => {
+    const alt = altKartRef.current;
+    const sarici = sariciRef.current;
+    if (!alt || !sarici) return;
+    const gozlemci = new ResizeObserver(() => sarici.style.setProperty("--alt-pay", `${alt.offsetHeight}px`));
+    gozlemci.observe(alt);
+    return () => gozlemci.disconnect();
+  }, []);
 
   // Gezilecek yerler düğmesi: turuncu noktalar ve adları.
   useEffect(() => {
@@ -697,9 +852,13 @@ export function TurHaritasi({
 
   return (
     <div
+      ref={sariciRef}
       className={`tg-tur-haritasi relative overflow-hidden bg-[#d8e3e7] ${className}`}
       onKeyDown={(olay) => {
-        if (olay.key === "Escape") secimiKaldir();
+        if (olay.key !== "Escape") return;
+        // Esc önce alttaki kartı kapatır, sonra seçimleri sırayla kaldırır.
+        if (kartRota) onKartAc(null);
+        else secimiKaldir();
       }}
     >
       {/* MapLibre bu kaba kendi konumunu (relative) verdiği için boyutu yüzde ile veriliyor. */}
@@ -754,6 +913,20 @@ export function TurHaritasi({
         hidden
         className="pointer-events-none absolute left-0 top-0 z-20 max-w-60 rounded-lg bg-ink px-3 py-2 text-xs leading-snug text-white shadow-lg"
       />
+
+      {/* Haritada "≈" ile yazan bir fiyat görünürken: ne anlama geldiği (sol altta, kaynak yazısı sağ altta). */}
+      <p
+        ref={notRef}
+        style={{ visibility: "hidden" }}
+        className="tg-harita-notu pointer-events-none absolute left-2 z-10 rounded-full bg-surface/90 px-2.5 py-1 text-xs text-ink-soft shadow-sm"
+      >
+        <span className="font-semibold text-ink">≈</span> tahmini, her şey dahil
+      </p>
+
+      {/* Telefonda alttan açılan rota kartı (masaüstünde yok). */}
+      <div ref={altKartRef} className="absolute inset-x-0 bottom-0 z-20 lg:hidden">
+        {children}
+      </div>
 
       {/* Ekran okuyuculara seçimi kısaca söyler. */}
       <p className="sr-only" aria-live="polite">

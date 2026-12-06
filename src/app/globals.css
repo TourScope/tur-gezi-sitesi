@@ -156,14 +156,104 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
   }
 }
 
-/* Üstüne gelinen, odaktaki ya da seçili etiket diğerlerinin üstünde dursun. */
-.tg-fiyat-kap:has(.tg-fiyat-secili) {
+/*
+ * Etiketler çakışınca fiyatı görünmeyen rota küçük noktayla gösterilir (docs/sayfalar/turlar.md §6): 12 px koyu nokta,
+ * beyaz kenar, 44 px dokunma alanı. Fiyat ve rota adı ekranda gizlenir ama ekran okuyucu için yerinde kalır. Fareyle
+ * üstüne gelince ya da klavyeyle odaklanınca (.tg-fiyat-acik) tam etiket görünür ve diğerlerinin üstüne çıkar.
+ */
+.tg-fiyat-kap-mini:not(.tg-fiyat-acik) > .tg-fiyat {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.tg-fiyat-kap-mini:not(.tg-fiyat-acik) > .tg-fiyat::before {
+  content: "";
+  position: absolute;
+  inset: 0.125rem;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  box-shadow: 0 1px 3px rgb(22 32 46 / 0.4);
+}
+
+.tg-fiyat-kap-mini:not(.tg-fiyat-acik) > .tg-fiyat.tg-fiyat-secili::before {
+  background: var(--color-brand);
+}
+
+.tg-fiyat-kap-mini:not(.tg-fiyat-acik) > .tg-fiyat::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.tg-fiyat-kap-mini:not(.tg-fiyat-acik) > .tg-fiyat > :not(.sr-only) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Etiketler noktaların, seçili etiket diğerlerinin, üstüne gelinen ya da odaktaki hepsinin üstünde dursun. */
+.tg-fiyat-kap {
   z-index: 1;
 }
 
-.tg-fiyat-kap:hover,
-.tg-fiyat-kap:focus-within {
+.tg-fiyat-kap-mini {
+  z-index: 0;
+}
+
+.tg-fiyat-kap:has(.tg-fiyat-secili) {
   z-index: 2;
+}
+
+.tg-fiyat-kap:hover,
+.tg-fiyat-kap:focus-within,
+.tg-fiyat-kap.tg-fiyat-acik {
+  z-index: 3;
+}
+
+/*
+ * Telefonda alttan açılan rota kartı: aşağıdan kayarak gelir. Haritanın düğmeleri, kaynak yazısı ve "≈" notu kartın
+ * üstüne çıkar (--alt-pay kartın yüksekliği, haritanın kabında).
+ */
+@keyframes tg-alt-kart-gel {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tg-alt-kart {
+    animation: tg-alt-kart-gel 0.22s ease-out;
+    transition: transform 0.2s ease-out;
+  }
+}
+
+.tg-tur-haritasi .maplibregl-ctrl-bottom-right,
+.tg-tur-haritasi .maplibregl-ctrl-bottom-left {
+  bottom: var(--alt-pay, 0px);
+}
+
+.tg-harita-notu {
+  bottom: calc(var(--alt-pay, 0px) + 0.5rem);
+}
+
+/* Telefonda kart kapalıyken notun altında "Listeyi gör" düğmesi var: not onun üstünde durur. */
+@media (max-width: 63.98rem) {
+  .tg-harita-notu {
+    bottom: max(5.5rem, calc(var(--alt-pay, 0px) + 0.5rem));
+  }
 }
 
 /* Harita yazıları ve düğmeleri sitenin yazı tipini kullansın. */
