@@ -140,7 +140,7 @@ export function YerAramasi() {
                 <SecenekListesi<BolgeId>
                   secenekler={[
                     { deger: null, etiket: "Tüm Türkiye" },
-                    ...bolgeler.map((b) => ({ deger: b.id, etiket: b.ad, renk: b.renk })),
+                    ...bolgeler.map((b) => ({ deger: b.id, etiket: b.ad })),
                   ]}
                   deger={filtreler.bolge}
                   onSec={(bolge) => {
