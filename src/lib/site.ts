@@ -7,6 +7,11 @@ export const site = {
     "Farklı acentaların turlarını rota, fiyat ve fiyata dahil olanlarla yan yana gör. Beğendiğin turu acentanın kendi sitesinde incele.",
   /** İletişim adresi. Alan adı alınana kadar YER TUTUCU (example.com hiçbir yere ulaşmaz); kişisel adres yazılmaz. */
   eposta: "iletisim@example.com",
+  /**
+   * KVKK'daki veri sorumlusu (unvan, adres, MERSİS). Henüz kararlaştırılmadı: null iken hukuki sayfalarda
+   * "[Veri sorumlusu: karar bekliyor]" yer tutucusu görünür. Uydurma bilgi yazılmaz.
+   */
+  veriSorumlusu: null as string | null,
 } as const;
 
 export const anaMenu = [
