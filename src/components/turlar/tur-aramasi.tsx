@@ -324,7 +324,8 @@ function Arama() {
                 <SecenekListesi<BolgeId>
                   secenekler={[
                     { deger: null, etiket: "Tüm Türkiye" },
-                    ...bolgeler.map((b) => ({ deger: b.id, etiket: b.ad, renk: b.renk })),
+                    // Haritada bölge rengi yok (sade görünüm), menüde de renk noktası yok.
+                    ...bolgeler.map((b) => ({ deger: b.id, etiket: b.ad })),
                   ]}
                   deger={seciliBolge}
                   onSec={(bolge) => {

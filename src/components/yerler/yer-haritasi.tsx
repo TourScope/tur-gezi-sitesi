@@ -8,7 +8,15 @@ import { CarpiIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId, type IlAdi } from "@/data/iller";
 import { kategoriBul, turSayisi, type Yer } from "@/data/yerler";
 import { haritaStiliniKur, TURKCE_METINLER } from "@/lib/harita-stili";
-import { haritaVerisiniYukle, secimSiniri, TURKIYE_KUTUSU, type HaritaVerisi, type Kutu } from "@/lib/harita-verisi";
+import {
+  haritaVerisiniYukle,
+  KOMSU_KUTUSU,
+  komsulariYukle,
+  secimSiniri,
+  TURKIYE_KUTUSU,
+  type HaritaVerisi,
+  type Kutu,
+} from "@/lib/harita-verisi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -239,16 +247,17 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
 
     async function kur() {
       setDurum("yukleniyor");
-      const [ml, veri] = await Promise.all([
+      const [ml, veri, komsular] = await Promise.all([
         import("maplibre-gl"),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
+        komsulariYukle(`${TABAN}/harita/komsular.json`, denetleyici.signal).catch(() => null),
       ]);
       if (iptal || !kap) return;
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
       veriRef.current = veri;
 
       // Turlar haritasının çizimi; tur rotaları ve onun yer katmanı bu sayfada yok.
-      const stil = haritaStiliniKur(veri);
+      const stil = haritaStiliniKur(veri, komsular);
       stil.layers = stil.layers.filter((katman) => !katman.id.startsWith("rota-") && katman.id !== "yer-nokta");
 
       const h = new ml.Map({
@@ -256,16 +265,13 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
         style: stil,
         bounds: TURKIYE_KUTUSU,
         fitBoundsOptions: { padding: kenarPayi(kap) },
-        maxBounds: [
-          [12, 20],
-          [58, 58],
-        ],
+        maxBounds: KOMSU_KUTUSU,
         maxZoom: 11,
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
-        attributionControl: { customAttribution: "İl sınırları: Natural Earth" },
+        attributionControl: { customAttribution: "Sınırlar: Natural Earth" },
         locale: TURKCE_METINLER,
       });
       harita = h;
@@ -421,11 +427,11 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
   const secimYazisi = il ?? (bolge ? `${bolgeBul.get(bolge)?.ad} Bölgesi` : null);
 
   return (
-    <div className={`relative overflow-hidden bg-[#eceae3] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#d8e3e7] ${className}`}>
       <div ref={kapRef} className="h-full w-full" role="region" aria-label="Gezilecek yerler haritası" />
 
       {durum !== "hazir" && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#eceae3] p-6">
+        <div className="absolute inset-0 flex items-center justify-center bg-[#d8e3e7] p-6">
           <p className="max-w-xs text-center text-sm text-ink-soft" role="status">
             {durum === "hata"
               ? "Harita bu tarayıcıda açılamadı. Yerleri yandaki listeden inceleyebilirsin."
