@@ -7,9 +7,9 @@ import { project, TURKIYE_PATH } from "@/lib/turkiye-harita";
 
 // Ana sayfanın arka planı: sade bir Türkiye silueti, üstünde gerçek konumlarında kendi çizdiğimiz simgeler ve verideki
 // bütün rotalar (kesik çizgi, sayfa açılınca bir kez çizilir). Girişteki "… rota" sayısı da aynı listeden sayıldığı için
-// haritadaki çizgi sayısı o sayıyla hep aynı. Çizimin kendisi süs, ekran okuyuculardan gizli. Yer sayfası olan simgelerin
-// üstünde birer bağlantı var ("Haritadaki yerler"): fareyle üstüne gelince ya da klavyeyle odaklanınca simge parlar ve
-// yerin adı çıkar, tıklayınca yer sayfası açılır. Bağlantılar sayfada aramadan sonra gelir. Rota çizgileri tıklanmaz.
+// haritadaki çizgi sayısı o sayıyla hep aynı. Çizimin kendisi süs, ekran okuyuculardan gizli. Her simgenin üstünde kendi
+// yer sayfasına bir bağlantı var ("Haritadaki yerler"): fareyle üstüne gelince ya da klavyeyle odaklanınca simge parlar
+// ve yerin adı çıkar, tıklayınca yer sayfası açılır. Bağlantılar sayfada aramadan sonra gelir. Rota çizgileri tıklanmaz.
 
 /** Kesik çizgiyle gösterilen rotalar: hepsi, en çok turu olan önce çizilir. */
 const cizilecekRotalar = [...rotalar].sort((a, b) => b.turSayisi - a.turSayisi);
@@ -48,8 +48,8 @@ const SILINEN = {
 };
 
 /**
- * Renkler ve rota çizgisinin bir kez çizilmesi. Hareket azaltılmışsa çizgiler baştan tam görünür. Sondaki kural: yer
- * sayfasına bağlanan simge, bağlantısının üstüne gelinince ya da klavyeyle odaklanınca beyaz ve kalın çizilir.
+ * Renkler ve rota çizgisinin bir kez çizilmesi. Hareket azaltılmışsa çizgiler baştan tam görünür. Sondaki kural: simge,
+ * bağlantısının üstüne gelinince ya da klavyeyle odaklanınca beyaz ve kalın çizilir.
  */
 const STIL = `
 .ta{--ta-kara:#0f454d;--ta-kenar:rgb(255 255 255/.16);--ta-simge:#efe3cd;--ta-kalinlik:1.3;--ta-rota:#f29a55;--ta-zemin:#0a3239}
@@ -68,10 +68,12 @@ const STIL = `
 }
 @keyframes ta-ciz{to{stroke-dashoffset:0}}
 ${simgeler
-  .filter((simge) => simge.yer)
   .map((simge) => `.ta-alan:has(a[data-simge="${simge.id}"]:is(:hover,:focus-visible)) g[data-simge="${simge.id}"]`)
   .join(",")}{--ta-simge:#fff;--ta-kalinlik:2}
 `;
+
+/** Bağlantı kutusunun yarısı (en az 22 px), CSS'te: kutu haritanın kenarına bundan fazla yaklaşmaz. */
+const yari = (yuzde: number) => `max(1.375rem, ${(yuzde / 2).toFixed(2)}%)`;
 
 type Props = {
   /** Telefonda: birkaç büyük simge, arama şeridi yok. */
@@ -92,22 +94,19 @@ export function TurkiyeArkaPlani({ telefon = false, className = "" }: Props) {
   });
   // Simgelerin üstündeki bağlantılar: konum ve boy haritanın görünen kısmına göre yüzde, harita ne kadar büyürse
   // bağlantı da o kadar. Dokunmatik ekranda parmakla kolay basılsın diye en az 44 px.
-  const baglantilar = gorunenler.flatMap((simge) => {
-    if (!simge.yer) return [];
+  const baglantilar = gorunenler.map((simge) => {
     const yer = yerBul.get(simge.yer);
     if (!yer) throw new Error(`Ana sayfa haritası: "${simge.id}" simgesinin yer sayfası yok (${simge.yer}), yerler.ts'e bak.`);
     const [x, y] = project(simge.konum[0], simge.konum[1]);
     const ortaX = ((x - GORUNUM.x) / GORUNUM.w) * 100;
-    return [
-      {
-        simge,
-        yer,
-        ortaX,
-        ortaY: ((y - boy / 2 - GORUNUM.y) / GORUNUM.h) * 100,
-        genislik: (boy / GORUNUM.w) * 100,
-        yukseklik: (boy / GORUNUM.h) * 100,
-      },
-    ];
+    return {
+      simge,
+      yer,
+      ortaX,
+      ortaY: ((y - boy / 2 - GORUNUM.y) / GORUNUM.h) * 100,
+      genislik: (boy / GORUNUM.w) * 100,
+      yukseklik: (boy / GORUNUM.h) * 100,
+    };
   });
 
   return (
@@ -200,37 +199,36 @@ export function TurkiyeArkaPlani({ telefon = false, className = "" }: Props) {
             );
           })}
         </svg>
-        {baglantilar.length > 0 && (
-          <nav aria-label="Haritadaki yerler">
-            <ul>
-              {baglantilar.map(({ simge, yer, ortaX, ortaY, genislik, yukseklik }) => (
-                <li key={simge.id}>
-                  <Link
-                    href={`/yerler/${yer.slug}/`}
-                    data-simge={simge.id}
-                    style={{
-                      left: `${ortaX.toFixed(2)}%`,
-                      top: `${ortaY.toFixed(2)}%`,
-                      width: `max(2.75rem, ${genislik.toFixed(2)}%)`,
-                      height: `max(2.75rem, ${yukseklik.toFixed(2)}%)`,
-                    }}
-                    className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        <nav aria-label="Haritadaki yerler">
+          <ul>
+            {baglantilar.map(({ simge, yer, ortaX, ortaY, genislik, yukseklik }) => (
+              <li key={simge.id}>
+                <Link
+                  href={`/yerler/${yer.slug}/`}
+                  data-simge={simge.id}
+                  style={{
+                    // Kenardaki simgede (telefonda İshak Paşa) 44 px'lik kutu haritadan taşmasın: kutu içeri itilir.
+                    left: `clamp(${yari(genislik)}, ${ortaX.toFixed(2)}%, calc(100% - ${yari(genislik)}))`,
+                    top: `clamp(${yari(yukseklik)}, ${ortaY.toFixed(2)}%, calc(100% - ${yari(yukseklik)}))`,
+                    width: `max(2.75rem, ${genislik.toFixed(2)}%)`,
+                    height: `max(2.75rem, ${yukseklik.toFixed(2)}%)`,
+                  }}
+                  className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  {/* Yerin adı: hep okunur (bağlantının adı), gözle yalnızca üstüne gelince ya da odaklanınca görünür.
+                      Haritanın kenarındaki simgelerde ekrandan taşmasın diye simgenin kenarına yaslanır. */}
+                  <span
+                    className={`pointer-events-none absolute whitespace-nowrap rounded-md bg-[#0a3239] px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
+                      simge.etiketUstte ? "bottom-full mb-1" : "top-full mt-1"
+                    } ${ortaX < 12 ? "left-0" : ortaX > 88 ? "right-0" : "left-1/2 -translate-x-1/2"}`}
                   >
-                    {/* Yerin adı: hep okunur (bağlantının adı), gözle yalnızca üstüne gelince ya da odaklanınca görünür.
-                        Haritanın kenarındaki simgelerde ekrandan taşmasın diye simgenin kenarına yaslanır. */}
-                    <span
-                      className={`pointer-events-none absolute whitespace-nowrap rounded-md bg-[#0a3239] px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
-                        simge.etiketUstte ? "bottom-full mb-1" : "top-full mt-1"
-                      } ${ortaX < 12 ? "left-0" : ortaX > 88 ? "right-0" : "left-1/2 -translate-x-1/2"}`}
-                    >
-                      {yer.ad}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+                    {yer.ad}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </div>
   );
