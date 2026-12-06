@@ -4,6 +4,7 @@ import { donemBul, donemler, type Donem } from "@/data/donemler";
 import { rotalar, temaAdlari, type Rota, type Tema } from "@/data/rotalar";
 import { turlar, ulasimAdlari, type Tur, type Ulasim } from "@/data/turlar";
 import { uzaklik, yerBul, yerinTurlari, yerler } from "@/data/yerler";
+import { bugunuBul } from "@/lib/bugun";
 
 /** Haritada neyin seçili olduğu: bütün Türkiye, bir bölge ya da bir il. */
 export type Secim = { tur: "turkiye" } | { tur: "bolge"; bolge: BolgeId } | { tur: "il"; kod: number };
@@ -74,10 +75,7 @@ export const BOS_FILTRELER: Filtreler = {
 };
 
 /** Kullanıcının bugünkü tarihi (YYYY-AA-GG, kendi saat diliminde). Geçmiş ay ve dönemleri ayırmak için. */
-export function bugunuBul(): string {
-  const simdi = new Date();
-  return `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, "0")}-${String(simdi.getDate()).padStart(2, "0")}`;
-}
+export { bugunuBul };
 
 const ayAdi = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" });
 const gunAyKisa = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });

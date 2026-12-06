@@ -42,9 +42,34 @@ Tahmin tutarları `TAHMINLER` tablosunda, kaynak ve güven düzeyiyle. Güveni "
 
 Bazı acentalar aynı programı satıyor. Aynı tur kodu ya da birebir aynı kalkış noktaları ve saatleri görülünce ilanlara aynı `ortakProgram` anahtarı verilir. Şu an Kapadokya'da iki, Doğu Ekspresi'nde bir, GAP'ta bir ortak program var (anahtarlar bölge dosyalarında). Kamuya açık belgelerde ve sitede acenta adları "aynı programı satıyor" diye yan yana yazılmaz; site yalnızca "bu tur N acentada" der.
 
+## Eskimiş ilan kuralı
+
+`src/lib/tipler/ilan-gorunurlugu.ts` bir ilanın sitede nasıl görüneceğini söyler (`ilanGorunurlugu`, `gorunenIlanlar`):
+
+- Kaldırılan ya da bütün kalkışları geçmiş ilan gizlenir.
+- Son kontrolü 14 günü geçen ilan "bilgi eski olabilir" etiketiyle gösterilir.
+- Son kontrolü 30 günü geçen ilan gizlenir.
+
+## Yeniden kontrol düzeni
+
+- Kim: Veri ekibi (Claude). Emre'nin zamanı gerekmez.
+- Ne sıklıkla: her ilan 14 günde bir. Açılıştan sonra yük bölünür: her hafta ilanların yarısı (yaklaşık 20 ilan).
+- Nasıl: acenta sayfası WebFetch ile okunur; fiyat, tarih, dahil olanlar, duraklar ve `gunler` karşılaştırılır, `sonKontrol` o gün yapılır. WebFetch'in açamadığı siteler ve ayda bir Bakanlık sorgusu Emre'nin Chrome'u (Claude in Chrome) üzerinden yapılır.
+- Bağlantılar: `.github/workflows/veri-baglantilari.yml` her pazartesi `scripts/veri/baglantilari-dene.mjs` ile acenta ve ilan bağlantılarını dener; kırmızıysa o hafta ilk iş kırık bağlantı düzeltilir ya da ilan kaldırılır.
+
 ## Bakım
 
 - Son kontrolü 14 günü geçen ilan, denetim betiğinde uyarı verir; yeniden bakılır ya da kaldırılır.
 - Bakanlık sorgusu ayda bir yenilenir.
 - Her yıl 1 Ocak'ta yurt dışı çıkış harcı (`YURT_DISI_CIKIS_HARCI`) ve Müzekart ücreti Resmî Gazete / Bakanlık duyurusuna göre güncellenir.
 - "Bu tur sizin mi?" ile gelen kaldırma isteği 48 saat içinde `durum: "kaldirildi"` yapılır.
+
+## Gerçek veri açılışı (Emre onay verince)
+
+Harita ve Turlar ekibiyle aynı gün, üç bölge birlikte açılır. Açılıştan önceki 48 saat içinde:
+
+1. Bakanlık sorgusu bütün acentalar için yenilenir; `GEÇERLİ` olmayan acentanın ilanları `kaldirildi` yapılır, `SORGU` tarihi güncellenir.
+2. Her ilan acentanın sayfasında yeniden açılır: fiyat, tarihler, dahil olanlar, duraklar ve `gunler`. Geçmiş kalkışlar silinir, satışı kapanan ilan `kaldirildi` olur, `sonKontrol` o gün yapılır.
+3. `node scripts/veri/dogrula.mjs` uyarısız geçmeli (son kontrol ve Bakanlık sorgusu uyarısı dahil).
+4. Kalkışı kalmayan rota için Harita ve Turlar'a haber verilir (sayfada "İlk tarihler … açılıyor" kartı).
+5. Veri PR'ı Denetim'e gider; siteye bağlayan PR ile aynı toplu onayda birleşir.

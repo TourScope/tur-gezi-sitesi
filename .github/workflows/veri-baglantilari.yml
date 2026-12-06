@@ -1,0 +1,22 @@
+# Gerçek tur verisindeki acenta ve ilan bağlantılarını haftada bir dener (scripts/veri/baglantilari-dene.mjs).
+# Kırık bağlantı varsa iş kırmızı görünür; Veri ekibi ilanı düzeltir ya da kaldırır.
+name: Veri bağlantılarını dene
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Pazartesi 08:00 İstanbul
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    name: Bağlantıları dene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/veri/baglantilari-dene.mjs
