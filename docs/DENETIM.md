@@ -18,6 +18,8 @@ Statik çıktı (`out/`) yerel sunucuda Playwright ile açılır.
 - [ ] Dış sunucuya istek yok (yazı tipi, betik, harita, ölçüm).
 - [ ] Yatay taşma yok.
 - [ ] Değişen akış klavyeyle de yapılabiliyor (Tab sırası, Enter, Esc).
+- [ ] Fareyle de denenir: görünen ve tıklanır gibi duran her öğenin (simge, harita etiketi, kart) üstüne fare tek tek götürülür. Her biri bir tepki veriyor (imleç, parlama, ad etiketi) ve tıklayınca doğru yere gidiyor. Bağlantı listesini saymak yetmez; Playwright'ta öğenin birkaç noktasında `document.elementFromPoint` ile üstteki öğe kontrol edilir (sayfa `behavior: "instant"` ile kaydırılarak).
+- [ ] Aynı görünen öğelerden bazıları bilerek tepkisiz bırakıldıysa (ör. sayfası olmayan yer), bu PR'da ve onay kartında açıkça yazılır; ziyaretçiye bozuk gibi görünüp görünmeyeceği tartışılır.
 
 ## Erişilebilirlik ve hız
 
@@ -41,4 +43,4 @@ Statik çıktı (`out/`) yerel sunucuda Playwright ile açılır.
 
 ## Eklemeden sonra
 
-- [ ] Canlı sitede (https://tourscope.github.io/tur-gezi-sitesi/) değişen sayfa açılıp kontrol edilir.
+- [ ] Canlı sitede (https://tourscope.github.io/tur-gezi-sitesi/) değişen sayfa açılıp kontrol edilir: sayfaların açılması yetmez, değişen etkileşim (fare, tıklama, pencere) canlıda da bir kez denenir.
