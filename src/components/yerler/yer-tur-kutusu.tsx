@@ -31,7 +31,7 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
           <p className="mt-1 text-sm text-ink-soft">En uygun fiyatlı {enUygunlar.length} tur</p>
           <ul className="mt-3 divide-y divide-line">
             {enUygunlar.map((tur) => (
-              <li key={tur.id} className="py-3">
+              <li key={tur.id} className="group relative py-3">
                 <p className="text-lg font-bold leading-tight text-ink">
                   {tur.herSeyDahil > tur.fiyat && (
                     <>
@@ -49,7 +49,13 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
                   <p className="text-xs leading-4 text-ink-soft">Acentanın fiyatı, her şey dahil</p>
                 )}
                 <p className="mt-0.5 text-sm text-ink">
-                  {tur.gece} gece · {rotaBul.get(tur.rota)?.ad}
+                  {/* Satırın tamamı turun kendi sayfasını açar. */}
+                  <Link
+                    href={`/turlar/${tur.id}/`}
+                    className="after:absolute after:inset-0 after:rounded-lg group-hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
+                  >
+                    {tur.gece} gece · {rotaBul.get(tur.rota)?.ad}
+                  </Link>
                 </p>
                 <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">{tur.acenta}</p>
               </li>
