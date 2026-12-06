@@ -20,10 +20,12 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
 
 1. **Tasarım şeridi:** “örnek veri” uyarısı. Yayından önce kalkacak.
 2. **Üst menü:** logo, Turlar, Gezilecek yerler, Gezgin notları, Nasıl çalışır, Acentalar için. Telefonda “Menü” düğmesi.
-3. **Karşılama (Zillow'un ana sayfası gibi):** tam genişlikte gün batımı Kapadokya resmi (kodla çizildi), büyük başlık ve tek bir büyük arama çubuğu (“Nereye gitmek istersin?”).
+3. **Karşılama (Zillow'un ana sayfası gibi):** koyu yeşil zeminde Türkiye silueti (zeminden bir ton açık) ve üstünde gerçek konumlarında 14 tarihi simge (Truva, Ayasofya, Efes, Pamukkale, Aspendos, Mevlana, Safranbolu, Kapadokya, Nemrut, Göbeklitepe, Sümela, Mardin, Ani, İshak Paşa); hepsi kodla çizildi, fotoğraf ya da başkasının çizimi yok. Popüler rotalar ince kesik turuncu çizgi, açılışta bir kez çizilir (hareket azaltılmışsa durağan). Emre görünüşü onayladı (5 Aralık 2026). Büyük başlık ve tek bir büyük arama çubuğu (“Nereye gitmek istersin?”).
+   - 1280 px ve üstünde başlık tek satır ve ortada; arama kutusu, çipler ve bağlantı haritanın simgesiz orta şeridinde, altlarındaki çizgiler yumuşak bir maskeyle silinir. 1024 px ve altında harita aramanın altında; telefonda en fazla 6 simge.
+   - Simgeler şimdilik süs (ad yok, ekran okuyucudan gizli); sonra her simge kendi yer sayfasına bağlanacak.
    - Yazdıkça il, bölge, rota ve gezilecek yer önerilir. Seçince Turlar sayfası o seçimle açılır (sayfası olan bir gezilecek yer seçilirse o yere uğrayan turlarla, `?yer=<slug>`; sayfası olmayan bir durak seçilirse bulunduğu ille).
-   - Altında “Ya da bütün turları haritada gör” bağlantısı.
-   - Harita ana sayfada değil, Turlar sayfasında.
+   - Aramanın altında hazır çipler (Bayramda, Kısa turlar, 10.000 TL altı, Trenle) ve “Ya da bütün turları haritada gör” bağlantısı.
+   - Etkileşimli büyük harita ana sayfada değil, Turlar sayfasında.
 4. **Güven şeridi:** satış yapmıyoruz, belgesi görünen acentalar, her şey dahil fiyat, son kontrol tarihi.
 5. **Popüler rotalar:** her kartta rotanın yakından haritası, tur sayısı, gece sayısı, sezon ve en düşük her şey dahil tahmini fiyat. Telefonda yana kayar.
 6. **Örnek karşılaştırma:** aynı rota, farklı acentalar. Başlangıç fiyatı, fiyata dahil olanlar ve her şey dahil tahmini fiyat yan yana.
