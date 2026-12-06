@@ -452,7 +452,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
             <span className="sr-only">: il seçimini kaldır</span>
           </button>
         ) : (
-          <p className="rounded-full bg-ink/80 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur">
+          <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink-soft shadow-md">
             <span className="hidden sm:inline">Bir ile tıkla, harita oraya yakınlaşsın</span>
             <span className="sm:hidden">Bir ile dokun, yakınlaşsın</span>
           </p>
