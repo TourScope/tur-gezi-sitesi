@@ -193,8 +193,8 @@ export default function NasilCalisirSayfasi() {
           Bir bilgi yanlış mı?
         </h2>
         <p className="mt-2 leading-relaxed text-white/85">
-          Fiyat, tarih ya da fiyata dahil olanlar acentanın sitesindekinden farklıysa bize yazın; kontrol edip ilanı
-          düzeltiriz.
+          Fiyat, tarih ya da fiyata dahil olanlar acentanın sitesindekinden farklıysa bize yazın. Bildirimleri en geç 3 iş günü
+          içinde inceleriz; bilgiyi doğrulayamazsak ilanı düzeltilene kadar yayından kaldırırız.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
