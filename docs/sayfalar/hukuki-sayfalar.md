@@ -43,9 +43,9 @@ Bilinen gerçekler:
 
 Bilinen gerçekler (sitenin kendi kuralları):
 
-1. **Site tur satmaz.** Rezervasyon ve ödeme alınmaz; "Acentada incele" ziyaretçiyi acentanın kendi sitesine gönderir. Satın alma, iptal ve iade acenta ile ziyaretçi arasındadır.
+1. **Site tur satmaz.** Rezervasyon ve ödeme alınmaz; "İncele" ya da "Acentanın sayfasına git" düğmesi ziyaretçiyi acentanın kendi sitesine gönderir. Satın alma, iptal ve iade acenta ile ziyaretçi arasındadır.
 2. **Bilgi doğruluğu:** her ilanda son kontrol tarihi yazar; fiyatlar ve tarihler değişebilir, ziyaretçi acentadan teyit eder. "Her şey dahil" fiyat bir tahmindir.
-3. **Acenta doğrulaması:** "Belgesi Bakanlık kaydında doğrulandı (tarih)" ifadesinin anlamı.
+3. **Acenta doğrulaması:** "Belgesi Bakanlık kaydında doğrulandı (tarih)" ifadesinin anlamı. Örnek veri döneminde doğrulama henüz yapılmadığı için bu madde "planlanan" diye işaretli durur.
 4. **Reklam:** ücretli ilanlar her zaman "Reklam" etiketi taşır (bugün ücretli ilan yok).
 5. **İçerik:** tur özetleri bizim cümlelerimizdir; acentaların metin ve fotoğrafları kopyalanmaz. Bir acenta ilanını düzeltmek ya da kaldırmak isterse İletişim üzerinden yazar.
 6. **Harita verisi:** il sınırları Natural Earth, yer adları OpenStreetMap katkıda bulunanlar (ODbL).
