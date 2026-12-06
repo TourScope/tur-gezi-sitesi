@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import type { MenuOgesi } from "@/lib/site";
 
-/** Telefonda üst menü: düğmeye basınca açılır, bir bağlantıya basınca kapanır. */
+/** Telefonda ve tablette üst menü: düğmeye basınca açılır, bir bağlantıya basınca kapanır. */
 export function MobilMenu({ ogeler }: { ogeler: readonly MenuOgesi[] }) {
   const [acik, setAcik] = useState(false);
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative lg:hidden">
       <button
         type="button"
         aria-expanded={acik}
