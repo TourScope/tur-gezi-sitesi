@@ -38,7 +38,7 @@ export default async function TurSayfasi({ params }: PageProps<"/turlar/[tur]">)
     <TurIcerigi
       tur={tur}
       rota={rota}
-      // Statik site: "bugün" sayfanın hazırlandığı gün.
+      // Statik site her gece yeniden hazırlanır: "bugün" önce sitenin hazırlandığı gün, tarayıcıda ziyaretçinin bugünü.
       bugun={bugunuBul()}
       geri={
         <nav aria-label="Yol gösterici" className="text-sm">

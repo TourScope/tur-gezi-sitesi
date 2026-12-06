@@ -1,12 +1,16 @@
 # Siteyi kontrol eder ve GitHub Pages'te yayınlar.
 # - Her inceleme isteğinde (pull request): denetim (lint) ve derleme (build) çalışır, hata varsa kırmızı görünür.
 # - Ana dala (main) her eklemede: aynı kontroller, ardından site https://tourscope.github.io/tur-gezi-sitesi/ adresinde güncellenir.
+# - Her gece (Türkiye saatiyle 03.00): değişiklik olmasa da site yeniden hazırlanır. Sayfalardaki "bugün"e bağlı
+#   bilgiler (sıradaki kalkışlar, bitmiş tatiller, ilanların eskiliği) en fazla bir gün geride kalsın diye.
 name: Kontrol et ve yayınla
 
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:

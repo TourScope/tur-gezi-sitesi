@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from "react";
 import { AsagiIkonu, CarpiIkonu, KalkanIkonu, TikIkonu } from "@/components/ikonlar";
 import { AcentaDugmesi } from "@/components/tur-sayfasi/acenta-dugmesi";
 import { AcilirBolum } from "@/components/tur-sayfasi/acilir-bolum";
+import { SiradakiKalkislar, SonKontrolTarihi, type KalkisSatiri } from "@/components/tur-sayfasi/guncel-tarihler";
 import { RotaHaritasi } from "@/components/tur-sayfasi/rota-haritasi";
 import { KaydetDugmesi } from "@/components/turlar/kaydet-dugmesi";
 import { HerSeyDahilFiyat, ReklamEtiketi, yanlisBilgiAdresi, YanlisBilgiBaglantisi } from "@/components/turlar/tur-karti";
@@ -18,12 +19,6 @@ const gunAdi = new Intl.DateTimeFormat("tr-TR", { weekday: "long", timeZone: "UT
 const tarihNesnesi = (tarih: string) => new Date(`${tarih}T12:00:00Z`);
 const tarihYaz = (tarih: string) => uzunTarih.format(tarihNesnesi(tarih));
 
-function gunOnce(tarih: string, gun: number): string {
-  const d = tarihNesnesi(tarih);
-  d.setUTCDate(d.getUTCDate() - gun);
-  return d.toISOString().slice(0, 10);
-}
-
 /** Durak numarası: haritadaki numarayla aynı. */
 function Numara({ sira }: { sira: number }) {
   return (
@@ -36,7 +31,10 @@ function Numara({ sira }: { sira: number }) {
 type Props = {
   tur: Tur;
   rota: Rota;
-  /** Kalkışların ve son kontrolün hesaplandığı gün (YYYY-AA-GG): sayfada sitenin hazırlandığı gün, pencerede bugün. */
+  /**
+   * Kalkışların ve son kontrolün hesaplandığı gün (YYYY-AA-GG): sayfada sitenin hazırlandığı gün (tarayıcıda hemen
+   * ziyaretçinin bugününe geçilir), pencerede bugün.
+   */
   bugun: string;
   /** Üst satırın solu: sayfada "‹ Turlar’a dön" bağlantısı, pencerede pencereyi kapatan düğme. */
   geri: ReactNode;
@@ -58,12 +56,17 @@ type Props = {
  * tek dış düğme acentanın sayfasına gider.
  */
 export function TurIcerigi({ tur, rota, bugun, geri, sag, pencerede = false, baslikRef }: Props) {
-  // Örnek veride son kontrol "kaç gün önce" diye tutuluyor.
   const kayit = acentaKaydi(tur.acenta);
   const duraklar = turunDuraklari(tur);
   const tahmini = tahminiFiyatMi(tur);
   const kalemler = eklenenKalemler(tur);
-  const gelecekKalkislar = tur.tarihler.filter((tarih) => tarih >= bugun);
+  // Bütün kalkışlar hazırlanır; geçmiş olanlar tarayıcıda ziyaretçinin bugününe göre düşer (site gece hazırlanıyor).
+  const kalkislar: KalkisSatiri[] = tur.tarihler.map((tarih) => ({
+    tarih,
+    yazi: tarihYaz(tarih),
+    gun: gunAdi.format(tarihNesnesi(tarih)),
+    donemler: tarihinDonemleri(tarih),
+  }));
   const ayniRota = ayniRotadakiTurlar(tur);
   const haritaBasligi = `${rota.ad} rotası: ${duraklar.map((durak, i) => `${i + 1} ${durak.ad}`).join(", ")}`;
 
@@ -152,8 +155,8 @@ export function TurIcerigi({ tur, rota, bugun, geri, sag, pencerede = false, bas
               tur={tur}
               tahmini={tahmini}
               kalemler={kalemler}
-              kalkislar={gelecekKalkislar}
-              sonKontrol={gunOnce(bugun, tur.sonKontrol)}
+              kalkislar={kalkislar}
+              bugun={bugun}
               altSeritVar={!pencerede}
             />
           </aside>
@@ -228,14 +231,14 @@ function FiyatKutusu({
   tahmini,
   kalemler,
   kalkislar,
-  sonKontrol,
+  bugun,
   altSeritVar,
 }: {
   tur: Tur;
   tahmini: boolean;
   kalemler: ReturnType<typeof eklenenKalemler>;
-  kalkislar: string[];
-  sonKontrol: string;
+  kalkislar: KalkisSatiri[];
+  bugun: string;
   /** Telefonda acentaya git düğmesi alttaki sabit şeritte; şerit yoksa (pencerede) düğme hep kutuda. */
   altSeritVar: boolean;
 }) {
@@ -309,27 +312,7 @@ function FiyatKutusu({
       </details>
 
       <h3 className="mt-5 text-sm font-semibold text-ink">Sıradaki kalkışlar</h3>
-      {kalkislar.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-soft">Şu an yayında kalkış tarihi yok.</p>
-      ) : (
-        <ul className="mt-2 space-y-1.5 text-sm text-ink">
-          {kalkislar.map((tarih) => {
-            const donemler = tarihinDonemleri(tarih);
-            return (
-              <li key={tarih} className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span>
-                  {tarihYaz(tarih)} <span className="text-ink-soft">{gunAdi.format(tarihNesnesi(tarih))}</span>
-                </span>
-                {donemler.length > 0 && (
-                  <span className="rounded-full bg-accent-soft px-2 text-xs font-semibold leading-5 text-ink">
-                    {donemler.join(", ")}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <SiradakiKalkislar satirlar={kalkislar} hazirlanmaGunu={bugun} />
       <p className="mt-2 text-sm text-ink-soft">
         {tur.kalkis} kalkışlı · {ulasimAdlari[tur.ulasim]}
       </p>
@@ -346,7 +329,10 @@ function FiyatKutusu({
 
       {/* Fiyat ve tarih değişebilir: son kontrol, teyit notu ve "satış yok" fiyatın yanında durur (docs/DENETIM.md). */}
       <ul className="mt-4 space-y-1 text-xs leading-5 text-ink-soft">
-        <li>Son kontrol: {tarihYaz(sonKontrol)}. Fiyatı ve tarihleri acentadan teyit et.</li>
+        <li>
+          Son kontrol: <SonKontrolTarihi gunOnce={tur.sonKontrol} hazirlanmaGunu={bugun} />. Fiyatı ve tarihleri acentadan
+          teyit et.
+        </li>
         <li>Bu sitede satış yapılmaz; rezervasyon ve ödeme acentanın sitesinde.</li>
       </ul>
 
