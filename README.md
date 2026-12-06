@@ -66,16 +66,16 @@ Depo herkese açık: koda asla şifre, API anahtarı ya da kişisel bilgi yazıl
 
 Büyük harita Turlar sayfasında (`/turlar`), Zillow'daki düzende: üstte arama ve filtreler, solda harita, sağda tur kartları. Geniş ekranda sayfa kaymaz, sadece liste kendi içinde kayar. Ana sayfada harita yok; oradaki büyük arama çubuğu bu sayfaya götürür (`/turlar/?nereye=Nevşehir` gibi).
 
-- 7 bölge renkli, il sınırları belli. Bir ile tıklayınca harita oraya yakınlaşır, o ilin ilçe ve kasaba adları çıkar, liste o ilde durağı olan turlara iner. `Esc` önce seçili rotayı, sonra seçimi kaldırır.
-- Rotalar haritada çizgi, en düşük fiyatları etiket. Etikete tıklayınca liste o rotanın turlarına iner; bir kartın üstüne gelince rotası haritada öne çıkar, karta tıklayınca harita rotaya yakınlaşır.
+- İl ve bölge sınırları belli. Bir ile tıklayınca harita oraya yakınlaşır, o ilin ilçe ve kasaba adları çıkar, liste o ilde durağı olan turlara iner; seçili il ya da bölgenin çevresinde koyu çizgi durur, dışı hafifçe koyulaşır. `Esc` önce seçili rotayı, sonra seçimi kaldırır.
+- Rotalar haritada yeşil çizgi (kalkış durağı içi dolu), en düşük fiyatları beyaz etiket. Etikete tıklayınca liste o rotanın turlarına iner; bir kartın üstüne gelince rotası haritada öne çıkar, karta tıklayınca harita rotaya yakınlaşır.
 - Arama, filtreler ve sıralama adrese yazılır; adres paylaşılınca aynı görünüm açılır.
 - Telefonda liste ile harita arasında alttaki düğmeyle geçilir. Harita ancak açılınca yüklenir.
 
 Ayrıntılar:
 
 - **Kod:** `src/components/harita/tur-haritasi.tsx` (harita, il ve ilçe adları, fiyat etiketleri), `src/components/turlar/tur-aramasi.tsx` (sayfa düzeni, filtreler, liste), `src/lib/tur-aramasi.ts` (süzme, sıralama, arama önerileri, adres), `src/lib/harita-stili.ts` (renkler ve katmanlar), `src/lib/harita-verisi.ts` (il sınırları, il adlarının yeri, yer adlarının yüklenmesi).
-- **Bölgeler ve iller:** `src/data/iller.ts`. Bir ilin bölgesini ya da bir bölgenin rengini buradan değiştirmek yeter; renkler ve bölge sınırları kendiliğinden uyar. Rotalardaki her durağın ve her gezilecek yerin hangi ilde olduğu da yazılı (`il`); yanlış yazılan il adı derlemede hata verir.
-- **Sadece Türkiye çizilir:** dışarıdan altlık harita (yollar, deniz, komşu ülkeler) çekilmez. Harita her şeyi sitenin kendi dosyalarından alır: bir harita hizmetine bağlı değil, anahtar ya da ücret gerekmez, o hizmet kapanınca bozulmaz.
+- **Bölgeler ve iller:** `src/data/iller.ts`. Bir ilin bölgesini buradan değiştirmek yeter; bölge sınırları kendiliğinden uyar. Rotalardaki her durağın ve her gezilecek yerin hangi ilde olduğu da yazılı (`il`); yanlış yazılan il adı derlemede hata verir.
+- **Dışarıdan altlık harita çekilmez:** deniz, komşu ülkeler, Türkiye ve iller sitenin kendi dosyalarından çizilir. Bir harita hizmetine bağlı değil, anahtar ya da ücret gerekmez, o hizmet kapanınca bozulmaz. Görünüm sade: deniz ve komşu ülkeler yalnızca çerçeve (ülke adı yazılmaz), Türkiye beyaz, renk yalnızca rotalarda ve fiyat etiketlerinde. Renkler `src/lib/harita-stili.ts` dosyasında; Turlar, Gezilecek yerler ve tur sayfasındaki haritalar aynı stili kullanır.
 - **Harita kütüphanesi:** [MapLibre GL JS](https://maplibre.org) (açık kaynak, ücretsiz). Arka planda çalışan parçası (`public/harita/maplibre-gl-worker.js`) her `npm run dev` ve `npm run build` sırasında `scripts/harita-iscisi.mjs` ile kendiliğinden kopyalanır, depoya eklenmez.
 - **İl adlarının yeri:** her ilin en büyük parçasında kenarlardan en uzak nokta, [polylabel](https://github.com/mapbox/polylabel) ile (ISC lisansı) sayfa açılırken hesaplanır. Yazılar birbirinin üstüne binmesin diye sığmayanlar o yakınlıkta gizlenir.
 - **Şehir, ilçe ve kasaba adları:** [OpenStreetMap](https://www.openstreetmap.org) verisi, Geofabrik'in Türkiye “places” dosyasından (`gis_osm_places_free_1`). 82 şehir (81 il merkezi ve Gebze) ile 928 ilçe merkezi ve kasaba, nüfuslarıyla `public/harita/yerlesimler.json` dosyasında (40 KB); köy ve mahalleler alınmadı. Dosya şu komutla yeniden üretilir (`.shp` dosyasının yanında aynı adlı `.dbf` dosyası da olmalı):
@@ -85,6 +85,12 @@ Ayrıntılar:
   ```
 
   OpenStreetMap verisi [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) lisanslı. Bu yüzden haritanın köşesindeki “© OpenStreetMap katkıda bulunanlar” yazısı ve bağlantısı kalmalı; `yerlesimler.json` da ODbL altında kalır, değiştirilip paylaşılırsa aynı lisansla paylaşılır (ön değerlendirme, avukat görüşü değil).
+- **Komşu ülkeler:** Natural Earth 1:10m ülke sınırlarının Türkiye görüşü (`ne_10m_admin_0_countries_tur`, kamu malı), `public/harita/komsular.json` (82 KB). Türkiye'ye değen sınırlar il dosyasındakiyle birebir aynı noktalardan geçer (yakınlaşınca arada boşluk olmaz); Kıbrıs adası tek parça, içinde sınır çizgisi yok. Dosya şu komutla yeniden üretilir (mapshaper'ı npx ile çalıştırır):
+
+  ```bash
+  node scripts/komsulari-cikar.mjs <klasör>/ne_10m_admin_0_countries_tur.geojson
+  ```
+
 - **İl sınırları:** [Natural Earth](https://www.naturalearthdata.com) 1:10m il sınırları (kamu malı), `public/harita/iller.topo.json` (78 KB). Ülke ve il ölçeğinde yeterli; en çok yakınlaşınca kıyılar biraz köşeli görünür. Dosya [mapshaper](https://mapshaper.org) ile şu komutla üretildi:
 
   ```bash

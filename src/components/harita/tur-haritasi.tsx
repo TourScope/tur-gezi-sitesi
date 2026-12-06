@@ -14,6 +14,8 @@ import { tl } from "@/lib/bicim";
 import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
+  KOMSU_KUTUSU,
+  komsulariYukle,
   rotaKutulari,
   secimSiniri,
   TURKIYE_KUTUSU,
@@ -55,6 +57,16 @@ type Props = {
 /** Yakınlaşırken haritanın kenarında bırakılan boşluk (piksel). */
 const kenarPayi = (kap: HTMLElement) => Math.round(Math.min(64, Math.max(20, kap.clientWidth * 0.06)));
 
+/**
+ * Bütün Türkiye görünürken (ilk açılışta ve seçim kalkınca) kenar payları: Türkiye olabildiğince büyük,
+ * üstte düğmelere 60 px, altta telefondaki "Listeyi gör" düğmesine yer kalır. Telefonda yanlarda küçük pay,
+ * Türkiye ekranı enine doldurur.
+ */
+const turkiyePayi = (kap: HTMLElement) => {
+  const yan = kap.clientWidth < 640 ? 10 : kenarPayi(kap);
+  return { top: Math.max(60, yan), bottom: Math.max(72, yan), left: yan, right: yan };
+};
+
 const ilinRotaSayisi = (ad: string) => rotalar.filter((rota) => rota.duraklar.some((durak) => durak.il === ad)).length;
 
 /** Haritada bir ilin üstüne gelince çıkan kısa bilgi. */
@@ -83,11 +95,15 @@ type Etiket = {
 };
 
 const IL_ETIKETI_SINIFI =
-  "tg-harita-yazi absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-ink/70";
+  "tg-harita-yazi absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-ink/50";
 const NOKTALI_ETIKET_SINIFI =
   "tg-harita-yazi absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap text-xs leading-4 text-ink";
+/** Fiyat etiketinin renkleri, gölgesi ve büyümesi globals.css'te (.tg-fiyat). */
 const FIYAT_SINIFI =
-  "tg-fiyat inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm shadow-md transition hover:z-10 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "tg-fiyat inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+/** Fiyat etiketinin düğmesi: işaretin kabının içinde (kabı MapLibre yerleştirir, düğme büyüyebilsin diye ayrı). */
+const fiyatDugmesi = (isaret: Marker) => isaret.getElement().firstElementChild as HTMLButtonElement;
 
 /**
  * İstanbul dar bir il; adı Türkiye görünümünde il sınırlarına sığmıyor. Ama en bilinen şehir ve
@@ -120,8 +136,9 @@ function noktaliEtiket(ad: string, tur: "sehir" | "ilce" | "yer"): HTMLElement {
 }
 
 /**
- * Sadece Türkiye'yi çizen harita (Zillow'daki gibi): bölgeler renkli, il sınırları belli. Bir ile tıklayınca
- * harita oraya yakınlaşır ve ilçe adları görünür. Çizgiler tur rotaları, etiketlerde rotanın en uygun her şey dahil fiyatı yazar.
+ * Türkiye haritası (Zillow'daki gibi): sakin zeminde il sınırları, çevrede denizler ve komşu ülkeler. Bir ile
+ * tıklayınca harita oraya yakınlaşır ve ilçe adları görünür. Yeşil çizgiler tur rotaları, etiketlerde rotanın en
+ * uygun her şey dahil fiyatı yazar.
  * Harita, kabı ekranda görünür olunca (telefonda "Harita" düğmesine basılınca) kurulur.
  */
 export function TurHaritasi({
@@ -288,6 +305,12 @@ export function TurHaritasi({
       h.on("touchstart", ipucuGizle);
       h.on("mousemove", (olay) => {
         if (!fareVar) return;
+        // Fiyat etiketinin üstündeyken altındaki il öne çıkmaz, ipucu çıkmaz: etiket kendi rotasını öne çıkarır.
+        if (olay.originalEvent.target instanceof Element && olay.originalEvent.target.closest(".tg-fiyat-kap")) {
+          uzerineGel(null);
+          ipucuGizle();
+          return;
+        }
         const [ilk] = h.queryRenderedFeatures(olay.point, { layers: katmanlar });
         h.getCanvas().style.cursor = ilk ? "pointer" : "";
         if (!ilk) {
@@ -326,11 +349,12 @@ export function TurHaritasi({
 
     async function kur() {
       setDurum("yukleniyor");
-      const [ml, veri, yerlesimler] = await Promise.all([
+      const [ml, veri, yerlesimler, komsular] = await Promise.all([
         import("maplibre-gl"),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
-        // İlçe adları olmasa da harita açılır.
+        // İlçe adları ya da komşu ülkeler olmasa da harita açılır.
         yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
+        komsulariYukle(`${TABAN}/harita/komsular.json`, denetleyici.signal).catch(() => null),
       ]);
       if (iptal || !kap) return;
 
@@ -340,13 +364,10 @@ export function TurHaritasi({
 
       const h = new ml.Map({
         container: kap,
-        style: haritaStiliniKur(veri),
+        style: haritaStiliniKur(veri, komsular),
         bounds: TURKIYE_KUTUSU,
-        fitBoundsOptions: { padding: kenarPayi(kap) },
-        maxBounds: [
-          [12, 20],
-          [58, 58],
-        ],
+        fitBoundsOptions: { padding: turkiyePayi(kap) },
+        maxBounds: KOMSU_KUTUSU,
         maxZoom: 11,
         dragRotate: false,
         pitchWithRotate: false,
@@ -354,7 +375,7 @@ export function TurHaritasi({
         renderWorldCopies: false,
         attributionControl: {
           customAttribution:
-            'İl sınırları: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
+            'Sınırlar: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
         },
         locale: TURKCE_METINLER,
       });
@@ -408,6 +429,8 @@ export function TurHaritasi({
 
       // Fiyat etiketleri: üstüne gelince rota öne çıkar, tıklayınca liste o rotanın turlarına iner.
       for (const rota of rotalar) {
+        const kabi = document.createElement("div");
+        kabi.className = "tg-fiyat-kap";
         const etiket = document.createElement("button");
         etiket.type = "button";
         etiket.className = FIYAT_SINIFI;
@@ -430,7 +453,8 @@ export function TurHaritasi({
         etiket.addEventListener("mouseleave", () => geriCagirmalarRef.current.onRotaVurgula(null));
         etiket.addEventListener("focus", () => geriCagirmalarRef.current.onRotaVurgula(rota.slug));
         etiket.addEventListener("blur", () => geriCagirmalarRef.current.onRotaVurgula(null));
-        const isaret = new ml.Marker({ element: etiket, anchor: "center" }).setLngLat([...rota.etiket]).addTo(h);
+        kabi.append(etiket);
+        const isaret = new ml.Marker({ element: kabi, anchor: "center" }).setLngLat([...rota.etiket]).addTo(h);
         isaretler.set(rota.slug, isaret);
       }
 
@@ -484,8 +508,7 @@ export function TurHaritasi({
 
     for (const il of iller) {
       const secili = secim.tur === "il" ? secim.kod === il.kod : secim.tur === "bolge" && il.bolge === secim.bolge;
-      const soluk = (secim.tur === "il" && !secili) || (secim.tur === "bolge" && !secili);
-      h.setFeatureState({ source: "iller", id: il.kod }, { secili: secim.tur === "il" && secili, soluk });
+      h.setFeatureState({ source: "iller", id: il.kod }, { soluk: secim.tur !== "turkiye" && !secili });
     }
     h.getSource<GeoJSONSource>("secim-siniri")?.setData(
       secim.tur === "turkiye" ? { type: "FeatureCollection", features: [] } : secimSiniri(veri, secim),
@@ -525,12 +548,12 @@ export function TurHaritasi({
       if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
       return;
     }
+    if (secim.tur === "turkiye") {
+      h.fitBounds(TURKIYE_KUTUSU, { padding: turkiyePayi(kap), duration: 900 });
+      return;
+    }
     const kutu: Kutu | undefined =
-      secim.tur === "il"
-        ? veri.ilKutulari.get(secim.kod)
-        : secim.tur === "bolge"
-          ? veri.bolgeKutulari.get(secim.bolge)
-          : TURKIYE_KUTUSU;
+      secim.tur === "il" ? veri.ilKutulari.get(secim.kod) : veri.bolgeKutulari.get(secim.bolge);
     // İl seçilince çevresi de görünsün diye kenarda daha çok pay bırakılır.
     const il = secim.tur === "il";
     h.fitBounds(kutu ?? TURKIYE_KUTUSU, {
@@ -560,7 +583,9 @@ export function TurHaritasi({
           : s.tur === "bolge"
             ? veri.bolgeKutulari.get(s.bolge)
             : TURKIYE_KUTUSU;
-    if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
+    if (!kutu) return;
+    const padding = kutu === TURKIYE_KUTUSU ? turkiyePayi(kap) : kenarPayi(kap) + 70;
+    h.fitBounds(kutu, { padding, maxZoom: 6.8, duration: 900 });
   }, [seciliRota, durum]);
 
   // Yer süzgeci değişince (kaldırılınca ya da başka bir yer gelince) harita ona göre yakınlaşır.
@@ -579,7 +604,7 @@ export function TurHaritasi({
       const kutu = yerKutusu(seciliYer);
       if (kutu) h.fitBounds(kutu, { padding: kenarPayi(kap) + 70, maxZoom: 6.8, duration: 900 });
     } else {
-      h.fitBounds(TURKIYE_KUTUSU, { padding: kenarPayi(kap), maxZoom: 7.4, duration: 900 });
+      h.fitBounds(TURKIYE_KUTUSU, { padding: turkiyePayi(kap), duration: 900 });
     }
   }, [seciliYer, durum]);
 
@@ -626,18 +651,18 @@ export function TurHaritasi({
     h.setPaintProperty("rota-durak", "circle-stroke-opacity", rotaGorunurlugu(gizliler, soluklar, 1));
 
     for (const [slug, isaret] of isaretlerRef.current) {
-      const el = isaret.getElement();
       const fiyat = fiyatlar.get(slug);
       const rota = rotalar.find((r) => r.slug === slug);
-      el.style.display = fiyat === undefined ? "none" : "";
+      isaret.getElement().style.display = fiyat === undefined ? "none" : "";
       if (fiyat === undefined || !rota) continue;
       const secili = seciliRota === slug;
-      el.firstElementChild!.textContent = `${fiyat.tahmini ? "≈ " : ""}${tl(fiyat.fiyat)}`;
-      el.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${
+      const dugme = fiyatDugmesi(isaret);
+      dugme.firstElementChild!.textContent = `${fiyat.tahmini ? "≈ " : ""}${tl(fiyat.fiyat)}`;
+      dugme.lastElementChild!.textContent = `: ${rota.ad}, en uygun her şey dahil fiyat${fiyat.tahmini ? " (tahmini)" : ""}. ${
         secili ? "Seçimi kaldır" : "Bu rotanın turlarını listele"
       }`;
-      el.classList.toggle("tg-fiyat-secili", secili);
-      el.setAttribute("aria-pressed", String(secili));
+      dugme.classList.toggle("tg-fiyat-secili", secili);
+      dugme.setAttribute("aria-pressed", String(secili));
       isaret.setOpacity(soluklar.includes(slug) && !secili ? "0.45" : "1");
     }
     yerlestirRef.current();
@@ -672,7 +697,7 @@ export function TurHaritasi({
 
   return (
     <div
-      className={`tg-tur-haritasi relative overflow-hidden bg-[#eceae3] ${className}`}
+      className={`tg-tur-haritasi relative overflow-hidden bg-[#d8e3e7] ${className}`}
       onKeyDown={(olay) => {
         if (olay.key === "Escape") secimiKaldir();
       }}
@@ -681,7 +706,7 @@ export function TurHaritasi({
       <div ref={kapRef} className="h-full w-full" role="region" aria-label="Etkileşimli Türkiye haritası" />
 
       {durum !== "hazir" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#eceae3] p-6">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#d8e3e7] p-6">
           <TurkiyeHaritasi
             baslik="Türkiye haritası üzerinde tur rotaları"
             rotalar={rotalar.map((rota) => ({ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }))}
@@ -705,7 +730,7 @@ export function TurHaritasi({
             <span className="sr-only">: seçimi kaldır</span>
           </button>
         ) : (
-          <p className="rounded-full bg-ink/80 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur">
+          <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink-soft shadow-md">
             <span className="hidden sm:inline">Bir ile tıkla, harita oraya yakınlaşsın</span>
             <span className="sm:hidden">Bir ile dokun, yakınlaşsın</span>
           </p>

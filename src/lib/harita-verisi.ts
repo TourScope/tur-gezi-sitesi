@@ -2,7 +2,7 @@ import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPoly
 import polylabel from "polylabel";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, GeometryObject, Topology } from "topojson-specification";
-import { bolgeBul, ilKoduylaBul, type BolgeId } from "@/data/iller";
+import { ilKoduylaBul, type BolgeId } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
 import { yerBul, yerler } from "@/data/yerler";
 import type { Konum } from "@/lib/cizim";
@@ -16,10 +16,19 @@ export const TURKIYE_KUTUSU: Kutu = [
   [44.81, 42.1],
 ];
 
+/**
+ * Komşu ülkelerin çizildiği alan (scripts/komsulari-cikar.mjs içindeki KUTU ile aynı). Harita bunun dışını
+ * hiç göstermez: kaydırınca ya da uzaklaşınca kara kesik kesik bitmez.
+ */
+export const KOMSU_KUTUSU: Kutu = [
+  [16.5, 22],
+  [54, 53],
+];
+
 type IlOzellikleri = { kod: number };
 type IllerTopolojisi = Topology<{ iller: GeometryCollection<IlOzellikleri> }>;
 
-export type IlOzelligi = { kod: number; ad: string; bolge: BolgeId; renk: string };
+export type IlOzelligi = { kod: number; ad: string; bolge: BolgeId };
 
 /** Haritada il adının yazılacağı yer. `yaricap`: o noktanın ilin kenarına uzaklığı (derece), yazı sığıyor mu diye. */
 export type IlEtiketi = { kod: number; ad: string; konum: [number, number]; yaricap: number };
@@ -87,7 +96,7 @@ function kutuHesapla(geometri: Polygon | MultiPolygon): Kutu {
 
 /**
  * İl sınırları dosyasını (TopoJSON) haritanın kullandığı biçime çevirir.
- * İllerin adı, bölgesi ve rengi src/data/iller.ts dosyasından eklenir.
+ * İllerin adı ve bölgesi src/data/iller.ts dosyasından eklenir.
  */
 export function topolojidenUret(topo: IllerTopolojisi): HaritaVerisi {
   const nesne = topo.objects.iller;
@@ -105,7 +114,7 @@ export function topolojidenUret(topo: IllerTopolojisi): HaritaVerisi {
     if (!il || (geometri.type !== "Polygon" && geometri.type !== "MultiPolygon")) continue;
     iller.features.push({
       type: "Feature",
-      properties: { kod: il.kod, ad: il.ad, bolge: il.bolge, renk: bolgeBul.get(il.bolge)?.renk ?? "#999999" },
+      properties: { kod: il.kod, ad: il.ad, bolge: il.bolge },
       geometry: geometri,
     });
     const kutu = kutuHesapla(geometri);
@@ -187,12 +196,13 @@ export const rotaCizgileri: FeatureCollection<LineString, { slug: string }> = {
   })),
 };
 
-export const rotaDuraklari: FeatureCollection<Point, { slug: string; ad: string }> = {
+/** Rotaların durakları. `ilk`: turun kalktığı durak (haritada içi dolu çizilir). */
+export const rotaDuraklari: FeatureCollection<Point, { slug: string; ad: string; ilk: boolean }> = {
   type: "FeatureCollection",
   features: rotalar.flatMap((rota) =>
-    rota.duraklar.map((durak) => ({
+    rota.duraklar.map((durak, sira) => ({
       type: "Feature" as const,
-      properties: { slug: rota.slug, ad: durak.ad },
+      properties: { slug: rota.slug, ad: durak.ad, ilk: sira === 0 },
       geometry: { type: "Point" as const, coordinates: [durak.konum[0], durak.konum[1]] },
     })),
   ),
@@ -244,6 +254,27 @@ export function yerKutusu(slug: string): Kutu | undefined {
     [Math.min(boylam, ...kutular.map((k) => k[0][0])), Math.min(enlem, ...kutular.map((k) => k[0][1]))],
     [Math.max(boylam, ...kutular.map((k) => k[1][0])), Math.max(enlem, ...kutular.map((k) => k[1][1]))],
   ];
+}
+
+/** Türkiye'nin çevresindeki ülkeler: yalnızca çerçeve, adları yazılmaz. */
+export type Komsular = {
+  ulkeler: FeatureCollection<Polygon | MultiPolygon>;
+  /** İki komşu ülkeyi ayıran sınırlar (kıyılar ve Türkiye sınırı hariç; Türkiye sınırı il dosyasından çizilir). */
+  sinirlar: Feature<MultiLineString>;
+};
+
+type KomsuTopolojisi = Topology<{ komsular: GeometryCollection }>;
+
+/** public/harita/komsular.json dosyasını okur (scripts/komsulari-cikar.mjs üretir). */
+export async function komsulariYukle(adres: string, signal?: AbortSignal): Promise<Komsular> {
+  const yanit = await fetch(adres, { signal });
+  if (!yanit.ok) throw new Error(`Komşu ülkeler yüklenemedi (${yanit.status})`);
+  const topo = (await yanit.json()) as KomsuTopolojisi;
+  const nesne = topo.objects.komsular;
+  return {
+    ulkeler: feature(topo, nesne) as FeatureCollection<Polygon | MultiPolygon>,
+    sinirlar: { type: "Feature", properties: {}, geometry: mesh(topo, nesne, (a, b) => a !== b) },
+  };
 }
 
 /** Haritada yazılan şehir ve ilçe adları (OpenStreetMap). `sehir`: il merkezi ya da büyükşehir. */

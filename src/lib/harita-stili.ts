@@ -1,20 +1,35 @@
+import type { FeatureCollection } from "geojson";
 import type { ExpressionSpecification, MapOptions, StyleSpecification } from "maplibre-gl";
-import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi } from "@/lib/harita-verisi";
+import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi, type Komsular } from "@/lib/harita-verisi";
 
 /**
- * Harita sadece Türkiye'yi çizer: dışarıdan harita servisi (altlık) kullanılmaz. Bütün çizim
- * public/harita/iller.topo.json içindeki il sınırlarından yapılır; il ve ilçe adları ayrı bir katmanda
+ * Dışarıdan harita servisi (altlık) kullanılmaz: deniz zemin rengi, komşu ülkeler public/harita/komsular.json,
+ * Türkiye ve iller public/harita/iller.topo.json dosyasından çizilir. İl ve ilçe adları ayrı bir katmanda
  * (tur-haritasi.tsx) sitenin yazı tipiyle yazılır.
+ *
+ * Zemin sakin, renk yalnızca veride (rota çizgisi, fiyat etiketi): Emre'nin seçtiği "Sade, denizler ve
+ * komşularla" yönü, renkler proje dosyalarındaki turla-tasarim/harita-yonleri/tarif.md'de.
  */
 
-/** Sitenin renkleri (globals.css ile aynı). */
 const RENK = {
-  zemin: "#eceae3",
-  golge: "#16202e",
+  deniz: "#d8e3e7",
+  komsu: "#e6e3db",
+  komsuSiniri: "#d6d1c4",
+  kara: "#fdfcf9",
+  ilSiniri: "#e3dfd4",
+  bolgeSiniri: "#cfc8b7",
+  ulkeSiniri: "#9a927f",
+  /** Seçili il ya da bölgenin dışı bu renkle hafifçe koyulaşır. */
+  soluk: "#16202e",
   murekkep: "#16202e",
+  /** Sitenin marka renkleri (globals.css: brand, brand-soft). */
+  marka: "#0d7666",
+  markaAcik: "#e3f1ee",
   turuncu: "#b84a17",
   beyaz: "#ffffff",
 };
+
+const bos = (): FeatureCollection => ({ type: "FeatureCollection", features: [] });
 
 /** MapLibre'nin kendi düğme ve uyarı metinleri. */
 export const TURKCE_METINLER: MapOptions["locale"] = {
@@ -33,45 +48,51 @@ export const TURKCE_METINLER: MapOptions["locale"] = {
   "Popup.Close": "Kapat",
 };
 
-/** İller, bölge renkleri, sınırlar, tur rotaları ve gezilecek yerler. */
-export function haritaStiliniKur(veri: HaritaVerisi): StyleSpecification {
+/**
+ * Deniz, komşu ülkeler, Türkiye ve iller, sınırlar, tur rotaları ve gezilecek yerler. `komsular` yüklenemezse
+ * Türkiye denizin ortasında tek başına çizilir.
+ */
+export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null): StyleSpecification {
   return {
     version: 8,
     sources: {
+      komsular: { type: "geojson", data: komsular?.ulkeler ?? bos() },
+      "komsu-sinirlari": { type: "geojson", data: komsular?.sinirlar ?? bos() },
       iller: { type: "geojson", data: veri.iller, promoteId: "kod" },
       "il-sinirlari": { type: "geojson", data: veri.ilSinirlari },
       "bolge-sinirlari": { type: "geojson", data: veri.bolgeSinirlari },
       "ulke-siniri": { type: "geojson", data: veri.ulkeSiniri },
-      "secim-siniri": { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      "secim-siniri": { type: "geojson", data: bos() },
       rotalar: { type: "geojson", data: rotaCizgileri },
       duraklar: { type: "geojson", data: rotaDuraklari },
       yerler: { type: "geojson", data: yerNoktalari },
     },
     layers: [
-      { id: "zemin", type: "background", paint: { "background-color": RENK.zemin } },
-      // Haritanın altına hafif bir gölge: Türkiye kâğıttan kesilmiş gibi zeminden ayrılır.
+      { id: "deniz", type: "background", paint: { "background-color": RENK.deniz } },
+      { id: "komsu", type: "fill", source: "komsular", paint: { "fill-color": RENK.komsu } },
       {
-        id: "golge",
-        type: "fill",
-        source: "iller",
-        paint: { "fill-color": RENK.golge, "fill-opacity": 0.07, "fill-translate": [3, 5] },
+        id: "komsu-sinir",
+        type: "line",
+        source: "komsu-sinirlari",
+        layout: { "line-join": "round" },
+        paint: { "line-color": RENK.komsuSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 1.2] },
       },
-      { id: "kara", type: "fill", source: "iller", paint: { "fill-color": RENK.beyaz } },
+      { id: "kara", type: "fill", source: "iller", paint: { "fill-color": RENK.kara } },
+      // Bölge dolgusu yok. Üstüne gelinen il marka renginin açığıyla dolar; il ya da bölge seçilince
+      // dışında kalan iller hafifçe koyulaşır, seçili yerin çevresinde koyu çizgi durur (secim-cizgi).
       {
         id: "il-dolgu",
         type: "fill",
         source: "iller",
         paint: {
-          "fill-color": ["get", "renk"],
+          "fill-color": ["case", ["boolean", ["feature-state", "uzerinde"], false], RENK.markaAcik, RENK.soluk],
           "fill-opacity": [
             "case",
             ["boolean", ["feature-state", "uzerinde"], false],
-            0.85,
-            ["boolean", ["feature-state", "secili"], false],
-            0.72,
+            1,
             ["boolean", ["feature-state", "soluk"], false],
-            0.16,
-            0.55,
+            0.06,
+            0,
           ],
         },
       },
@@ -80,32 +101,21 @@ export function haritaStiliniKur(veri: HaritaVerisi): StyleSpecification {
         type: "line",
         source: "il-sinirlari",
         layout: { "line-join": "round" },
-        paint: {
-          "line-color": RENK.beyaz,
-          "line-opacity": 0.95,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 7, 1.3, 10, 2.2],
-        },
+        paint: { "line-color": RENK.ilSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 1.4] },
       },
       {
         id: "bolge-sinir",
         type: "line",
         source: "bolge-sinirlari",
         layout: { "line-join": "round" },
-        paint: {
-          "line-color": RENK.beyaz,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 4, 2, 7, 3.4, 10, 5],
-        },
+        paint: { "line-color": RENK.bolgeSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.1, 9, 1.8] },
       },
       {
         id: "ulke-sinir",
         type: "line",
         source: "ulke-siniri",
         layout: { "line-join": "round" },
-        paint: {
-          "line-color": RENK.murekkep,
-          "line-opacity": 0.35,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 8, 1.4],
-        },
+        paint: { "line-color": RENK.ulkeSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1, 9, 1.5] },
       },
       {
         id: "secim-cizgi",
@@ -114,29 +124,31 @@ export function haritaStiliniKur(veri: HaritaVerisi): StyleSpecification {
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": RENK.murekkep, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2, 9, 3.2] },
       },
+      // Rotalar marka yeşili, altında beyaz kenar: hangi zeminden geçerse geçsin okunur.
       {
         id: "rota-zemin",
         type: "line",
         source: "rotalar",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": RENK.beyaz, "line-width": 6.5, "line-opacity": 0.95 },
+        paint: { "line-color": RENK.beyaz, "line-width": 8 },
       },
       {
         id: "rota-cizgi",
         type: "line",
         source: "rotalar",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": RENK.murekkep, "line-width": 2.6 },
+        paint: { "line-color": RENK.marka, "line-width": 3.6 },
       },
+      // Duraklar beyaz içi yeşil kenarlı; turun kalktığı ilk durak içi dolu.
       {
         id: "rota-durak",
         type: "circle",
         source: "duraklar",
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.8, 9, 5],
-          "circle-color": RENK.beyaz,
-          "circle-stroke-color": RENK.murekkep,
-          "circle-stroke-width": 1.7,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3.4, 9, 5.5],
+          "circle-color": ["case", ["boolean", ["get", "ilk"], false], RENK.marka, RENK.beyaz],
+          "circle-stroke-color": RENK.marka,
+          "circle-stroke-width": 2,
         },
       },
       {
@@ -181,8 +193,8 @@ export function haritaStiliniKur(veri: HaritaVerisi): StyleSpecification {
 }
 
 /**
- * Rota çizgilerinin görünürlüğü: `gizliler` hiç görünmez (filtreye uymuyor), `soluklar` soluk,
- * diğerleri tam görünür.
+ * Rota çizgilerinin görünürlüğü: `gizliler` hiç görünmez (filtreye uymuyor), `soluklar` soluk (bir rota
+ * vurgulanınca diğerleri %18), diğerleri tam görünür.
  */
 export function rotaGorunurlugu(gizliler: string[], soluklar: string[], tam: number): ExpressionSpecification {
   return [
@@ -190,7 +202,7 @@ export function rotaGorunurlugu(gizliler: string[], soluklar: string[], tam: num
     ["in", ["get", "slug"], ["literal", gizliler]],
     0,
     ["in", ["get", "slug"], ["literal", soluklar]],
-    tam * 0.2,
+    tam * 0.18,
     tam,
   ];
 }

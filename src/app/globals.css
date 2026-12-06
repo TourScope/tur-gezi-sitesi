@@ -89,15 +89,22 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
     0 0 6px rgb(255 255 255 / 0.8);
 }
 
-/* Haritadaki fiyat etiketleri; seçili olan koyu (Zillow'daki seçili ilan gibi). */
+/*
+ * Haritadaki fiyat etiketleri (Airbnb'deki gibi): beyaz, kenarlıksız, iki katlı hafif gölge. Üstüne gelince ya da
+ * seçiliyken marka yeşili (beyaz yazıyla 5,5:1) ve biraz büyür. Büyüme içteki düğmede: dıştaki kabı
+ * (.tg-fiyat-kap) MapLibre kendi transform'uyla yerleştiriyor.
+ */
 .tg-fiyat {
-  border-color: var(--color-line);
   background: var(--color-surface);
   color: var(--color-ink);
-}
-
-.tg-fiyat:hover {
-  border-color: var(--color-ink);
+  box-shadow:
+    0 1px 2px rgb(22 32 46 / 0.16),
+    0 3px 10px rgb(22 32 46 / 0.12);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .tg-fiyat .tg-fiyat-ad {
@@ -105,13 +112,58 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
 }
 
 .tg-fiyat.tg-fiyat-secili {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
+  background: var(--color-brand);
   color: #fff;
+  box-shadow:
+    0 2px 4px rgb(22 32 46 / 0.2),
+    0 6px 16px rgb(22 32 46 / 0.16);
 }
 
 .tg-fiyat.tg-fiyat-secili .tg-fiyat-ad {
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* Dokunmatik ekranda "üstüne gelme" dokunduktan sonra takılı kalmasın diye yalnızca fareyle. */
+@media (hover: hover) {
+  .tg-fiyat:hover {
+    background: var(--color-brand);
+    color: #fff;
+    box-shadow:
+      0 2px 4px rgb(22 32 46 / 0.2),
+      0 6px 16px rgb(22 32 46 / 0.16);
+  }
+
+  .tg-fiyat:hover .tg-fiyat-ad {
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tg-fiyat.tg-fiyat-secili {
+    transform: scale(1.06);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tg-fiyat:hover {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-fiyat {
+    transition: none;
+  }
+}
+
+/* Üstüne gelinen, odaktaki ya da seçili etiket diğerlerinin üstünde dursun. */
+.tg-fiyat-kap:has(.tg-fiyat-secili) {
+  z-index: 1;
+}
+
+.tg-fiyat-kap:hover,
+.tg-fiyat-kap:focus-within {
+  z-index: 2;
 }
 
 /* Harita yazıları ve düğmeleri sitenin yazı tipini kullansın. */

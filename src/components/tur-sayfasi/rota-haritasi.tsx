@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import type { Konum } from "@/lib/cizim";
 import { haritaStiliniKur, TURKCE_METINLER } from "@/lib/harita-stili";
-import { haritaVerisiniYukle, yumusakHat, type Kutu } from "@/lib/harita-verisi";
+import { haritaVerisiniYukle, KOMSU_KUTUSU, komsulariYukle, yumusakHat, type Kutu } from "@/lib/harita-verisi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -60,16 +60,17 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
     let harita: MaplibreHaritasi | null = null;
 
     async function kur() {
-      const [ml, veri] = await Promise.all([
+      const [ml, veri, komsular] = await Promise.all([
         import("maplibre-gl"),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
+        komsulariYukle(`${TABAN}/harita/komsular.json`, denetleyici.signal).catch(() => null),
       ]);
       if (iptal || !kap) return;
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
 
       const konumlar = duraklar.map((durak) => durak.konum);
       const pay = Math.round(Math.min(56, Math.max(28, kap.clientWidth * 0.07)));
-      const stil = haritaStiliniKur(veri);
+      const stil = haritaStiliniKur(veri, komsular);
       // Bütün rotalar yerine yalnızca bu turun çizgisi; duraklar aşağıda numaralı etiketlerle yazılır.
       stil.sources.rotalar = {
         type: "geojson",
@@ -83,17 +84,14 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
         bounds: kutuBul(konumlar),
         // Sağda yakınlaştırma düğmeleri, altta kaynak yazısı var: rota onların altında kalmasın.
         fitBoundsOptions: { padding: { top: pay, left: pay, right: pay + 40, bottom: pay + 16 }, maxZoom: 9 },
-        maxBounds: [
-          [12, 20],
-          [58, 58],
-        ],
+        maxBounds: KOMSU_KUTUSU,
         maxZoom: 11,
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
         cooperativeGestures: true,
-        attributionControl: { compact: true, customAttribution: "İl sınırları: Natural Earth" },
+        attributionControl: { compact: true, customAttribution: "Sınırlar: Natural Earth" },
         locale: TURKCE_METINLER,
       });
       harita = h;
