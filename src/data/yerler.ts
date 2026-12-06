@@ -531,12 +531,13 @@ export const yerler: Yer[] = [
     kategoriler: ["tarih"],
     ozet: "Ağrı Dağı'na bakan bir yamaçta, Osmanlı, Selçuklu ve İran izlerini taşıyan saray.",
     konum: [44.13, 39.52],
-    rotalar: ["dogu-ekspresi"],
+    // Örnek Doğu Ekspresi rotasında Doğubayazıt durağı yok; rota durağı eklenince buraya "dogu-ekspresi" yazılır.
+    rotalar: [],
     neden:
       "Kayalık bir yamaca kurulmuş taş saray, arkasındaki dağlar ve aşağıdaki ovayla birlikte çok etkileyici bir görüntü verir. Kapılardaki taş süslemeler, harem bölümü ve cami ayrıntılı işçiliğiyle görülmeye değer.",
     tarihce:
       "Saray, 18. yüzyılda bölgenin yöneticileri tarafından yaptırıldı; yapımı birkaç kuşak sürdü ve 1784'te İshak Paşa döneminde tamamlandı. İpek Yolu üzerindeki bu yerleşimde Osmanlı, Selçuklu, Ermeni ve İran mimarisinin izleri bir arada görülür. Selamlık, harem, cami, türbe ve mutfak bölümleri vardır. Avlunun bir kısmı koruma amacıyla şeffaf bir çatıyla örtülmüştür.",
-    mevsim: "Mayıs-Ekim; kışın çok soğuk ve karlıdır, Doğu Ekspresi turlarında kış durağı olarak da gezilir.",
+    mevsim: "Mayıs-Ekim; kışın çok soğuk ve karlıdır.",
     resmi: ktb("Ağrı", "agri"),
     ulasim: ["En yakın havalimanları: Ağrı Ahmed-i Hani Havalimanı ve Iğdır Havalimanı", "Otogar: Doğubayazıt otogarı", "Doğubayazıt merkezine yaklaşık 6 km; Ağrı il merkezine yaklaşık 100 km"],
     sonKontrol: "2026-12-06",
