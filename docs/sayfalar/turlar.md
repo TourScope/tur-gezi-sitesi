@@ -2,7 +2,7 @@
 
 Sahibi: Harita ve Turlar ekibi. Bugünkü hali PR #3 ile geldi (Zillow düzeni: üstte arama ve filtreler, solda tam ekran Türkiye haritası, sağda kartlar; telefonda önce liste, "Haritada gör" ile harita). Bu tarif, o halin üstüne gelecek eklemeleri anlatır. Kaynak: Fikir ekibinin önerileri F1, F4, F5 (yalnızca kaydet), F7, F9 (Ürün ve UX kabul etti, 4 Aralık 2026).
 
-Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı, 5) kaydet. Her biri ayrı PR olabilir.
+Sıra: 1) rotaya göre gruplu liste, 2) "Ne zaman?" filtresi ve Ulaşım filtresi, 3) ana sayfa çipleri, 4) yanlış bilgi bağlantısı, 5) kaydet, 6) harita görünümü ve telefonda harita. Her biri ayrı PR olabilir.
 
 ## 0. Yer süzgeci ve aramada yer seçimi
 
@@ -82,6 +82,39 @@ Ana sayfadaki büyük arama çubuğunun altında 4 hazır çip. Tıklayınca Tur
 - [ ] Yerel depoda yalnızca tur kimlikleri var; ağ isteği yok.
 - [ ] "Listeyi temizle" her şeyi siler; sayfa yenilenince liste boş.
 - [ ] Kalp düğmesi klavyeyle çalışır ve ekran okuyucuya durumunu söyler.
+
+## 6. Harita görünümü ve telefonda harita
+
+Emre 6 Aralık 2026'da "Sade, denizler ve komşularla" yönünü seçti. Renkler, katmanlar ve komşu ülke verisi Harita ve Turlar ekibinin tarifinde: proje dosyalarında `turla-tasarim/harita-yonleri/tarif.md`. Bu bölüm yalnızca kullanıcının gördüğü davranışı anlatır.
+
+**Görünüm (1. adım):**
+- Zemin sakin, renk yalnızca veride (rota çizgisi, fiyat etiketi).
+- Başlangıç görünümü Türkiye sınırlarına sığar, kenarda küçük pay ve üstteki düğmeler için yer kalır. Komşu ülkeler ve denizler yalnızca çerçevedir; haritada ülke adı yazılmaz. Kıbrıs tek parça çizilir, içinde sınır çizgisi olmaz.
+- Fiyat kuralları aynen geçerli: "≈" ve "tahmini, her şey dahil".
+
+**Telefonda alttan kart (2. adım):**
+- Bir rota çizgisine, fiyat etiketine ya da mini işarete dokununca alttan o rotanın kartı açılır. Harita kartın üstünde kalan alana göre rotayı sığdırır.
+- Kart içeriği: rota adı, "≈ X TL'den · tahmini, her şey dahil", durak sayısı, gece aralığı, en yakın kalkış.
+- Düğme: "N turu gör" (listeye, o rotanın grubu açık şekilde gider). Rotada tek tur varsa "Turu incele" (`/turlar/[tur]`).
+- Kart açıkken "Listeyi gör" düğmesi gizlenir. Kart ekranın en fazla %40'ını kaplar.
+- Kapatma: X düğmesi (44 px), aşağı kaydırma ya da haritada boş yere dokunma. Adres değişmez, tarayıcı geçmişine kayıt eklenmez.
+- Erişilebilirlik: kart açılınca odak kart başlığına geçer, kapanınca dokunulan etikete döner. Kart `role="region"` taşır ve aria-label'ı rota adıdır.
+- Masaüstünde (1024 px ve üstü) kart yok; şimdiki davranış kalır.
+
+**Mini işaretler (2. adım):**
+- Fiyat etiketleri üst üste binerse bazıları küçük noktaya döner; yakınlaşınca fiyat geri gelir.
+- Hangi etiketin fiyatı görünür kalacağı şu sırayla belirlenir: önce seçili rota, sonra tur sayısı fazla olan, sonra ucuz olan.
+- Nokta 12 px görünür, dokunma alanı 44 px'tir. Noktaya dokununca da aynı kart açılır.
+
+**Gerçek veriyle (3. adım):** her tur kendi duraklarından çizilir. Aynı durak sırasındaki turlar tek çizgi olur ve "N tur" yazar. Aynı yere düşen etiketler birleşir ("3 rota · 7.900 TL'den").
+
+**Kabul ölçütleri:**
+
+- [ ] Telefonda (390 px) ilk açılışta Türkiye ekran genişliğini doldurur.
+- [ ] Hiçbir fiyat etiketi başka bir etiketin üstüne binmez.
+- [ ] Kart ve "Listeyi gör" aynı anda görünmez; kart üç yoldan da kapanır.
+- [ ] Kart klavyeyle ve ekran okuyucuyla kullanılabilir; odak doğru yere döner.
+- [ ] Dış harita servisine istek yok; harita altında OpenStreetMap ve Natural Earth yazısı var.
 
 ## Bu tarifte olmayanlar
 
