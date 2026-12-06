@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
+import { TUR_ADRESI, useTurPenceresi } from "@/components/tur-sayfasi/tur-penceresi";
 import { AcilirMenu, SecenekListesi } from "@/components/turlar/acilir-menu";
 import { RotaGrubuKarti } from "@/components/turlar/rota-grubu-karti";
 import { TurKarti } from "@/components/turlar/tur-karti";
@@ -72,8 +73,12 @@ const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
  * arama baştan kurulur.
  */
 export function TurAramasi() {
-  const sorgu = useSearchParams().toString();
-  const [kurulus, setKurulus] = useState({ sorgu, anahtar: 0 });
+  const yol = usePathname();
+  const adrestekiSorgu = useSearchParams().toString();
+  const [kurulus, setKurulus] = useState({ sorgu: adrestekiSorgu, anahtar: 0 });
+  // Tur penceresi açıkken adres satırı pencereye ait (/turlar/<tur>/): arama o adresi kendi sorgusu saymaz, olduğu gibi
+  // kalır. Pencere kapanınca adres satırı aramanın son sorgusuna döner.
+  const sorgu = TUR_ADRESI.test(yol) ? kurulus.sorgu : adrestekiSorgu;
   if (sorgu !== kurulus.sorgu) {
     setKurulus({ sorgu, anahtar: sorgu === yazilanSorgu ? kurulus.anahtar : kurulus.anahtar + 1 });
   }
@@ -110,6 +115,8 @@ function Arama() {
   const [gosterilen, setGosterilen] = useState(SAYFA);
   const filtreSirasiRef = useRef<HTMLDivElement>(null);
   const listeBasligiRef = useRef<HTMLHeadingElement>(null);
+  /** Geniş ekranda karta ya da "Ayrıntılar"a tıklayınca tur sayfası haritanın üstünde pencerede açılır. */
+  const { listeTiklamasi, pencere } = useTurPenceresi({ bugun, yedekOdak: listeBasligiRef });
   /** Filtre sırasındaki ilk düğme: yer düğmesi ya da Temizle kalkınca odak buraya geçer. */
   const ilkFiltre = () => filtreSirasiRef.current?.querySelector<HTMLElement>("button");
 
@@ -135,6 +142,11 @@ function Arama() {
 
   // Arama adres satırına yazılır: sayfa yenilenince ya da bağlantı paylaşılınca aynı arama açılır.
   useEffect(() => {
+    // Tur penceresinin adresindeyken yazılmaz (adres pencereye ait). Adres listeye dönünce arama oradan baştan kurulur.
+    if (TUR_ADRESI.test(window.location.pathname)) {
+      yazilanSorgu = null;
+      return;
+    }
     const yeni = adresiYaz({ secim, filtreler, siralama, listeGorunumu, kayitli: kayitliGorunum });
     yazilanSorgu = yeni.replace(/^\?/, "");
     sonTurAramasiniYaz(yeni);
@@ -518,6 +530,7 @@ function Arama() {
         {/* Tur listesi */}
         <section
           aria-labelledby="tur-listesi-basligi"
+          onClickCapture={listeTiklamasi}
           className={`${gorunum === "harita" ? "hidden" : ""} lg:flex lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem] lg:flex-col lg:overflow-y-auto lg:border-l lg:border-line`}
         >
           <div className="px-4 pb-24 pt-5 lg:flex-1 lg:px-5 lg:pb-8">
@@ -682,7 +695,6 @@ function Arama() {
                         rota={rota}
                         vurgulu={vurguluRota === tur.rota}
                         onVurgula={setVurguluRota}
-                        onHaritadaGoster={haritadaGoster}
                       />
                     </li>
                   );
@@ -773,6 +785,8 @@ function Arama() {
       >
         {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} tur)`}
       </button>
+
+      {pencere}
     </div>
   );
 }

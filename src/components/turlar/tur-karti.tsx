@@ -57,7 +57,6 @@ type Props = {
   rota: Rota;
   vurgulu: boolean;
   onVurgula: (slug: string | null) => void;
-  onHaritadaGoster: (slug: string) => void;
 };
 
 /**
@@ -110,7 +109,7 @@ export function YanlisBilgiBaglantisi({
  * ve acenta. Geniş ekranda harita üstte (dikey kart); telefonda harita solda küçük, kart kısa (yatay kart),
  * böylece ilk ekranda birden fazla tur görünür.
  */
-export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Props) {
+export function TurKarti({ tur, rota, vurgulu, onVurgula }: Props) {
   const duraklar = rota.duraklar.map((d) => d.ad).join(" › ");
   const kontrol = sonKontrol(tur.sonKontrol);
   // Acentanın fiyatına dahil olmayan kalemleri biz tahmin edip ekliyorsak büyük rakam bizim tahminimizdir.
@@ -192,25 +191,27 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula, onHaritadaGoster }: Pr
         </p>
         <p className="shrink-0">Fiyatı acentadan teyit et</p>
       </div>
-      {/* Kartın tamamı tıklanır: harita bu turun rotasına yakınlaşır. */}
-      <button
-        type="button"
-        onClick={() => onHaritadaGoster(tur.rota)}
+      {/*
+        Kartın tamamı tıklanır: turun sayfasını açar. Turlar'da geniş ekranda sayfa değişmez, aynı içerik haritanın
+        üstünde pencerede açılır (tur-detay.md). Üstüne gelince ya da odaklanınca rota haritada öne çıkar.
+      */}
+      <Link
+        href={`/turlar/${tur.id}/`}
         onFocus={() => onVurgula(tur.rota)}
         onBlur={() => onVurgula(null)}
         className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <span className="sr-only">
           {tur.ad}, {tur.acenta}
-          {tur.reklam ? " (reklam)" : ""}, {tahmini ? "tahmini toplam yaklaşık" : "her şey dahil"} {tl(tur.herSeyDahil)}: rotayı
-          haritada göster
+          {tur.reklam ? " (reklam)" : ""}, {tahmini ? "tahmini toplam yaklaşık" : "her şey dahil"} {tl(tur.herSeyDahil)}:
+          ayrıntılar
         </span>
-      </button>
-      {/* Kalp: telefonda kartın, geniş ekranda haritanın sağ üst köşesinde; kartı kaplayan düğmenin önünde. */}
+      </Link>
+      {/* Kalp: telefonda kartın, geniş ekranda haritanın sağ üst köşesinde; kartı kaplayan bağlantının önünde. */}
       <KaydetDugmesi tur={tur} className="absolute right-2.5 top-2.5 z-10" />
       {/*
-        "Ayrıntılar" tur sayfasını, "Yanlış bilgi bildir" İletişim'i açar. Kartı kaplayan düğmenin önünde durur (z-10),
-        kendi başına tıklanır. Sayfa sırasında düğmeden sonra gelir: Tab önce kartın kendisine, sonra kalbe, sonra bunlara uğrar.
+        "Ayrıntılar" tur sayfasını, "Yanlış bilgi bildir" İletişim'i açar. Kartı kaplayan bağlantının önünde durur (z-10),
+        kendi başına tıklanır. Sayfa sırasında kartın bağlantısından sonra gelir: Tab önce kartın kendisine, sonra kalbe, sonra bunlara uğrar.
       */}
       <div className="relative z-10 col-span-2 -mb-1 flex items-center justify-between gap-3 text-[11px] sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
         <AyrintilarBaglantisi tur={tur} className="text-xs" />
