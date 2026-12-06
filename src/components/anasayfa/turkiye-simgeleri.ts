@@ -19,10 +19,11 @@ export type Simge = {
   /** Telefonda gösterilen birkaç simgeden biri mi? */
   telefonda?: boolean;
   /**
-   * Simgenin bağlandığı yer sayfası (`src/data/yerler.ts`'teki slug). Yer sayfası olmayan simge (Aspendos, İshak Paşa
-   * Sarayı) süs kalır; Yerler o yerin sayfasını eklerse buraya slug'ı yazmak yeter.
+   * Simgenin bağlandığı yer sayfası (`src/data/yerler.ts`'teki slug). Her simge bir yer sayfasına bağlanır: üstüne
+   * gelince tepki vermeyen simge bozuk görünür. Sayfası olmayan bir yerin simgesi eklenmez; yerler.ts'te yoksa derleme
+   * hata verir.
    */
-  yer?: string;
+  yer: string;
   /**
    * Simgenin adı altında değil üstünde çıksın: altında arama kutusu (geniş ekranda Safranbolu, Sümela) ya da hemen altında
    * başka bir simge (Nemrut'un altında Göbeklitepe, Ani'nin altında İshak Paşa) olanlarda.
@@ -105,6 +106,7 @@ export const simgeler: Simge[] = [
   {
     id: "aspendos",
     ad: "Aspendos",
+    yer: "aspendos",
     konum: [31.17, 36.94],
     cizgi: [
       "M1,40H39",
@@ -275,6 +277,7 @@ export const simgeler: Simge[] = [
   {
     id: "ishak-pasa",
     ad: "İshak Paşa Sarayı",
+    yer: "ishak-pasa-sarayi",
     konum: [44.12, 39.52],
     telefonda: true,
     dolgu: [
