@@ -9,13 +9,14 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-6 px-4 md:px-6 lg:px-8">
         <Logo />
-        <nav aria-label="Ana menü" className="hidden md:block">
+        {/* Menü yalnızca tek satıra sığdığı genişlikte açık durur (1024 px ve üstü); daha dar ekranda "Menü" düğmesi. */}
+        <nav aria-label="Ana menü" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {anaMenu.map((oge) => (
               <li key={oge.href}>
                 <Link
                   href={oge.href}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-surface hover:text-ink"
+                  className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-surface hover:text-ink"
                 >
                   {oge.label}
                 </Link>
