@@ -12,7 +12,7 @@
 | Acentalar için | `/acentalar` | Yer tutucu; [tarif hazır](sayfalar/acentalar.md) |
 | İletişim | `/iletisim` | Yer tutucu; [tarif hazır](sayfalar/iletisim.md) |
 | Tur sayfası | `/turlar/[tur]` | [Tarif hazır](sayfalar/tur-detay.md): önce sayfa, sonra harita üstü pencere (Emre onayladı) |
-| Kullanım şartları, KVKK, Çerezler | `/kullanim-sartlari`, `/kvkk`, `/cerezler` | Yer tutucu; metinler hukukçuyla hazırlanacak |
+| Kullanım şartları, KVKK, Çerezler | `/kullanim-sartlari`, `/kvkk`, `/cerezler` | [Taslak tarif](sayfalar/hukuki-sayfalar.md); metinler yayından önce avukat okuması bekliyor |
 
 Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütün bağlantılar şimdiden çalışır.
 
