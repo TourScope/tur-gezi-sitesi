@@ -507,6 +507,41 @@ export const yerler: Yer[] = [
     ulasim: ["En yakın havalimanları: İstanbul Sabiha Gökçen ve Ankara Esenboğa", "Otogar: Bolu otogarı", "Bolu il merkezine yaklaşık 30 km"],
     sonKontrol: KONTROL,
   },
+  {
+    slug: "aspendos",
+    ad: "Aspendos Antik Tiyatrosu",
+    il: "Antalya",
+    kategoriler: ["tarih"],
+    ozet: "Roma döneminden kalma, bugün de sahne olarak kullanılan çok iyi korunmuş tiyatro.",
+    konum: [31.17, 36.94],
+    rotalar: [],
+    neden:
+      "Sahne binası ve oturma basamakları neredeyse bütünüyle ayaktadır; bir Roma tiyatrosunun gerçekte nasıl göründüğünü en iyi burada görürsünüz. Yakındaki su kemerleri ve Köprüçay üzerindeki Selçuklu köprüsü aynı gezide görülür.",
+    tarihce:
+      "Aspendos, Köprüçay (antik adıyla Eurymedon) kıyısında kurulmuş bir Pamfilya kentiydi. Tiyatro, 2. yüzyılda Roma İmparatoru Marcus Aurelius döneminde mimar Zenon tarafından yapıldı. Selçuklular döneminde kervansaray olarak kullanıldı ve onarıldı; bu sayede bugüne iyi korunmuş olarak geldi. Kentin yukarı bölümünde bazilika, agora ve uzun su kemerlerinin kalıntıları bulunur.",
+    mevsim: "Nisan-Haziran ve Eylül-Kasım; yazın gün ortası çok sıcaktır, yaz akşamları tiyatroda gösteriler olabilir.",
+    resmi: ktb("Antalya", "antalya"),
+    ulasim: ["En yakın havalimanı: Antalya Havalimanı", "Otogar: Antalya otogarı, oradan Serik yönüne", "Antalya il merkezine yaklaşık 45 km"],
+    sonKontrol: "2026-12-06",
+  },
+  {
+    slug: "ishak-pasa-sarayi",
+    ad: "İshak Paşa Sarayı",
+    il: "Ağrı",
+    kategoriler: ["tarih"],
+    ozet: "Ağrı Dağı'na bakan bir yamaçta, Osmanlı, Selçuklu ve İran izlerini taşıyan saray.",
+    konum: [44.13, 39.52],
+    // Örnek Doğu Ekspresi rotasında Doğubayazıt durağı yok; rota durağı eklenince buraya "dogu-ekspresi" yazılır.
+    rotalar: [],
+    neden:
+      "Kayalık bir yamaca kurulmuş taş saray, arkasındaki dağlar ve aşağıdaki ovayla birlikte çok etkileyici bir görüntü verir. Kapılardaki taş süslemeler, harem bölümü ve cami ayrıntılı işçiliğiyle görülmeye değer.",
+    tarihce:
+      "Saray, 18. yüzyılda bölgenin yöneticileri tarafından yaptırıldı; yapımı birkaç kuşak sürdü ve 1784'te İshak Paşa döneminde tamamlandı. İpek Yolu üzerindeki bu yerleşimde Osmanlı, Selçuklu, Ermeni ve İran mimarisinin izleri bir arada görülür. Selamlık, harem, cami, türbe ve mutfak bölümleri vardır. Avlunun bir kısmı koruma amacıyla şeffaf bir çatıyla örtülmüştür.",
+    mevsim: "Mayıs-Ekim; kışın çok soğuk ve karlıdır.",
+    resmi: ktb("Ağrı", "agri"),
+    ulasim: ["En yakın havalimanları: Ağrı Ahmed-i Hani Havalimanı ve Iğdır Havalimanı", "Otogar: Doğubayazıt otogarı", "Doğubayazıt merkezine yaklaşık 6 km; Ağrı il merkezine yaklaşık 100 km"],
+    sonKontrol: "2026-12-06",
+  },
 ];
 
 export const yerBul = new Map(yerler.map((yer) => [yer.slug, yer]));
