@@ -5,9 +5,10 @@ import type { TurIlani } from "@/lib/tipler/tur-ilani";
 import type { DurakAnahtari } from "./duraklar";
 
 const KONTROL = "2026-12-05";
-type Ilan = TurIlani & { duraklar: DurakAnahtari[] };
+type Ilan = TurIlani & { duraklar: DurakAnahtari[]; gunler?: DurakAnahtari[][] };
 
-const YAYLA_BATUM_DURAKLAR: DurakAnahtari[] = ["trabzon", "sumela", "uzungol", "ayder", "firtina-vadisi", "rize"];
+const YAYLA_BATUM_GUNLER: DurakAnahtari[][] = [["trabzon", "sumela", "uzungol"], ["ayder", "firtina-vadisi"], [], ["rize"]];
+const YAYLA_BATUM_DURAKLAR = YAYLA_BATUM_GUNLER.flat();
 
 export const karadenizIlanlari: Ilan[] = [
   {
@@ -21,7 +22,8 @@ export const karadenizIlanlari: Ilan[] = [
     kalkisSehirleri: ["İstanbul", "Kocaeli", "Sakarya", "Düzce", "Bolu"],
     otelGecesi: 4,
     toplamGun: 6,
-    duraklar: ["amasya", "persembe-yaylasi", "trabzon", "uzungol", "ayder", "firtina-vadisi", "rize", "sumela", "giresun", "ordu", "samsun"],
+    duraklar: ["amasya", "persembe-yaylasi", "trabzon", "uzungol", "firtina-vadisi", "ayder", "rize", "sumela", "giresun", "ordu", "samsun"],
+    gunler: [[], ["amasya", "persembe-yaylasi"], ["trabzon", "uzungol"], ["firtina-vadisi", "ayder"], ["rize", "sumela"], ["giresun", "ordu", "samsun"]],
     kalkislar: [
       { tarih: "2027-04-04", fiyat: 14000 },
       { tarih: "2027-04-11", fiyat: 14000 },
@@ -50,6 +52,7 @@ export const karadenizIlanlari: Ilan[] = [
     otelGecesi: 2,
     toplamGun: 3,
     duraklar: ["giresun", "kumbet-yaylasi", "persembe-yaylasi", "ordu", "samsun"],
+    gunler: [["giresun", "kumbet-yaylasi"], ["persembe-yaylasi", "ordu"], ["samsun"]],
     kalkislar: [
       { tarih: "2027-03-10", fiyat: 18999 },
       { tarih: "2027-04-23", fiyat: 18999 },
@@ -77,6 +80,7 @@ export const karadenizIlanlari: Ilan[] = [
     otelGecesi: 3,
     toplamGun: 4,
     duraklar: YAYLA_BATUM_DURAKLAR,
+    gunler: YAYLA_BATUM_GUNLER,
     yurtDisi: ["Batum, Gürcistan"],
     kalkislar: [{ tarih: "2026-12-31", fiyat: 19999 }],
     paraBirimi: "TRY",
@@ -100,6 +104,7 @@ export const karadenizIlanlari: Ilan[] = [
     otelGecesi: 3,
     toplamGun: 4,
     duraklar: YAYLA_BATUM_DURAKLAR,
+    gunler: YAYLA_BATUM_GUNLER,
     yurtDisi: ["Batum, Gürcistan"],
     kalkislar: [{ tarih: "2026-12-31", fiyat: 19999 }],
     paraBirimi: "TRY",
