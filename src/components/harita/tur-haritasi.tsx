@@ -296,6 +296,9 @@ export function TurHaritasi({
       if (not && notGerekebilir) {
         dolu.push([not.offsetLeft - 2, not.offsetTop - 2, not.offsetLeft + not.offsetWidth + 2, not.offsetTop + not.offsetHeight + 2]);
       }
+      // Alttaki kartın arkasında kalan etiketler noktaya döner (kartın kenarından yarım etiket görünmesin).
+      const kartYuksekligi = kartRotaRef.current ? (altKartRef.current?.offsetHeight ?? 0) : 0;
+      if (kartYuksekligi > 0) dolu.push([0, yukseklik - kartYuksekligi, genislik, yukseklik]);
       const gorunenler = [...isaretlerRef.current]
         .flatMap(([slug, isaret]) => {
           const fiyat = fiyatlarNe.get(slug);
@@ -314,7 +317,8 @@ export function TurHaritasi({
         const p = h.project([...rota.etiket]);
         const { genislik: w, yukseklik: y } = etiketOlcusu(slug, isaret);
         const tam: [number, number, number, number] = [p.x - w / 2 - 2, p.y - y / 2 - 2, p.x + w / 2 + 2, p.y + y / 2 + 2];
-        const mini = cakisiyor(tam);
+        // Seçili rotanın (ya da kartı açık rotanın) fiyatı hep yazılır.
+        const mini = slug !== oncelikli && cakisiyor(tam);
         isaret.getElement().classList.toggle("tg-fiyat-kap-mini", mini);
         const r = NOKTA_YARICAPI;
         dolu.push(mini ? [p.x - r, p.y - r, p.x + r, p.y + r] : tam);
