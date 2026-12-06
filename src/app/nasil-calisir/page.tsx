@@ -125,9 +125,10 @@ export default function NasilCalisirSayfasi() {
       <BilgiBolumu id="her-sey-dahil" baslik="Her şey dahil tahmini fiyat">
         <p>
           Başlangıç fiyatı her şeyi söylemez: bir turda akşam yemeği ya da müze girişleri fiyata dahilken ötekinde
-          değildir. Turları adil karşılaştırmak için dahil olmayan kalemlerin tahmini tutarını başlangıç fiyatına
-          ekleriz. Akşam yemeği gece sayısına, dönüş ulaşımı turun ulaşım türüne göre hesaplanır; girişler ve rehber
-          için tur başına sabit bir tahmin kullanılır.
+          değildir. Turları adil karşılaştırmak için fiyata dahil olmayan zorunlu kalemlerin (öğünler, müze ve ören yeri
+          girişleri gibi) tahmini tutarını acentanın fiyatına ekleriz. Balon ya da ATV gibi isteğe bağlı etkinlikler
+          eklenmez. Turlar sayfasındaki büyük rakam bu her şey dahil fiyattır; içinde bizim tahminimiz varsa önünde
+          “≈” işareti durur ve acentanın kendi fiyatı ayrı satırda yazar.
         </p>
         <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
           <figcaption className="border-b border-line px-5 py-3 text-sm">
@@ -160,9 +161,10 @@ export default function NasilCalisirSayfasi() {
 
       <BilgiBolumu id="siralama" baslik="Sıralama ve “Reklam” etiketi">
         <p>
-          Turlar sayfası varsayılan olarak “Önerilen” sırayla açılır: aramanıza uyan turlar, her rotanın en uygun
-          turu öne gelecek şekilde dizilir. İsterseniz fiyata, süreye ya da en yakın kalkışa göre de sıralayabilirsiniz.
-          Hiçbir acenta para ödeyerek bu sırayı gizlice değiştiremez.
+          Turlar sayfası varsayılan olarak her rotayı tek kartta toplar: kartı açınca o rotadaki bütün acentaların
+          turları her şey dahil fiyata göre sıralı bir tabloda yan yana gelir. Rotalar “Önerilen” sırayla dizilir; en
+          uygun fiyata, süreye ya da acenta sayısına göre de sıralayabilir, “Tek tek göster” ile her turu ayrı kartta
+          görebilirsiniz. Hiçbir acenta para ödeyerek bu sırayı gizlice değiştiremez.
         </p>
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
           <ReklamEtiketi />
