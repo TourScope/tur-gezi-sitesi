@@ -48,3 +48,13 @@ Bazı acentalar aynı programı satıyor. Aynı tur kodu ya da birebir aynı kal
 - Bakanlık sorgusu ayda bir yenilenir.
 - Her yıl 1 Ocak'ta yurt dışı çıkış harcı (`YURT_DISI_CIKIS_HARCI`) ve Müzekart ücreti Resmî Gazete / Bakanlık duyurusuna göre güncellenir.
 - "Bu tur sizin mi?" ile gelen kaldırma isteği 48 saat içinde `durum: "kaldirildi"` yapılır.
+
+## Gerçek veri açılışı (Emre onay verince)
+
+Harita ve Turlar ekibiyle aynı gün, üç bölge birlikte açılır. Açılıştan önceki 48 saat içinde:
+
+1. Bakanlık sorgusu bütün acentalar için yenilenir; `GEÇERLİ` olmayan acentanın ilanları `kaldirildi` yapılır, `SORGU` tarihi güncellenir.
+2. Her ilan acentanın sayfasında yeniden açılır: fiyat, tarihler, dahil olanlar, duraklar ve `gunler`. Geçmiş kalkışlar silinir, satışı kapanan ilan `kaldirildi` olur, `sonKontrol` o gün yapılır.
+3. `node scripts/veri/dogrula.mjs` uyarısız geçmeli (son kontrol ve Bakanlık sorgusu uyarısı dahil).
+4. Kalkışı kalmayan rota için Harita ve Turlar'a haber verilir (sayfada "İlk tarihler … açılıyor" kartı).
+5. Veri PR'ı Denetim'e gider; siteye bağlayan PR ile aynı toplu onayda birleşir.
