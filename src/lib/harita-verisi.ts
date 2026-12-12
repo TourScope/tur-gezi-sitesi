@@ -277,6 +277,38 @@ export async function komsulariYukle(adres: string, signal?: AbortSignal): Promi
   };
 }
 
+/**
+ * Türkiye'nin dış çizgisinden yalnızca komşu ülkelerle ortak kısım: kara sınırı. Büyük harita yakınlaşınca kıyıları
+ * OpenStreetMap'ten çizer (harita-ayrintilari.ts), kaba dış çizginin kıyı kısmı o zaman gizlenir, bu çizgi kalır. İl ve
+ * komşu dosyaları Türkiye sınırında aynı noktalardan geçtiği için ortak noktalar birebir eşleşir.
+ */
+export function karaSiniri(ulkeSiniri: Feature<MultiLineString>, komsular: Komsular | null): Feature<MultiLineString> {
+  const parcalar: Position[][] = [];
+  if (komsular) {
+    const anahtar = ([boylam, enlem]: Position) => `${boylam.toFixed(5)},${enlem.toFixed(5)}`;
+    const komsuNoktalari = new Set<string>();
+    for (const ulke of komsular.ulkeler.features) {
+      const g = ulke.geometry;
+      for (const cokgen of g.type === "Polygon" ? [g.coordinates] : g.coordinates) {
+        for (const halka of cokgen) for (const nokta of halka) komsuNoktalari.add(anahtar(nokta));
+      }
+    }
+    for (const cizgi of ulkeSiniri.geometry.coordinates) {
+      let parca: Position[] = [];
+      for (const nokta of cizgi) {
+        if (komsuNoktalari.has(anahtar(nokta))) {
+          parca.push(nokta);
+          continue;
+        }
+        if (parca.length > 1) parcalar.push(parca);
+        parca = [];
+      }
+      if (parca.length > 1) parcalar.push(parca);
+    }
+  }
+  return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: parcalar } };
+}
+
 /** Haritada yazılan şehir ve ilçe adları (OpenStreetMap). `sehir`: il merkezi ya da büyükşehir. */
 export type Yerlesim = { ad: string; sehir: boolean; il: number; konum: [number, number]; nufus: number };
 

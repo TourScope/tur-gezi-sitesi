@@ -53,6 +53,14 @@
   --color-harita-bolge-siniri: #cfc8b7;
   --color-harita-ulke-siniri: #9a927f;
   --color-harita-yer: #b84a17; /* turlar haritasında gezilecek yer noktaları */
+  /* Büyük haritada yakınlaşınca beliren OpenStreetMap ayrıntıları (harita-stili.ts) */
+  --color-harita-anayol: #d6c8ab; /* otoyol, devlet ve il yolları */
+  --color-harita-yol: #e4dccb; /* öbür yollar, yalnızca çok yakında */
+  --color-harita-yerlesim: #f1ebdf; /* şehir ve kasabaların yerleşik alanı */
+  --color-harita-korunan: #e3ead8; /* milli park ve korunan alanlar */
+  --color-harita-nehir: #c3d5db;
+  --color-harita-yazi: #5b6472; /* kasaba ve köy adları; kara üstünde 4,5:1'in üstünde */
+  --color-harita-su-yazi: #3f6571; /* göl ve baraj adları; deniz renginde 4,5:1'in üstünde */
   /* Sade küçük harita (yalnızca Türkiye, çevresiz) */
   --color-land: #ebe6da;
   --color-land-edge: #d2cab8;
