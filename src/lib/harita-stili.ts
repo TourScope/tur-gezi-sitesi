@@ -67,18 +67,6 @@ const belir = (z0: number, z1: number, son = 1): ExpressionSpecification => [
  */
 function ayrintiKatmanlari(RENK: Renkler) {
   const kaynak = { source: "ayrinti" } as const;
-  /** Komşu kara parçaları (Meis, Kos, Sakız...) OpenStreetMap kıyısıyla: Türkiye karasının altında kalır. */
-  const komsuKarasi: LayerSpecification[] = [
-    {
-      id: "a-kara-komsu",
-      type: "fill",
-      ...kaynak,
-      "source-layer": "earth",
-      minzoom: 7,
-      filter: ["==", ["get", "kind"], "komsu"],
-      paint: { "fill-color": RENK.komsu, "fill-opacity": belir(7, 8) },
-    },
-  ];
   /** Türkiye karası üstünde, seçim gölgesinin altında. */
   const karaUstu: LayerSpecification[] = [
     {
@@ -157,19 +145,39 @@ function ayrintiKatmanlari(RENK: Renkler) {
         "line-opacity": belir(6.5, 7.5),
       },
     },
-    // Komşu ülkelerin üstü yeniden örtülür: sınırı geçen yol ve nehirler yalnızca Türkiye'de görünür.
-    { id: "a-komsu-ortu", type: "fill", source: "komsular", minzoom: 6.5, paint: { "fill-color": RENK.komsu } },
+    // Komşu ülkelerin üstü yeniden örtülür: sınırı geçen yol, nehir ve göller yalnızca Türkiye'de görünür. Yakında
+    // komşu karası OpenStreetMap kıyısıyla da örtülür (Meis, Kos gibi adalar; kara sınırının komşu tarafı).
+    { id: "a-komsu-ortu", type: "fill", source: "komsular", paint: { "fill-color": RENK.komsu } },
+    {
+      id: "a-kara-komsu",
+      type: "fill",
+      ...kaynak,
+      "source-layer": "earth",
+      minzoom: 7,
+      filter: ["==", ["get", "kind"], "komsu"],
+      paint: { "fill-color": RENK.komsu, "fill-opacity": belir(7, 8) },
+    },
     {
       id: "a-komsu-sinir",
       type: "line",
       source: "komsu-sinirlari",
-      minzoom: 6.5,
       layout: { "line-join": "round" },
-      paint: { "line-color": RENK.komsuSiniri, "line-width": 1.2 },
+      paint: { "line-color": RENK.komsuSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 1.2] },
     },
   ];
-  /** Seçim gölgesinin üstünde: gölge yakında kaba kıyıdan denize taşmasın, kıyıyı OpenStreetMap denizi keser. */
+  /**
+   * Seçim gölgesinin üstünde: gölge yakında kaba kıyıdan denize taşmasın, kıyıyı OpenStreetMap denizi keser. Altında
+   * kara sınırı: yakında kaba dış çizginin yerine yalnızca komşularla kara sınırı çizilir, denize taşan ucunu deniz örter.
+   */
   const deniz: LayerSpecification[] = [
+    {
+      id: "a-kara-siniri",
+      type: "line",
+      source: "kara-siniri",
+      minzoom: 7,
+      layout: { "line-join": "round" },
+      paint: { "line-color": RENK.ulkeSiniri, "line-width": 1.5, "line-opacity": belir(7, 8) },
+    },
     {
       id: "a-deniz",
       type: "fill",
@@ -178,20 +186,6 @@ function ayrintiKatmanlari(RENK: Renkler) {
       minzoom: 7,
       filter: ["==", ["get", "kind"], "ocean"],
       paint: { "fill-color": RENK.deniz, "fill-opacity": belir(7, 8) },
-    },
-  ];
-  /**
-   * Yakında kaba dış çizginin yerine yalnızca komşularla kara sınırı çizilir; kıyıyı OpenStreetMap denizi gösterir.
-   * Ada ve koylarda kaba çizgi kıyıdan sapıp denizin ortasında kalmasın diye.
-   */
-  const sinir: LayerSpecification[] = [
-    {
-      id: "a-kara-siniri",
-      type: "line",
-      source: "kara-siniri",
-      minzoom: 7,
-      layout: { "line-join": "round" },
-      paint: { "line-color": RENK.ulkeSiniri, "line-width": 1.5, "line-opacity": belir(7, 8) },
     },
   ];
   /** En üstte: göl, kasaba ve köy adları. Şehir ve ilçe adlarını sitenin kendi etiketleri yazar (tur-haritasi.tsx). */
@@ -234,16 +228,10 @@ function ayrintiKatmanlari(RENK: Renkler) {
       },
     },
   ];
-  return { komsuKarasi, karaUstu, deniz, sinir, yazilar };
+  return { karaUstu, deniz, yazilar };
 }
 
-const AYRINTISIZ: ReturnType<typeof ayrintiKatmanlari> = {
-  komsuKarasi: [],
-  karaUstu: [],
-  deniz: [],
-  sinir: [],
-  yazilar: [],
-};
+const AYRINTISIZ: ReturnType<typeof ayrintiKatmanlari> = { karaUstu: [], deniz: [], yazilar: [] };
 
 /** MapLibre'nin kendi düğme ve uyarı metinleri. */
 export const TURKCE_METINLER: MapOptions["locale"] = {
@@ -300,7 +288,6 @@ export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null, 
         layout: { "line-join": "round" },
         paint: { "line-color": RENK.komsuSiniri, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 1.2] },
       },
-      ...ak.komsuKarasi,
       { id: "kara", type: "fill", source: "iller", paint: { "fill-color": RENK.kara } },
       ...ak.karaUstu,
       // Bölge dolgusu yok. Üstüne gelinen il marka renginin açığıyla dolar; il ya da bölge seçilince
@@ -348,7 +335,6 @@ export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null, 
           ...(ayrinti ? { "line-opacity": ["interpolate", ["linear"], ["zoom"], 7, 1, 8, 0] as ExpressionSpecification } : {}),
         },
       },
-      ...ak.sinir,
       {
         id: "secim-cizgi",
         type: "line",
