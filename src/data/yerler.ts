@@ -554,7 +554,7 @@ export const yerler: Yer[] = [
     neden:
       "Cumhuriyet'in kurucusu Mustafa Kemal Atatürk'ün mezarını ziyaret etmek, Türkiye tarihini yerinde hissetmenin en doğrudan yollarından biridir. Aslanlı Yol'dan Tören Meydanı'na yürüyüş, Şeref Holü ve altındaki Atatürk ve Kurtuluş Savaşı Müzesi aynı ziyarette görülür.",
     tarihce:
-      "Atatürk 10 Kasım 1938'de İstanbul'da öldü ve naaşı geçici olarak Ankara'daki Etnografya Müzesi'ne konuldu. Anıt mezar için açılan uluslararası yarışmayı mimarlar Emin Onat ve Orhan Arda kazandı. Rasattepe'de yapımına 1944'te başlandı; naaşı 10 Kasım 1953'te büyük bir törenle Anıtkabir'e taşındı. Alanda İsmet İnönü'nün mezarı da bulunur. Anıt, eski Anadolu uygarlıklarından ve Türk mimarisinden izler taşıyan sade ve anıtsal bir üslupla yapıldı.",
+      "Atatürk 10 Kasım 1938'de İstanbul'da vefat etti; naaşı geçici olarak Ankara'daki Etnografya Müzesi'ne konuldu. Anıt mezar için uluslararası bir proje yarışması açıldı; jürinin öne çıkardığı üç proje arasından hükümet, mimarlar Emin Onat ve Orhan Arda'nın projesini seçti. Rasattepe'de yapımına 1944'te başlandı; naaşı 10 Kasım 1953'te büyük bir törenle Anıtkabir'e taşındı. Alanda İsmet İnönü'nün mezarı da bulunur. Anıt, eski Anadolu uygarlıklarından ve Türk mimarisinden izler taşıyan sade ve anıtsal bir üslupla yapıldı.",
     mevsim: "Tüm yıl; 10 Kasım ve milli bayramlarda çok kalabalık olur, resmi törenler yapılır.",
     resmi: { ad: "Anıtkabir Komutanlığı", url: "https://www.anitkabir.tsk.tr/" },
     ulasim: ["En yakın havalimanı: Ankara Esenboğa Havalimanı", "Otogar: Ankara AŞTİ otogarı", "Ankara il merkezindedir; Tandoğan metro durağına yürüme mesafesinde"],
