@@ -1,19 +1,76 @@
 @import "tailwindcss";
 
-/* Turla renkleri. Bir rengi değiştirmek için sadece buradaki değeri değiştirmek yeter. */
-@theme {
+/*
+ * Sitenin bütün renkleri burada (kurallar: docs/TASARIM.md). Bir rengi değiştirmek için yalnızca buradaki değeri
+ * değiştirmek yeter: bileşenler bu adları kullanır (`bg-brand`, `text-ink-soft`, `fill-harita-deniz`), büyük
+ * haritalar da renklerini çalışırken buradan okur (src/lib/tasarim-renkleri.ts). Bileşenlere renk kodu yazılmaz.
+ *
+ * `static`: Tailwind normalde yalnızca sınıflarda kullanılan renkleri sayfaya yazar. Haritalar bazı renkleri yalnızca
+ * JavaScript'ten okuduğu için hepsi her zaman yazılsın.
+ */
+@theme static {
+  /* Zemin, yüzey, yazı ve çizgi */
   --color-paper: #f7f5f0;
   --color-surface: #ffffff;
   --color-ink: #16202e;
   --color-ink-soft: #4a5565;
   --color-line: #e4e0d6;
+
+  /* Marka: düğmeler, bağlantılar, seçili durum, rota çizgileri */
   --color-brand: #0d7666; /* açık yeşil zeminde (brand-soft) 4,5:1 kontrast için koyulaştırıldı */
   --color-brand-strong: #0a5c50;
   --color-brand-soft: #e3f1ee;
+
+  /* Vurgu: gezilecek yerler, UNESCO gibi rozetler */
   --color-accent: #b04514; /* accent-soft zeminde 4,5:1 kontrast için */
   --color-accent-soft: #fbe9df;
+
+  /* Anlam renkleri. Uyarı: taslak metinler, karar bekleyen yerler. */
+  --color-uyari-zemin: var(--color-amber-50);
+  --color-uyari-cizgi: var(--color-amber-300);
+  --color-uyari-vurgu: var(--color-amber-100);
+
+  /* Logo işaretindeki son durak */
+  --color-logo-vurgu: #f2a57a;
+
+  /* Ana sayfanın koyu giriş bölümü ve Türkiye çizimi */
+  --color-giris-ust: #0c3a41;
+  --color-giris-alt: #082a30;
+  --color-giris-kara: #0f454d;
+  --color-giris-zemin: #0a3239;
+  --color-giris-simge: #efe3cd;
+  --color-giris-rota: #f29a55;
+
+  /*
+   * Haritalar: büyük haritalar (MapLibre) ve kartlardaki küçük haritalar aynı görünsün diye. Emre'nin seçtiği
+   * "Sade, denizler ve komşularla" yönü. MapLibre bu değerleri okuduğu için yalnızca #rrggbb yazılır.
+   */
+  --color-harita-deniz: #d8e3e7;
+  --color-harita-komsu: #e6e3db;
+  --color-harita-komsu-siniri: #d6d1c4;
+  --color-harita-kara: #fdfcf9;
+  --color-harita-il-siniri: #e3dfd4;
+  --color-harita-bolge-siniri: #cfc8b7;
+  --color-harita-ulke-siniri: #9a927f;
+  --color-harita-yer: #b84a17; /* turlar haritasında gezilecek yer noktaları */
+  /* Sade küçük harita (yalnızca Türkiye, çevresiz) */
   --color-land: #ebe6da;
   --color-land-edge: #d2cab8;
+
+  /* Gezilecek yer kategorileri (src/data/yerler.ts) */
+  --color-kategori-tarih: #b84a17;
+  --color-kategori-doga: #2f7d3a;
+  --color-kategori-deniz: #1f6fb2;
+  --color-kategori-inanc: #7a4fb5;
+
+  /* Coğrafi bölgeler (src/data/iller.ts): Bölge süzgecindeki noktalar */
+  --color-bolge-marmara: #4f86e8;
+  --color-bolge-ege: #22a99c;
+  --color-bolge-akdeniz: #f0843c;
+  --color-bolge-ic-anadolu: #dbb436;
+  --color-bolge-karadeniz: #4fae55;
+  --color-bolge-dogu-anadolu: #9474d4;
+  --color-bolge-guneydogu-anadolu: #de5f73;
 }
 
 /* Yazı tipleri layout.tsx içinde yükleniyor. */

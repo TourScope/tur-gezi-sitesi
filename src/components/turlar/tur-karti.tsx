@@ -30,7 +30,7 @@ export function ReklamEtiketi() {
   return (
     <>
       {" "}
-      <span className="ml-0.5 inline-block rounded border border-line bg-paper px-1.5 align-[1px] text-[10px] font-semibold uppercase leading-4 tracking-wide text-ink-soft">
+      <span className="ml-0.5 inline-block rounded border border-line bg-paper px-1.5 align-[1px] text-xs font-semibold uppercase leading-4 tracking-wide text-ink-soft">
         Reklam
       </span>
     </>
@@ -122,7 +122,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula }: Props) {
         vurgulu ? "border-ink" : "border-line"
       }`}
     >
-      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-lg bg-[#d8e3e7] sm:aspect-[16/9] sm:self-stretch sm:rounded-none">
+      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-lg bg-harita-deniz sm:aspect-[16/9] sm:self-stretch sm:rounded-none">
         <TurkiyeHaritasi
           baslik={`${rota.ad} rotası: ${rota.duraklar.map((d) => d.ad).join(", ")}`}
           rotalar={[{ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }]}
@@ -185,7 +185,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula }: Props) {
       </div>
 
       {/* Fiyat ve tarih değişebilir: her ilanda son kontrol tarihiyle birlikte bu not durur (docs/DENETIM.md). */}
-      <div className="col-span-2 mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-1.5 text-[11px] text-ink-soft sm:mx-3.5 sm:mb-3 sm:mt-3 sm:pt-2">
+      <div className="col-span-2 mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-1.5 text-xs text-ink-soft sm:mx-3.5 sm:mb-3 sm:mt-3 sm:pt-2">
         <p className="min-w-0 truncate font-semibold uppercase tracking-wide">
           {tur.acenta}
           {tur.reklam && <ReklamEtiketi />}
@@ -214,7 +214,7 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula }: Props) {
         "Ayrıntılar" tur sayfasını, "Yanlış bilgi bildir" İletişim'i açar. Kartı kaplayan bağlantının önünde durur (z-10),
         kendi başına tıklanır. Sayfa sırasında kartın bağlantısından sonra gelir: Tab önce kartın kendisine, sonra kalbe, sonra bunlara uğrar.
       */}
-      <div className="relative z-10 col-span-2 -mb-1 flex items-center justify-between gap-3 text-[11px] sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
+      <div className="relative z-10 col-span-2 -mb-1 flex items-center justify-between gap-3 text-xs sm:mx-3.5 sm:-mt-2 sm:mb-1.5">
         <AyrintilarBaglantisi tur={tur} className="text-xs" />
         <YanlisBilgiBaglantisi href={yanlisBilgiAdresi({ tur: tur.id })} neIcin={`${tur.ad}, ${tur.acenta}`} />
       </div>

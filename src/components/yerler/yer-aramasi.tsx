@@ -318,7 +318,7 @@ export function YerAramasiIskeleti() {
     <div className="tg-arama flex flex-col bg-surface lg:min-h-0 lg:flex-1">
       <div className="h-[6.75rem] border-b border-line lg:h-[4.25rem]" />
       <div className="lg:flex lg:min-h-0 lg:flex-1">
-        <div className="hidden bg-[#eceae3] lg:block lg:flex-1" />
+        <div className="hidden bg-harita-deniz lg:block lg:flex-1" />
         <div className="px-4 py-6 text-sm text-ink-soft lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem]" role="status">
           Yerler yükleniyor…
         </div>

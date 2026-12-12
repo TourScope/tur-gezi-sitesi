@@ -52,7 +52,7 @@ const SILINEN = {
  * bağlantısının üstüne gelinince ya da klavyeyle odaklanınca beyaz ve kalın çizilir.
  */
 const STIL = `
-.ta{--ta-kara:#0f454d;--ta-kenar:rgb(255 255 255/.16);--ta-simge:#efe3cd;--ta-kalinlik:1.3;--ta-rota:#f29a55;--ta-zemin:#0a3239}
+.ta{--ta-kara:var(--color-giris-kara);--ta-kenar:rgb(255 255 255/.16);--ta-simge:var(--color-giris-simge);--ta-kalinlik:1.3;--ta-rota:var(--color-giris-rota);--ta-zemin:var(--color-giris-zemin)}
 .ta-kara{fill:var(--ta-kara);stroke:var(--ta-kenar);stroke-width:1;vector-effect:non-scaling-stroke}
 .ta-dolgu{fill:var(--ta-kara)}
 .ta-cizgi{fill:none;stroke:var(--ta-simge);stroke-width:var(--ta-kalinlik);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -218,7 +218,7 @@ export function TurkiyeArkaPlani({ telefon = false, className = "" }: Props) {
                   {/* Yerin adı: hep okunur (bağlantının adı), gözle yalnızca üstüne gelince ya da odaklanınca görünür.
                       Haritanın kenarındaki simgelerde ekrandan taşmasın diye simgenin kenarına yaslanır. */}
                   <span
-                    className={`pointer-events-none absolute whitespace-nowrap rounded-md bg-[#0a3239] px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
+                    className={`pointer-events-none absolute whitespace-nowrap rounded-md bg-giris-zemin px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none ${
                       simge.etiketUstte ? "bottom-full mb-1" : "top-full mt-1"
                     } ${ortaX < 12 ? "left-0" : ortaX > 88 ? "right-0" : "left-1/2 -translate-x-1/2"}`}
                   >

@@ -84,7 +84,7 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
         </div>
       )}
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-line bg-[#d8e3e7]">
+      <div className="mt-4 overflow-hidden rounded-xl border border-line bg-harita-deniz">
         <TurkiyeHaritasi
           baslik={`${yer.ad} ve yakınındaki yerler: ${yakindakiler.slice(0, 3).map((y) => y.ad).join(", ")}`}
           noktalar={[yer, ...yakindakiler.slice(0, 3)].map((y) => ({ id: y.slug, konum: y.konum }))}

@@ -71,7 +71,7 @@ export function YerlerOnizleme() {
                     <span className="font-semibold text-ink group-hover:text-accent">{yer.ad}</span>
                     <span className="text-xs text-ink-soft">{yer.il}</span>
                     {yer.unesco && (
-                      <span className="rounded-full bg-accent-soft px-1.5 py-px text-[0.65rem] font-semibold tracking-wide text-accent">
+                      <span className="rounded-full bg-accent-soft px-1.5 py-px text-xs font-semibold tracking-wide text-accent">
                         UNESCO
                       </span>
                     )}

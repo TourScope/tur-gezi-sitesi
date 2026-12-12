@@ -9,13 +9,13 @@ export function LogoIsareti({ className = "" }: { className?: string }) {
       <path
         d="M8 21.5c3.6 0 4.2-9 8-9s4.4 6 8 6"
         fill="none"
-        stroke="#ffffff"
+        className="stroke-white"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
-      <circle cx="8" cy="21.5" r="2.5" fill="#ffffff" />
-      <circle cx="16" cy="12.5" r="2.5" fill="#ffffff" />
-      <circle cx="24" cy="18.5" r="2.5" fill="#f2a57a" />
+      <circle cx="8" cy="21.5" r="2.5" className="fill-white" />
+      <circle cx="16" cy="12.5" r="2.5" className="fill-white" />
+      <circle cx="24" cy="18.5" r="2.5" className="fill-logo-vurgu" />
     </svg>
   );
 }

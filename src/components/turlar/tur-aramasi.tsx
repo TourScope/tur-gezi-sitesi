@@ -874,7 +874,7 @@ export function TurAramasiIskeleti() {
       {/* Arama ve süzgeç çubuğunun yüksekliği (ölçüldü): telefonda iki satır, yatay telefonda ve geniş ekranda tek. */}
       <div className="h-[7.4375rem] border-b border-line lg:h-[4.0625rem] kisa:h-[4.1875rem]" />
       <div className="lg:flex lg:min-h-0 lg:flex-1">
-        <div className="hidden bg-[#d8e3e7] lg:block lg:flex-1" />
+        <div className="hidden bg-harita-deniz lg:block lg:flex-1" />
         <div className="px-4 py-6 text-sm text-ink-soft lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem]" role="status">
           Turlar yükleniyor…
         </div>

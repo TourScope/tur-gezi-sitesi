@@ -189,12 +189,12 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
   }, [baslik, duraklar]);
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-line bg-[#d8e3e7] ${className}`}>
+    <div className={`relative overflow-hidden rounded-2xl border border-line bg-harita-deniz ${className}`}>
       <div ref={kapRef} className="h-full w-full" />
       {/* Harita hazır olana kadar (ya da çizilemezse) aynı rotanın basit çizimi; hazır olunca yavaşça kaybolur. */}
       <div
         aria-hidden={durum === "hazir"}
-        className={`absolute inset-0 bg-[#d8e3e7] transition-opacity duration-500 ${durum === "hazir" ? "pointer-events-none opacity-0" : ""}`}
+        className={`absolute inset-0 bg-harita-deniz transition-opacity duration-500 ${durum === "hazir" ? "pointer-events-none opacity-0" : ""}`}
       >
         <TurkiyeHaritasi
           baslik={baslik}

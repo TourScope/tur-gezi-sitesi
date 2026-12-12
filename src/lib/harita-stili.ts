@@ -1,6 +1,7 @@
 import type { FeatureCollection } from "geojson";
 import type { ExpressionSpecification, MapOptions, StyleSpecification } from "maplibre-gl";
-import { HARITA_ZEMINI } from "@/lib/harita-renkleri";
+import { haritaZemini } from "@/lib/harita-renkleri";
+import { cssRengi } from "@/lib/tasarim-renkleri";
 import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi, type Komsular } from "@/lib/harita-verisi";
 
 /**
@@ -12,17 +13,20 @@ import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi, type Kom
  * komşularla" yönü, renkler proje dosyalarındaki turla-tasarim/harita-yonleri/tarif.md'de.
  */
 
-const RENK = {
-  ...HARITA_ZEMINI,
-  /** Seçili il ya da bölgenin dışı bu renkle hafifçe koyulaşır. */
-  soluk: "#16202e",
-  murekkep: "#16202e",
-  /** Sitenin marka renkleri (globals.css: brand, brand-soft). */
-  marka: "#0d7666",
-  markaAcik: "#e3f1ee",
-  turuncu: "#b84a17",
-  beyaz: "#ffffff",
-};
+/** Renkler globals.css'ten çalışırken okunur (docs/TASARIM.md); haritanın kurulduğu anda bir kez. */
+function renkler() {
+  return {
+    ...haritaZemini(),
+    /** Seçili il ya da bölgenin dışı bu renkle hafifçe koyulaşır. */
+    soluk: cssRengi("ink"),
+    murekkep: cssRengi("ink"),
+    marka: cssRengi("brand"),
+    markaAcik: cssRengi("brand-soft"),
+    turuncu: cssRengi("harita-yer"),
+    /** Rota çizgilerinin altındaki kenar: her zeminde okunsun diye beyaz. */
+    beyaz: "#ffffff",
+  };
+}
 
 const bos = (): FeatureCollection => ({ type: "FeatureCollection", features: [] });
 
@@ -48,6 +52,7 @@ export const TURKCE_METINLER: MapOptions["locale"] = {
  * Türkiye denizin ortasında tek başına çizilir.
  */
 export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null): StyleSpecification {
+  const RENK = renkler();
   return {
     version: 8,
     sources: {

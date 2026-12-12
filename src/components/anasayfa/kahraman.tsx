@@ -22,7 +22,7 @@ export function Kahraman() {
   } as CSSProperties;
 
   return (
-    <section className="relative isolate overflow-x-clip bg-gradient-to-b from-[#0c3a41] to-[#082a30] xl:pb-8">
+    <section className="relative isolate overflow-x-clip bg-gradient-to-b from-giris-ust to-giris-alt xl:pb-8">
       <div className="mx-auto max-w-6xl px-4 pt-16 md:px-6 md:pt-24 lg:pt-14 lg:text-center xl:pt-12">
         <p className="text-sm font-semibold text-white/85">
           {rotalar.length} rota · {toplamTur} tur · {toplamAcenta} acenta

@@ -1,14 +1,18 @@
+import { cssRengi } from "@/lib/tasarim-renkleri";
+
 /**
- * Haritaların zemin renkleri: büyük harita (harita-stili.ts) ve kartlardaki küçük SVG haritalar
- * (turkiye-haritasi.tsx) aynı görünsün diye tek yerde. Emre'nin seçtiği "Sade, denizler ve komşularla" yönü.
- * Deniz rengi Tailwind sınıflarında da yazılı (bg-[#d8e3e7]): sınıf adı derlenirken okunduğu için oradan alınamıyor.
+ * Büyük haritaların (harita-stili.ts) zemin renkleri. Değerler src/app/globals.css'teki `--color-harita-*`
+ * renklerinden çalışırken okunur; kartlardaki küçük SVG haritalar (turkiye-haritasi.tsx) aynı renkleri
+ * `fill-harita-*` sınıflarıyla alır. Emre'nin seçtiği "Sade, denizler ve komşularla" yönü.
  */
-export const HARITA_ZEMINI = {
-  deniz: "#d8e3e7",
-  komsu: "#e6e3db",
-  komsuSiniri: "#d6d1c4",
-  kara: "#fdfcf9",
-  ilSiniri: "#e3dfd4",
-  bolgeSiniri: "#cfc8b7",
-  ulkeSiniri: "#9a927f",
-} as const;
+export function haritaZemini() {
+  return {
+    deniz: cssRengi("harita-deniz"),
+    komsu: cssRengi("harita-komsu"),
+    komsuSiniri: cssRengi("harita-komsu-siniri"),
+    kara: cssRengi("harita-kara"),
+    ilSiniri: cssRengi("harita-il-siniri"),
+    bolgeSiniri: cssRengi("harita-bolge-siniri"),
+    ulkeSiniri: cssRengi("harita-ulke-siniri"),
+  };
+}

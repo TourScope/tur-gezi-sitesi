@@ -1,5 +1,4 @@
 import { noktalaraCevir, yumusakCizgi, type Konum } from "@/lib/cizim";
-import { HARITA_ZEMINI as ZEMIN } from "@/lib/harita-renkleri";
 import { MAP_HEIGHT, MAP_WIDTH, project } from "@/lib/turkiye-harita";
 import { CEVRE_KUTUSU } from "@/lib/turkiye-siniri";
 
@@ -90,12 +89,12 @@ export function TurkiyeHaritasi({
       {cevre ? (
         // Büyük haritadaki sıra: deniz, komşu ülkeler ve aralarındaki sınırlar, Türkiye, il sınırları, ülke sınırı.
         <>
-          <rect x={CEVRE_KUTUSU.x} y={CEVRE_KUTUSU.y} width={CEVRE_KUTUSU.w} height={CEVRE_KUTUSU.h} fill={ZEMIN.deniz} />
-          <use href={`${CEVRE}#komsu-ulkeler`} fill={ZEMIN.komsu} />
-          <use href={`${CEVRE}#komsu-sinirlari`} stroke={ZEMIN.komsuSiniri} strokeWidth={0.8} />
-          <use href="#turkiye-sinir" fill={ZEMIN.kara} />
-          <use href={`${CEVRE}#il-sinirlari`} stroke={ZEMIN.ilSiniri} strokeWidth={0.8} />
-          <use href="#turkiye-sinir" fill="none" stroke={ZEMIN.ulkeSiniri} strokeWidth={1} />
+          <rect x={CEVRE_KUTUSU.x} y={CEVRE_KUTUSU.y} width={CEVRE_KUTUSU.w} height={CEVRE_KUTUSU.h} className="fill-harita-deniz" />
+          <use href={`${CEVRE}#komsu-ulkeler`} className="fill-harita-komsu" />
+          <use href={`${CEVRE}#komsu-sinirlari`} className="stroke-harita-komsu-siniri" strokeWidth={0.8} />
+          <use href="#turkiye-sinir" className="fill-harita-kara" />
+          <use href={`${CEVRE}#il-sinirlari`} className="stroke-harita-il-siniri" strokeWidth={0.8} />
+          <use href="#turkiye-sinir" fill="none" className="stroke-harita-ulke-siniri" strokeWidth={1} />
         </>
       ) : (
         <use href="#turkiye-sinir" className="fill-land stroke-land-edge" strokeWidth={1} />
@@ -109,7 +108,7 @@ export function TurkiyeHaritasi({
             <path
               d={cizgi}
               fill="none"
-              stroke="#ffffff"
+              className="stroke-white"
               strokeWidth={7}
               strokeLinecap="round"
               strokeLinejoin="round"
