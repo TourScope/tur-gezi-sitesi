@@ -45,7 +45,7 @@ Her ekranda bir soru vardır. Seçeneğe dokununca sonraki soruya geçilir. Her 
 
 Yukarıdan aşağıya:
 
-1. **Gezgin tipi:** büyük başlık ve tek cümle (ör. "Sen bir *Kar Ekspresi Romantiği*sin").
+1. **Gezgin tipi:** büyük başlık ve tek cümle (ör. "Sen bir *Kar Gezgini*sin").
    - Tip yalnızca 2. sorunun (tema) cevabından seçilir: 6 tema ve "Fark etmez" için 7 tip.
    - Metinleri İçerik ekibi yazar, cinsiyet ve yaş varsaymaz, "sen" diye hitap eder.
    - Tip yalnızca süstür, sıralamayı değiştirmez.
@@ -76,13 +76,13 @@ Yukarıdan aşağıya:
    - 3'ten az rota uyuyorsa uyan kadar kart gösterilir.
 4. **"Bütün uygun turları haritada gör (N tur)":** `/turlar/?zaman=…&tema=…&sure=…&butce=…&kalkis=…` adresine gider. "Fark etmez" denen filtreler adrese yazılmaz.
 5. **Paylaş:** "WhatsApp'ta paylaş" ve "Bağlantıyı kopyala". Telefonda tarayıcının paylaşma menüsü varsa (`navigator.share`) o açılır.
-   - Mesaj: "Ben *Kar Ekspresi Romantiği* çıktım. Sen ne çıkacaksın? <bağlantı>". Site adı `site.ts`'ten alınır.
+   - Mesaj: "Ben *Kar Gezgini* çıktım. Sen ne çıkacaksın? <bağlantı>". Site adı `site.ts`'ten alınır.
    - WhatsApp bağlantısı `https://wa.me/?text=…` olur. Yalnızca tıklanınca açılır, sayfaya dış betik eklenmez.
 6. **Yeniden başla** bağlantısı.
 
 Örnek veri döneminde sonuç ekranında da "Örnek veri" notu durur.
 
-**Paylaşılan bağlantıyı açan kişi:** sonuç ekranını görür, en üstte "Arkadaşın *Kar Ekspresi Romantiği* çıktı. Sen de çöz" düğmesi olur. Kartlar ve harita düğmesi normal çalışır.
+**Paylaşılan bağlantıyı açan kişi:** sonuç ekranını görür, en üstte "Arkadaşın *Kar Gezgini* çıktı. Sen de çöz" düğmesi olur. Kartlar ve harita düğmesi normal çalışır.
 
 ## Hiç sonuç çıkmazsa
 
