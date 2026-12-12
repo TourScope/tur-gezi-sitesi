@@ -542,6 +542,24 @@ export const yerler: Yer[] = [
     ulasim: ["En yakın havalimanları: Ağrı Ahmed-i Hani Havalimanı ve Iğdır Havalimanı", "Otogar: Doğubayazıt otogarı", "Doğubayazıt merkezine yaklaşık 6 km; Ağrı il merkezine yaklaşık 100 km"],
     sonKontrol: "2026-12-06",
   },
+  {
+    slug: "anitkabir",
+    ad: "Anıtkabir",
+    il: "Ankara",
+    kategoriler: ["tarih"],
+    ozet: "Atatürk'ün anıt mezarı; Rasattepe'de, Ankara'ya bakan geniş bir alanda.",
+    konum: [32.8378, 39.9256],
+    // Örnek rotalar Ankara'dan geçiyor ama Anıtkabir'i durak olarak saymıyor; durak eklenince rota buraya yazılır.
+    rotalar: [],
+    neden:
+      "Cumhuriyet'in kurucusu Mustafa Kemal Atatürk'ün mezarını ziyaret etmek, Türkiye tarihini yerinde hissetmenin en doğrudan yollarından biridir. Aslanlı Yol'dan Tören Meydanı'na yürüyüş, Şeref Holü ve altındaki Atatürk ve Kurtuluş Savaşı Müzesi aynı ziyarette görülür.",
+    tarihce:
+      "Atatürk 10 Kasım 1938'de İstanbul'da öldü ve naaşı geçici olarak Ankara'daki Etnografya Müzesi'ne konuldu. Anıt mezar için açılan uluslararası yarışmayı mimarlar Emin Onat ve Orhan Arda kazandı. Rasattepe'de yapımına 1944'te başlandı; naaşı 10 Kasım 1953'te büyük bir törenle Anıtkabir'e taşındı. Alanda İsmet İnönü'nün mezarı da bulunur. Anıt, eski Anadolu uygarlıklarından ve Türk mimarisinden izler taşıyan sade ve anıtsal bir üslupla yapıldı.",
+    mevsim: "Tüm yıl; 10 Kasım ve milli bayramlarda çok kalabalık olur, resmi törenler yapılır.",
+    resmi: { ad: "Anıtkabir Komutanlığı", url: "https://www.anitkabir.tsk.tr/" },
+    ulasim: ["En yakın havalimanı: Ankara Esenboğa Havalimanı", "Otogar: Ankara AŞTİ otogarı", "Ankara il merkezindedir; Tandoğan metro durağına yürüme mesafesinde"],
+    sonKontrol: "2026-12-12",
+  },
 ];
 
 export const yerBul = new Map(yerler.map((yer) => [yer.slug, yer]));
