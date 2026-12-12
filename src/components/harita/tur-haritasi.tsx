@@ -32,6 +32,31 @@ const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type Durum = "bekliyor" | "yukleniyor" | "hazir" | "hata";
 
+let ayrintiProtokoluKayitli = false;
+
+/** DENEME: sayfanın zaten indirdiği Inter dosyaları (next/font), harita yazıları da aynı dosyalarla çizilsin. */
+function interDosyalari(): { url: string; "unicode-range"?: string[] }[] {
+  const dosyalar: { url: string; "unicode-range"?: string[] }[] = [];
+  for (const sayfa of Array.from(document.styleSheets)) {
+    let kurallar: CSSRuleList;
+    try {
+      kurallar = sayfa.cssRules;
+    } catch {
+      continue;
+    }
+    for (const kural of Array.from(kurallar)) {
+      if (!(kural instanceof CSSFontFaceRule)) continue;
+      if (kural.style.getPropertyValue("font-family").replace(/["']/g, "").trim() !== "Inter") continue;
+      const adres = kural.style.getPropertyValue("src").match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+      const aralik = kural.style.getPropertyValue("unicode-range");
+      if (!adres || aralik.includes("?")) continue;
+      const url = new URL(adres, sayfa.href ?? location.href).href;
+      dosyalar.push(aralik ? { url, "unicode-range": aralik.split(",").map((a) => a.trim()) } : { url });
+    }
+  }
+  return dosyalar;
+}
+
 /** Dışarıdan "şu rotaya yakınlaş" isteği (tur kartına tıklayınca). `sayac` aynı karta tekrar tıklanınca da çalışsın diye. */
 export type KameraIstegi = { slug: string; sayac: number };
 
@@ -530,8 +555,9 @@ export function TurHaritasi({
 
     async function kur() {
       setDurum("yukleniyor");
-      const [ml, veri, yerlesimler, komsular] = await Promise.all([
+      const [ml, pm, veri, yerlesimler, komsular] = await Promise.all([
         import("maplibre-gl"),
+        import("pmtiles"),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
         // İlçe adları ya da komşu ülkeler olmasa da harita açılır.
         yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
@@ -540,12 +566,18 @@ export function TurHaritasi({
       if (iptal || !kap) return;
 
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
+      // DENEME: OpenStreetMap ayrıntıları tek dosyadan, parça parça okunur.
+      if (!ayrintiProtokoluKayitli) {
+        ml.addProtocol("pmtiles", new pm.Protocol().tile);
+        ayrintiProtokoluKayitli = true;
+      }
+      const ayrinti = { url: `pmtiles://${location.origin}${TABAN}/harita/ayrintilar.pmtiles`, yazi: interDosyalari() };
       veriRef.current = veri;
       yerlesimlerRef.current = yerlesimler;
 
       const h = new ml.Map({
         container: kap,
-        style: haritaStiliniKur(veri, komsular),
+        style: haritaStiliniKur(veri, komsular, ayrinti),
         bounds: TURKIYE_KUTUSU,
         fitBoundsOptions: { padding: turkiyePayi(kap) },
         maxBounds: KOMSU_KUTUSU,
@@ -562,6 +594,7 @@ export function TurHaritasi({
       });
       harita = h;
       haritaRef.current = h;
+      (window as unknown as { __harita?: MaplibreHaritasi }).__harita = h; // DENEME: testler kamerayı oynatsın
       h.touchZoomRotate.disableRotation();
       h.keyboard.disableRotation();
       h.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
@@ -715,11 +748,10 @@ export function TurHaritasi({
 
     // İlçe adları sadece seçili ilde: önce il merkezi, sonra nüfusa göre. Seçili ilin kendi adı yazılmaz.
     for (const etiket of ilceEtiketleriRef.current) etiket.el.remove();
+    // DENEME: il seçili değilken de yakınlaşınca bütün ilçe ve kasaba adları (önce il merkezleri, sonra nüfus).
+    const ilSecili = secim.tur === "il";
     ilceEtiketleriRef.current =
-      secim.tur !== "il"
-        ? []
-        : yerlesimlerRef.current
-            .filter((yer) => yer.il === secim.kod)
+      (ilSecili ? yerlesimlerRef.current.filter((yer) => yer.il === secim.kod) : yerlesimlerRef.current)
             .map((yer, sira) => {
               const el = noktaliEtiket(yer.ad, yer.sehir ? "sehir" : "ilce");
               katman.appendChild(el);
@@ -730,7 +762,7 @@ export function TurHaritasi({
                 genislik: yer.ad.length * (yer.sehir ? 7.4 : 6.7) + 14,
                 yukseklik: 16,
                 sira,
-                enAzZoom: sira < 6 ? 6 : 7.2,
+                enAzZoom: ilSecili ? (sira < 6 ? 6 : 7.2) : yer.sehir ? 7.4 : 8.2,
               };
             });
     yerlestirRef.current();
