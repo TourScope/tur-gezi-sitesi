@@ -21,12 +21,11 @@ import {
 import { bolgeBul, bolgeler, type BolgeId, type IlAdi } from "@/data/iller";
 import { kategoriler, type Kategori } from "@/data/yerler";
 import { site } from "@/lib/site";
+import { cipSinifi } from "@/components/ui/cip";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
 
-const CIP_SINIFI = "inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-semibold transition";
-const cipRengi = (etkin: boolean) =>
-  etkin ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink hover:border-ink";
 
 /**
  * Gezilecek yerler: Turlar sayfasıyla aynı iskelet (Zillow düzeni). Üstte arama ve filtreler, solda harita,
@@ -123,7 +122,7 @@ export function YerAramasi() {
                     type="button"
                     aria-pressed={etkin}
                     onClick={() => kategoriDegistir(k.id)}
-                    className={`${CIP_SINIFI} ${cipRengi(etkin)}`}
+                    className={cipSinifi(etkin)}
                   >
                     <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: k.renk }} />
                     {k.ad}
@@ -154,7 +153,7 @@ export function YerAramasi() {
               type="button"
               aria-pressed={filtreler.unesco}
               onClick={() => degistir({ unesco: !filtreler.unesco })}
-              className={`${CIP_SINIFI} ${cipRengi(filtreler.unesco)}`}
+              className={cipSinifi(filtreler.unesco)}
             >
               UNESCO listesinde
             </button>
@@ -162,7 +161,7 @@ export function YerAramasi() {
               type="button"
               aria-pressed={filtreler.turlu}
               onClick={() => degistir({ turlu: !filtreler.turlu })}
-              className={`${CIP_SINIFI} ${cipRengi(filtreler.turlu)}`}
+              className={cipSinifi(filtreler.turlu)}
             >
               Turu olanlar
             </button>
@@ -254,7 +253,7 @@ export function YerAramasi() {
                 <button
                   type="button"
                   onClick={temizle}
-                  className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                  className={`${dugmeSinifi("ana")} mt-4`}
                 >
                   Temizle
                 </button>
@@ -276,7 +275,7 @@ export function YerAramasi() {
           window.scrollTo(0, 0);
           setGorunum((g) => (g === "liste" ? "harita" : "liste"));
         }}
-        className="fixed bottom-7 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-ink/90 lg:hidden"
+        className={`${dugmeSinifi("koyu")} fixed bottom-7 left-1/2 z-30 -translate-x-1/2 shadow-xl lg:hidden`}
       >
         {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} yer)`}
       </button>

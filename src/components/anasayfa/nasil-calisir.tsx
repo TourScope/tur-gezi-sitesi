@@ -1,3 +1,5 @@
+import { KART } from "@/components/ui/kart";
+
 /** Üç adım: ana sayfada ve Nasıl çalışır sayfasında aynı metin. */
 export const adimlar = [
   {
@@ -29,7 +31,7 @@ export function NasilCalisir() {
           {adimlar.map((adim, sira) => (
             <li
               key={adim.baslik}
-              className="flex gap-4 rounded-2xl border border-line bg-surface p-5 md:flex-col md:gap-0 md:p-6"
+              className={`${KART} flex gap-4 p-5 md:flex-col md:gap-0 md:p-6`}
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand font-display text-lg font-semibold text-white">
                 {sira + 1}

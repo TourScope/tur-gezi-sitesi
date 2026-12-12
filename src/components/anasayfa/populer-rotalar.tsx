@@ -4,6 +4,8 @@ import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { rotalar } from "@/data/rotalar";
 import { rotaEnUygunFiyatlari } from "@/data/turlar";
 import { geceAraligi, tl } from "@/lib/bicim";
+import { Rozet } from "@/components/ui/rozet";
+import { KART } from "@/components/ui/kart";
 
 export function PopulerRotalar() {
   return (
@@ -21,7 +23,7 @@ export function PopulerRotalar() {
           <li key={rota.slug} className="w-[82%] shrink-0 snap-start sm:w-auto">
             <Link
               href={`/turlar?rota=${rota.slug}`}
-              className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
+              className={`${KART} group flex h-full flex-col p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg`}
             >
               <div className="overflow-hidden rounded-xl bg-harita-deniz">
                 <TurkiyeHaritasi
@@ -35,9 +37,9 @@ export function PopulerRotalar() {
               </div>
               <div className="mt-4 flex items-start justify-between gap-3">
                 <h3 className="text-lg font-semibold text-ink group-hover:text-brand">{rota.ad}</h3>
-                <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
+                <Rozet ton="acik" className="shrink-0">
                   {rota.sezon}
-                </span>
+                </Rozet>
               </div>
               <p className="mt-1 text-sm text-ink-soft">
                 {rota.turSayisi} tur · {geceAraligi(rota.gece)}

@@ -3,6 +3,7 @@ import { Logo } from "@/components/logo";
 import { MobilMenu } from "@/components/mobil-menu";
 import { KayitliTurlarBaglantisi } from "@/components/turlar/kayitli-turlar-baglantisi";
 import { anaMenu } from "@/lib/site";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 export function SiteHeader() {
   return (
@@ -28,7 +29,7 @@ export function SiteHeader() {
           <KayitliTurlarBaglantisi />
           <Link
             href="/acentalar"
-            className="hidden rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand sm:inline-flex"
+            className={`${dugmeSinifi("ikincil", "kucuk")} max-sm:hidden`}
           >
             Acentalar için
           </Link>

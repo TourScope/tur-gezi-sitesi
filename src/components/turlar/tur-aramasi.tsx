@@ -49,6 +49,8 @@ import {
   type Siralama,
   type Sure,
 } from "@/lib/tur-aramasi";
+import { cipSinifi } from "@/components/ui/cip";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 /** Listede bir seferde gösterilen tur sayısı. */
 const SAYFA = 24;
@@ -340,7 +342,7 @@ function Arama() {
                   yerKaldir();
                   odakBostaKalirsa(ilkFiltre);
                 }}
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-brand bg-brand-soft pl-3 pr-2.5 text-sm font-semibold text-brand-strong transition hover:border-brand-strong"
+                className={cipSinifi(true)}
               >
                 <KonumIkonu className="h-4 w-4" />
                 {seciliYer.ad}
@@ -717,7 +719,7 @@ function Arama() {
                       <button
                         type="button"
                         onClick={() => kaldirilaniCikar(id)}
-                        className="mt-2 rounded-lg border border-ink px-3 py-1.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white"
+                        className={`${dugmeSinifi("cizgili", "kucuk")} mt-2`}
                       >
                         Listeden çıkar
                       </button>
@@ -754,7 +756,7 @@ function Arama() {
                         hepsiniTemizle();
                         odakBostaKalirsa(() => listeBasligiRef.current);
                       }}
-                      className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                      className={`${dugmeSinifi("ana")} mt-4`}
                     >
                       Bütün turları göster
                     </button>
@@ -779,7 +781,7 @@ function Arama() {
                         hepsiniTemizle();
                         odakBostaKalirsa(() => listeBasligiRef.current);
                       }}
-                      className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+                      className={`${dugmeSinifi("ana")} mt-4`}
                     >
                       {kayitliGorunum ? "Filtreleri temizle" : "Bütün turları göster"}
                     </button>
@@ -793,7 +795,7 @@ function Arama() {
                 <button
                   type="button"
                   onClick={() => setGosterilen((n) => n + SAYFA)}
-                  className="rounded-lg border border-ink px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white"
+                  className={dugmeSinifi("cizgili")}
                 >
                   Daha fazla tur göster ({sirali.length - gosterilen} tur daha)
                 </button>
@@ -824,7 +826,7 @@ function Arama() {
             setKartRota(null);
             setGorunum((g) => (g === "liste" ? "harita" : "liste"));
           }}
-          className="fixed bottom-7 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-ink/90 lg:hidden"
+          className={`${dugmeSinifi("koyu")} fixed bottom-7 left-1/2 z-30 -translate-x-1/2 shadow-xl lg:hidden`}
         >
           {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} tur)`}
         </button>

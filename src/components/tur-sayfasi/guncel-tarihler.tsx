@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { bugunuBul } from "@/lib/bugun";
+import { Rozet } from "@/components/ui/rozet";
 
 /** Sıradaki kalkışlar listesinin bir satırı: yazılar sunucuda hazırlanır, burada yalnızca tarihe göre süzülür. */
 export type KalkisSatiri = { tarih: string; yazi: string; gun: string; donemler: string[] };
@@ -31,9 +32,7 @@ export function SiradakiKalkislar({ satirlar, hazirlanmaGunu }: { satirlar: Kalk
             {satir.yazi} <span className="text-ink-soft">{satir.gun}</span>
           </span>
           {satir.donemler.length > 0 && (
-            <span className="rounded-full bg-accent-soft px-2 text-xs font-semibold leading-5 text-ink">
-              {satir.donemler.join(", ")}
-            </span>
+            <Rozet ton="vurgu">{satir.donemler.join(", ")}</Rozet>
           )}
         </li>
       ))}

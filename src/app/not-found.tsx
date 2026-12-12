@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 export default function SayfaBulunamadi() {
   return (
@@ -9,13 +10,13 @@ export default function SayfaBulunamadi() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-strong"
+          className={dugmeSinifi("ana")}
         >
           Ana sayfaya dön
         </Link>
         <Link
           href="/turlar"
-          className="rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand"
+          className={dugmeSinifi("ikincil")}
         >
           Turlara göz at
         </Link>
