@@ -66,7 +66,7 @@ Yukarıdan aşağıya:
 3. **En uygun 3 rota kartı:**
    - Bütün cevaplara uyan en az bir turu olan rotalar listelenir.
    - Sıra: rotanın uyan turları içindeki en düşük her şey dahil tahmini fiyat, eşitse en yakın kalkış.
-   - Tema "Fark etmez" ise 3 kart mümkün olduğunca farklı temalardan seçilir: aynı sırayla gidilir, daha önce seçilen bir kartla aynı temadaki rota atlanır; 3'e tamamlanamazsa atlananlar sırayla eklenir.
+   - Tema "Fark etmez" ise 3 kart mümkün olduğunca farklı temalardan seçilir: aynı sırayla gidilir, ana teması (`temalar[0]`) daha önce seçilen bir kartınkiyle aynı olan rota atlanır; 3'e tamamlanamazsa atlananlar sırayla eklenir.
    - Her kartta:
      - rotanın küçük haritası, rota adı;
      - "≈ X TL'den · tahmini, her şey dahil" (uyan turlardan hesaplanır);
