@@ -122,12 +122,13 @@ export function TurKarti({ tur, rota, vurgulu, onVurgula }: Props) {
         vurgulu ? "border-ink" : "border-line"
       }`}
     >
-      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-lg bg-paper sm:aspect-[16/9] sm:self-stretch sm:rounded-none">
+      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-lg bg-[#d8e3e7] sm:aspect-[16/9] sm:self-stretch sm:rounded-none">
         <TurkiyeHaritasi
           baslik={`${rota.ad} rotası: ${rota.duraklar.map((d) => d.ad).join(", ")}`}
           rotalar={[{ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }]}
           boyut="kucuk"
           yakinlastir
+          cevre
           className="h-full w-full transition duration-300 group-hover:scale-[1.03]"
         />
         <span className="absolute left-2.5 top-2.5 hidden rounded-md bg-surface/95 px-2 py-1 text-xs font-semibold text-ink shadow-sm sm:block">

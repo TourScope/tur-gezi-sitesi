@@ -67,13 +67,14 @@ export function RotaGrubuKarti({ grup, acik, vurgulu, onAcKapat, onVurgula, onHa
             type="button"
             onClick={() => onHaritadaGoster(rota.slug)}
             aria-label={`${rota.ad} rotasını haritada göster`}
-            className="relative z-10 row-span-2 aspect-[4/3] self-start overflow-hidden rounded-lg bg-paper transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="relative z-10 row-span-2 aspect-[4/3] self-start overflow-hidden rounded-lg bg-[#d8e3e7] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <TurkiyeHaritasi
               baslik={`${rota.ad} rotası: ${rota.duraklar.map((d) => d.ad).join(", ")}`}
               rotalar={[{ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }]}
               boyut="kucuk"
               yakinlastir
+              cevre
               className="h-full w-full"
             />
           </button>

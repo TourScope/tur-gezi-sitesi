@@ -1,5 +1,7 @@
 import { noktalaraCevir, yumusakCizgi, type Konum } from "@/lib/cizim";
+import { HARITA_ZEMINI as ZEMIN } from "@/lib/harita-renkleri";
 import { MAP_HEIGHT, MAP_WIDTH, project } from "@/lib/turkiye-harita";
+import { CEVRE_KUTUSU } from "@/lib/turkiye-siniri";
 
 export type HaritaRotasi = { id: string; duraklar: readonly Konum[] };
 export type HaritaNoktasi = { id: string; konum: Konum };
@@ -13,12 +15,24 @@ type Props = {
   boyut?: "buyuk" | "kucuk";
   /** Bütün Türkiye yerine rotanın geçtiği bölgeyi yakından gösterir. */
   yakinlastir?: boolean;
+  /**
+   * Türkiye'yi büyük haritadaki gibi denizin ortasında, il sınırları ve çevresindeki ülkelerle çizer (kartlar). Kap
+   * haritadan daha uzunsa (4:3 kart gibi) üstte ve altta kalan boşlukta da deniz ve komşular görünür.
+   */
+  cevre?: boolean;
   className?: string;
 };
 
 type Kutu = { x: number; y: number; w: number; h: number };
 
 const TUM_HARITA: Kutu = { x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT };
+
+/**
+ * İl sınırları ve komşu ülkeler ayrı bir dosyada (scripts/kucuk-harita-cevresi.mjs üretir): her kartın içine yazılsa
+ * sayfa kart başına büyürdü, böyle tarayıcı bir kez indirir. Gelmezse kartta deniz ve Türkiye kalır, rota yine okunur.
+ * Site GitHub Pages'te bir alt klasörde yayınlandığı için adresin başına o klasör eklenir.
+ */
+const CEVRE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/harita/kucuk-harita-cevresi.svg`;
 
 /**
  * Noktaları içine alan, kenarlarında biraz pay bırakan ve haritanın en-boy oranını koruyan kutu.
@@ -48,6 +62,7 @@ export function TurkiyeHaritasi({
   noktalar = [],
   boyut = "buyuk",
   yakinlastir = false,
+  cevre = false,
   className = "",
 }: Props) {
   const kucuk = boyut === "kucuk";
@@ -72,7 +87,19 @@ export function TurkiyeHaritasi({
       aria-label={baslik}
       className={className}
     >
-      <use href="#turkiye-sinir" className="fill-land stroke-land-edge" strokeWidth={1} />
+      {cevre ? (
+        // Büyük haritadaki sıra: deniz, komşu ülkeler ve aralarındaki sınırlar, Türkiye, il sınırları, ülke sınırı.
+        <>
+          <rect x={CEVRE_KUTUSU.x} y={CEVRE_KUTUSU.y} width={CEVRE_KUTUSU.w} height={CEVRE_KUTUSU.h} fill={ZEMIN.deniz} />
+          <use href={`${CEVRE}#komsu-ulkeler`} fill={ZEMIN.komsu} />
+          <use href={`${CEVRE}#komsu-sinirlari`} stroke={ZEMIN.komsuSiniri} strokeWidth={0.8} />
+          <use href="#turkiye-sinir" fill={ZEMIN.kara} />
+          <use href={`${CEVRE}#il-sinirlari`} stroke={ZEMIN.ilSiniri} strokeWidth={0.8} />
+          <use href="#turkiye-sinir" fill="none" stroke={ZEMIN.ulkeSiniri} strokeWidth={1} />
+        </>
+      ) : (
+        <use href="#turkiye-sinir" className="fill-land stroke-land-edge" strokeWidth={1} />
+      )}
 
       {rotalar.map((rota) => {
         const duraklar = noktalaraCevir(rota.duraklar);
@@ -97,13 +124,14 @@ export function TurkiyeHaritasi({
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
             />
+            {/* Büyük haritadaki gibi turun kalktığı ilk durağın içi dolu. */}
             {duraklar.map(([x, y], sira) => (
               <circle
                 key={sira}
                 cx={x}
                 cy={y}
                 r={durakYaricapi}
-                className="fill-surface stroke-brand"
+                className={sira === 0 ? "fill-brand stroke-brand" : "fill-surface stroke-brand"}
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
               />
