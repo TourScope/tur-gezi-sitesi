@@ -7,7 +7,7 @@ export function KategoriRozeti({ kategori, kucuk = false }: { kategori: Kategori
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-surface font-semibold text-ink ${
-        kucuk ? "px-2 py-0.5 text-[0.7rem]" : "px-2.5 py-1 text-xs"
+        kucuk ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-xs"
       }`}
     >
       <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: k.renk }} />
@@ -21,7 +21,7 @@ export function UnescoRozeti({ kucuk = false }: { kucuk?: boolean }) {
     <span
       title="UNESCO Dünya Mirası Listesi'nde"
       className={`inline-flex items-center rounded-full bg-ink font-semibold tracking-wide text-white ${
-        kucuk ? "px-2 py-0.5 text-[0.7rem]" : "px-2.5 py-1 text-xs"
+        kucuk ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-xs"
       }`}
     >
       UNESCO

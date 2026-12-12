@@ -974,7 +974,7 @@ export function TurHaritasi({
   return (
     <div
       ref={sariciRef}
-      className={`tg-tur-haritasi relative overflow-hidden bg-[#d8e3e7] ${className}`}
+      className={`tg-tur-haritasi relative overflow-hidden bg-harita-deniz ${className}`}
       onKeyDown={(olay) => {
         if (olay.key !== "Escape") return;
         // Esc önce alttaki kartı kapatır, sonra seçimleri sırayla kaldırır.
@@ -986,7 +986,7 @@ export function TurHaritasi({
       <div ref={kapRef} className="h-full w-full" role="region" aria-label="Etkileşimli Türkiye haritası" />
 
       {durum !== "hazir" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#d8e3e7] p-6">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-harita-deniz p-6">
           <TurkiyeHaritasi
             baslik="Türkiye haritası üzerinde tur rotaları"
             rotalar={rotalar.map((rota) => ({ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }))}

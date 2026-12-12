@@ -393,7 +393,7 @@ function AyniRotadakiTurlar({
                     {buTur && (
                       <>
                         {" "}
-                        <span className="ml-0.5 inline-block rounded-full bg-brand px-2 align-[1px] text-[11px] font-semibold leading-4 text-white">
+                        <span className="ml-0.5 inline-block rounded-full bg-brand px-2 align-[1px] text-xs font-semibold leading-4 text-white">
                           Bu tur
                         </span>
                       </>

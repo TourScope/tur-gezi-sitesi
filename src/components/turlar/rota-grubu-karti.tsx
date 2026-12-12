@@ -67,7 +67,7 @@ export function RotaGrubuKarti({ grup, acik, vurgulu, onAcKapat, onVurgula, onHa
             type="button"
             onClick={() => onHaritadaGoster(rota.slug)}
             aria-label={`${rota.ad} rotasını haritada göster`}
-            className="relative z-10 row-span-2 aspect-[4/3] self-start overflow-hidden rounded-lg bg-[#d8e3e7] transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="relative z-10 row-span-2 aspect-[4/3] self-start overflow-hidden rounded-lg bg-harita-deniz transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <TurkiyeHaritasi
               baslik={`${rota.ad} rotası: ${rota.duraklar.map((d) => d.ad).join(", ")}`}
@@ -184,7 +184,7 @@ function enUygunMu(grup: RotaGrubu, tur: Tur): boolean {
 
 function EnUygunEtiketi() {
   return (
-    <span className="inline-block whitespace-nowrap rounded-full bg-brand px-2 py-px text-[11px] font-semibold leading-4 text-white">
+    <span className="inline-block whitespace-nowrap rounded-full bg-brand px-2 py-px text-xs font-semibold leading-4 text-white">
       En uygun
     </span>
   );
@@ -337,7 +337,7 @@ function KarsilastirmaSatirlari({ grup }: { grup: RotaGrubu }) {
             {tur.gece} gece · {tur.kalkis} kalkışlı · {ulasimAdlari[tur.ulasim]} ·{" "}
             <span className="whitespace-nowrap">Sıradaki kalkış {kisaTarih(tur.tarihler[0])}</span>
           </p>
-          <p className="col-span-2 text-[11px] text-ink-soft">{sonKontrol(tur.sonKontrol)}</p>
+          <p className="col-span-2 text-xs text-ink-soft">{sonKontrol(tur.sonKontrol)}</p>
           <div className="col-span-2 mt-1.5 flex items-center justify-between gap-3">
             <AyrintilarBaglantisi tur={tur} className="text-xs" />
             <div className="flex items-center gap-1.5">

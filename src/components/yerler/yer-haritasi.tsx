@@ -352,7 +352,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
       const el = document.createElement("button");
       el.type = "button";
       el.className = NOKTA_SINIFI;
-      el.style.backgroundColor = kategoriBul.get(yer.kategoriler[0])?.renk ?? "#16202e";
+      el.style.backgroundColor = kategoriBul.get(yer.kategoriler[0])?.renk ?? "var(--color-ink)";
       el.style.display = "none";
       const sayi = turSayisi(yer.slug);
       const aciklama = `${yer.il} · ${sayi ? `${sayi} tur uğruyor` : "uğrayan tur yok"}`;
@@ -427,11 +427,11 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
   const secimYazisi = il ?? (bolge ? `${bolgeBul.get(bolge)?.ad} Bölgesi` : null);
 
   return (
-    <div className={`relative overflow-hidden bg-[#d8e3e7] ${className}`}>
+    <div className={`relative overflow-hidden bg-harita-deniz ${className}`}>
       <div ref={kapRef} className="h-full w-full" role="region" aria-label="Gezilecek yerler haritası" />
 
       {durum !== "hazir" && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#d8e3e7] p-6">
+        <div className="absolute inset-0 flex items-center justify-center bg-harita-deniz p-6">
           <p className="max-w-xs text-center text-sm text-ink-soft" role="status">
             {durum === "hata"
               ? "Harita bu tarayıcıda açılamadı. Yerleri yandaki listeden inceleyebilirsin."

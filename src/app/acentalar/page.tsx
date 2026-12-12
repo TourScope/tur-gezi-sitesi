@@ -109,7 +109,7 @@ export default function AcentalarSayfasi() {
               <h3 className="mt-4 flex flex-wrap items-center gap-2 font-semibold text-ink">
                 {baslik}
                 {ileride && (
-                  <span className="rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">
+                  <span className="rounded-md bg-paper px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ink-soft">
                     İleride
                   </span>
                 )}

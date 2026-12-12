@@ -17,18 +17,18 @@ export type Bolge = {
   ad: string;
   /** Dar yerlerde (harita düğmeleri) kullanılan kısa ad. */
   kisaAd: string;
-  /** Haritadaki rengi. */
+  /** Bölge süzgecindeki noktanın rengi: globals.css'teki `--color-bolge-*` rengi. */
   renk: string;
 };
 
 export const bolgeler: Bolge[] = [
-  { id: "marmara", ad: "Marmara", kisaAd: "Marmara", renk: "#4f86e8" },
-  { id: "ege", ad: "Ege", kisaAd: "Ege", renk: "#22a99c" },
-  { id: "akdeniz", ad: "Akdeniz", kisaAd: "Akdeniz", renk: "#f0843c" },
-  { id: "ic-anadolu", ad: "İç Anadolu", kisaAd: "İç Anadolu", renk: "#dbb436" },
-  { id: "karadeniz", ad: "Karadeniz", kisaAd: "Karadeniz", renk: "#4fae55" },
-  { id: "dogu-anadolu", ad: "Doğu Anadolu", kisaAd: "Doğu Anadolu", renk: "#9474d4" },
-  { id: "guneydogu-anadolu", ad: "Güneydoğu Anadolu", kisaAd: "Güneydoğu", renk: "#de5f73" },
+  { id: "marmara", ad: "Marmara", kisaAd: "Marmara", renk: "var(--color-bolge-marmara)" },
+  { id: "ege", ad: "Ege", kisaAd: "Ege", renk: "var(--color-bolge-ege)" },
+  { id: "akdeniz", ad: "Akdeniz", kisaAd: "Akdeniz", renk: "var(--color-bolge-akdeniz)" },
+  { id: "ic-anadolu", ad: "İç Anadolu", kisaAd: "İç Anadolu", renk: "var(--color-bolge-ic-anadolu)" },
+  { id: "karadeniz", ad: "Karadeniz", kisaAd: "Karadeniz", renk: "var(--color-bolge-karadeniz)" },
+  { id: "dogu-anadolu", ad: "Doğu Anadolu", kisaAd: "Doğu Anadolu", renk: "var(--color-bolge-dogu-anadolu)" },
+  { id: "guneydogu-anadolu", ad: "Güneydoğu Anadolu", kisaAd: "Güneydoğu", renk: "var(--color-bolge-guneydogu-anadolu)" },
 ];
 
 export type Il = { kod: number; ad: string; bolge: BolgeId };

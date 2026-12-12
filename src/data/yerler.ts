@@ -9,10 +9,10 @@ import type { Konum } from "@/lib/cizim";
 export type Kategori = "tarih" | "doga" | "deniz" | "inanc";
 
 export const kategoriler: { id: Kategori; ad: string; renk: string }[] = [
-  { id: "tarih", ad: "Tarih", renk: "#b84a17" },
-  { id: "doga", ad: "Doğa", renk: "#2f7d3a" },
-  { id: "deniz", ad: "Deniz", renk: "#1f6fb2" },
-  { id: "inanc", ad: "İnanç", renk: "#7a4fb5" },
+  { id: "tarih", ad: "Tarih", renk: "var(--color-kategori-tarih)" },
+  { id: "doga", ad: "Doğa", renk: "var(--color-kategori-doga)" },
+  { id: "deniz", ad: "Deniz", renk: "var(--color-kategori-deniz)" },
+  { id: "inanc", ad: "İnanç", renk: "var(--color-kategori-inanc)" },
 ];
 
 export const kategoriBul = new Map(kategoriler.map((k) => [k.id, k]));
