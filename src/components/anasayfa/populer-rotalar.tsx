@@ -23,12 +23,13 @@ export function PopulerRotalar() {
               href={`/turlar?rota=${rota.slug}`}
               className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
             >
-              <div className="overflow-hidden rounded-xl bg-paper">
+              <div className="overflow-hidden rounded-xl bg-[#d8e3e7]">
                 <TurkiyeHaritasi
                   baslik={`${rota.ad} rotası: ${rota.duraklar.map((d) => d.ad).join(", ")}`}
                   rotalar={[{ id: rota.slug, duraklar: rota.duraklar.map((d) => d.konum) }]}
                   boyut="kucuk"
                   yakinlastir
+                  cevre
                   className="block w-full"
                 />
               </div>

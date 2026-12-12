@@ -1,5 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import type { ExpressionSpecification, MapOptions, StyleSpecification } from "maplibre-gl";
+import { HARITA_ZEMINI } from "@/lib/harita-renkleri";
 import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi, type Komsular } from "@/lib/harita-verisi";
 
 /**
@@ -12,13 +13,7 @@ import { rotaCizgileri, rotaDuraklari, yerNoktalari, type HaritaVerisi, type Kom
  */
 
 const RENK = {
-  deniz: "#d8e3e7",
-  komsu: "#e6e3db",
-  komsuSiniri: "#d6d1c4",
-  kara: "#fdfcf9",
-  ilSiniri: "#e3dfd4",
-  bolgeSiniri: "#cfc8b7",
-  ulkeSiniri: "#9a927f",
+  ...HARITA_ZEMINI,
   /** Seçili il ya da bölgenin dışı bu renkle hafifçe koyulaşır. */
   soluk: "#16202e",
   murekkep: "#16202e",

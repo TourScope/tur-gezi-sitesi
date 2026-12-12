@@ -77,7 +77,7 @@ Ayrıntılar:
 
 - **Kod:** `src/components/harita/tur-haritasi.tsx` (harita, il ve ilçe adları, fiyat etiketleri), `src/components/turlar/tur-aramasi.tsx` (sayfa düzeni, filtreler, liste), `src/lib/tur-aramasi.ts` (süzme, sıralama, arama önerileri, adres), `src/lib/harita-stili.ts` (renkler ve katmanlar), `src/lib/harita-verisi.ts` (il sınırları, il adlarının yeri, yer adlarının yüklenmesi).
 - **Bölgeler ve iller:** `src/data/iller.ts`. Bir ilin bölgesini buradan değiştirmek yeter; bölge sınırları kendiliğinden uyar. Rotalardaki her durağın ve her gezilecek yerin hangi ilde olduğu da yazılı (`il`); yanlış yazılan il adı derlemede hata verir.
-- **Dışarıdan altlık harita çekilmez:** deniz, komşu ülkeler, Türkiye ve iller sitenin kendi dosyalarından çizilir. Bir harita hizmetine bağlı değil, anahtar ya da ücret gerekmez, o hizmet kapanınca bozulmaz. Görünüm sade: deniz ve komşu ülkeler yalnızca çerçeve (ülke adı yazılmaz), Türkiye beyaz, renk yalnızca rotalarda ve fiyat etiketlerinde. Renkler `src/lib/harita-stili.ts` dosyasında; Turlar, Gezilecek yerler ve tur sayfasındaki haritalar aynı stili kullanır.
+- **Dışarıdan altlık harita çekilmez:** deniz, komşu ülkeler, Türkiye ve iller sitenin kendi dosyalarından çizilir. Bir harita hizmetine bağlı değil, anahtar ya da ücret gerekmez, o hizmet kapanınca bozulmaz. Görünüm sade: deniz ve komşu ülkeler yalnızca çerçeve (ülke adı yazılmaz), Türkiye beyaz, renk yalnızca rotalarda ve fiyat etiketlerinde. Renkler `src/lib/harita-stili.ts` dosyasında (deniz, kara ve sınır renkleri kartlardaki küçük haritalarla ortak: `src/lib/harita-renkleri.ts`); Turlar, Gezilecek yerler ve tur sayfasındaki haritalar aynı stili kullanır.
 - **Harita kütüphanesi:** [MapLibre GL JS](https://maplibre.org) (açık kaynak, ücretsiz). Arka planda çalışan parçası (`public/harita/maplibre-gl-worker.js`) her `npm run dev` ve `npm run build` sırasında `scripts/harita-iscisi.mjs` ile kendiliğinden kopyalanır, depoya eklenmez.
 - **İl adlarının yeri:** her ilin en büyük parçasında kenarlardan en uzak nokta, [polylabel](https://github.com/mapbox/polylabel) ile (ISC lisansı) sayfa açılırken hesaplanır. Yazılar birbirinin üstüne binmesin diye sığmayanlar o yakınlıkta gizlenir.
 - **Şehir, ilçe ve kasaba adları:** [OpenStreetMap](https://www.openstreetmap.org) verisi, Geofabrik'in Türkiye “places” dosyasından (`gis_osm_places_free_1`). 82 şehir (81 il merkezi ve Gebze) ile 928 ilçe merkezi ve kasaba, nüfuslarıyla `public/harita/yerlesimler.json` dosyasında (40 KB); köy ve mahalleler alınmadı. Dosya şu komutla yeniden üretilir (`.shp` dosyasının yanında aynı adlı `.dbf` dosyası da olmalı):
@@ -102,7 +102,13 @@ Ayrıntılar:
     -o public/harita/iller.topo.json format=topojson quantization=100000
   ```
 
-Ana sayfadaki popüler rotalar ve gezilecek yerler bölümleriyle tur kartlarındaki küçük haritalar basit SVG çizimler; onların Türkiye sınırı `src/lib/turkiye-harita.ts` içinde. Etkileşimli harita yüklenirken ya da açılamazsa da bu basit harita görünür.
+Ana sayfadaki popüler rotalar ve gezilecek yerler bölümleriyle tur kartlarındaki küçük haritalar basit SVG çizimler (`src/components/harita/turkiye-haritasi.tsx`); Türkiye sınırı `src/lib/turkiye-siniri.ts` içinde, her sayfada bir kez bulunur. Rota kartlarındaki haritalar büyük haritanın görünümünde: il sınırları ve komşu ülkeler `public/harita/kucuk-harita-cevresi.svg` dosyasından gelir (22 KB, tarayıcı bir kez indirir; gelmezse kartta deniz ve Türkiye kalır). İkisi büyük haritanın il ve komşu dosyalarından üretilir, Türkiye'nin kara sınırı ikisinde aynı noktalardan geçer. O dosyalar değişince şu komutla yeniden üretilir:
+
+```bash
+node scripts/kucuk-harita-cevresi.mjs
+```
+
+Etkileşimli harita yüklenirken ya da açılamazsa da bu basit harita görünür.
 
 Ana sayfanın arka planındaki Türkiye haritası ve üstündeki 14 simge (Ayasofya, Efes, Kapadokya, Nemrut…) de kodla çizildi (`src/components/anasayfa/turkiye-arka-plani.tsx` ve `turkiye-simgeleri.ts`): fotoğraf ya da başkasının çizimi yok. Türkiye sınırı yukarıdaki basit haritanınki, rotalar `src/data/rotalar.ts`'ten.
 
