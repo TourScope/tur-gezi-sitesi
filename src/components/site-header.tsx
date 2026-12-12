@@ -6,7 +6,7 @@ import { anaMenu } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-6 px-4 md:px-6 lg:px-8">
         <Logo />
         {/* Menü yalnızca tek satıra sığdığı genişlikte açık durur (1024 px ve üstü); daha dar ekranda "Menü" düğmesi. */}
