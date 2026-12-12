@@ -153,6 +153,22 @@ export const simgeler: Simge[] = [
       "M25,12.5V9.5H27V12.5",
     ].join(""),
   },
+  // Şeref Holü'nün Tören Meydanı'na bakan ön cephesi: sekiz kare sütun, düz çatı, önünde geniş merdiven.
+  {
+    id: "anitkabir",
+    ad: "Anıtkabir",
+    yer: "anitkabir",
+    konum: [32.8378, 39.9256],
+    telefonda: true,
+    cizgi: [
+      "M1,40H39",
+      "M4,40V34.5H36V40",
+      "M8,34.5V40M32,34.5V40M8,35.6H32M8,36.7H32M8,37.8H32M8,38.9H32",
+      "M6,34.5V25M7.4,34.5V25M9.8,34.5V25M11.2,34.5V25M13.6,34.5V25M15,34.5V25M17.4,34.5V25M18.8,34.5V25",
+      "M21.2,34.5V25M22.6,34.5V25M25,34.5V25M26.4,34.5V25M28.8,34.5V25M30.2,34.5V25M32.6,34.5V25M34,34.5V25",
+      "M5,25H35V22H5Z",
+    ].join(""),
+  },
   {
     id: "kapadokya",
     ad: "Kapadokya",
