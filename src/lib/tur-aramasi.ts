@@ -276,8 +276,11 @@ export function gruplariSirala(gruplar: RotaGrubu[], siralama: Siralama): RotaGr
   }
 }
 
-/** Bir rotanın haritadaki fiyat etiketi: en uygun her şey dahil fiyat ve bu rakamın bizim tahminimiz olup olmadığı. */
-export type RotaFiyati = { fiyat: number; tahmini: boolean };
+/**
+ * Bir rotanın haritadaki fiyat etiketi: en uygun her şey dahil fiyat, bu rakamın bizim tahminimiz olup olmadığı ve
+ * rotada listede kalan tur sayısı (etiketler çakışınca fiyatı görünür kalacak etiketi seçmek için).
+ */
+export type RotaFiyati = { fiyat: number; tahmini: boolean; turSayisi: number };
 
 /**
  * Listede kalan turların rotaları ve her rotanın en uygun her şey dahil fiyatı (haritadaki fiyat
@@ -289,8 +292,11 @@ export function rotaFiyatlari(liste: Tur[]): Map<string, RotaFiyati> {
   for (const tur of liste) {
     const tahmini = tahminiFiyatMi(tur);
     const onceki = fiyatlar.get(tur.rota);
+    const turSayisi = (onceki?.turSayisi ?? 0) + 1;
     if (!onceki || tur.herSeyDahil < onceki.fiyat || (tur.herSeyDahil === onceki.fiyat && !tahmini)) {
-      fiyatlar.set(tur.rota, { fiyat: tur.herSeyDahil, tahmini });
+      fiyatlar.set(tur.rota, { fiyat: tur.herSeyDahil, tahmini, turSayisi });
+    } else {
+      onceki.turSayisi = turSayisi;
     }
   }
   return fiyatlar;

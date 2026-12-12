@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { rotaEtiketi, TurHaritasi, type KameraIstegi } from "@/components/harita/tur-haritasi";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { TUR_ADRESI, useTurPenceresi } from "@/components/tur-sayfasi/tur-penceresi";
 import { AcilirMenu, SecenekListesi } from "@/components/turlar/acilir-menu";
+import { RotaAltKarti } from "@/components/turlar/rota-alt-karti";
 import { RotaGrubuKarti } from "@/components/turlar/rota-grubu-karti";
 import { TurKarti } from "@/components/turlar/tur-karti";
 import { YerAramasi } from "@/components/turlar/yer-aramasi";
@@ -61,8 +62,16 @@ const turKimlikleri = new Set(turlar.map((tur) => tur.id));
  */
 let yazilanSorgu: string | null = null;
 
-/** Telefon ve tablette (geniş ekranda harita ile liste zaten yan yana). */
-const darEkran = () => window.matchMedia("(max-width: 63.98rem)").matches;
+/** Telefon ve tablet: harita ile liste ayrı görünümlerde, haritada rotaya dokununca alttan kart açılır. */
+const DAR_EKRAN = "(max-width: 63.98rem)";
+const darEkran = () => window.matchMedia(DAR_EKRAN).matches;
+const darEkranAboneligi = (bildir: () => void) => {
+  const sorgu = window.matchMedia(DAR_EKRAN);
+  sorgu.addEventListener("change", bildir);
+  return () => sorgu.removeEventListener("change", bildir);
+};
+/** Ekran telefon ya da tablet genişliğindeyse `true`; ekran döndürülünce ya da pencere daralınca güncellenir. */
+const useDarEkran = () => useSyncExternalStore(darEkranAboneligi, darEkran, () => false);
 
 /**
  * Turlar sayfası, Zillow'un arama sayfası gibi: üstte arama ve filtreler, solda ekranı dolduran Türkiye
@@ -112,6 +121,9 @@ function Arama() {
   const [vurguluRota, setVurguluRota] = useState<string | null>(null);
   const [kameraIstegi, setKameraIstegi] = useState<KameraIstegi | null>(null);
   const [gorunum, setGorunum] = useState<"liste" | "harita">("liste");
+  /** Telefonda haritada dokunulan rota: alttan kartı açılır (turlar.md §6). Adrese yazılmaz. */
+  const [kartRota, setKartRota] = useState<string | null>(null);
+  const darEkranMi = useDarEkran();
   const [gosterilen, setGosterilen] = useState(SAYFA);
   const filtreSirasiRef = useRef<HTMLDivElement>(null);
   const listeBasligiRef = useRef<HTMLHeadingElement>(null);
@@ -137,6 +149,9 @@ function Arama() {
     gorunurListe === "gruplu" ? ([...acikRotalar].reverse().find((slug) => fiyatlar.has(slug)) ?? null) : null;
   const seciliRota = filtreler.rota ? rotaBul.get(filtreler.rota) : undefined;
   const seciliYer = filtreler.yer ? yerBul.get(filtreler.yer) : undefined;
+  /** Alttaki kartın rotası: yalnızca telefonda harita görünümünde ve rota filtrelerden sonra listede kalıyorsa. */
+  const kartGrubu =
+    darEkranMi && gorunum === "harita" && kartRota ? gruplar.find((grup) => grup.rota.slug === kartRota) : undefined;
   /** Rota seçimi kalkınca arama kutusunda kalan yazı: yer, il ya da bölge adı. */
   const genelAramaMetni = seciliYer ? seciliYer.ad : secim.tur === "turkiye" ? "" : secimAdi(secim);
 
@@ -246,6 +261,23 @@ function Arama() {
     setGosterilen(SAYFA);
   };
 
+  /** Alttaki kartı kapatır; odak kartı açan etikete (küçük noktaysa noktaya) döner. */
+  const kartiKapat = () => {
+    if (!kartGrubu) return;
+    const slug = kartGrubu.rota.slug;
+    setKartRota(null);
+    requestAnimationFrame(() => rotaEtiketi(slug)?.focus({ preventScroll: true }));
+  };
+
+  /** Karttaki "N turu gör": liste o rotanın turlarıyla (gruplu görünümde kartı açık) gelir, odak listenin başlığında. */
+  const kartinTurlari = (slug: string) => {
+    rotaSec(slug);
+    setKartRota(null);
+    setGorunum("liste");
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => listeBasligiRef.current?.focus({ preventScroll: true }));
+  };
+
   const haritadaGoster = (slug: string) => {
     setKameraIstegi((onceki) => ({ slug, sayac: (onceki?.sayac ?? 0) + 1 }));
     if (darEkran()) {
@@ -276,10 +308,11 @@ function Arama() {
     >
       {/* Arama ve filtreler */}
       {/* z-40: açılan filtre menüsü telefonda alttaki "Haritada gör" düğmesinin de üstünde kalsın. */}
+      {/* Yatay telefonda (kisa) arama ve süzgeçler tek satır: harita ve liste için yer kalsın. */}
       <div className="sticky top-16 z-40 border-b border-line bg-surface lg:static lg:z-20">
-        <div className="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:px-5">
+        <div className="flex flex-col gap-2 px-4 py-2.5 lg:flex-row lg:items-center lg:px-5 kisa:flex-row kisa:items-center">
           <YerAramasi
-            className="lg:w-[22rem] xl:w-[26rem]"
+            className="lg:w-[22rem] xl:w-[26rem] kisa:w-72 kisa:shrink-0"
             deger={aramaMetni}
             onDegistir={setAramaMetni}
             onSec={oneriSec}
@@ -298,7 +331,7 @@ function Arama() {
           />
           <div
             ref={filtreSirasiRef}
-            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
+            className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:min-w-0 lg:flex-1 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 kisa:ml-0 kisa:min-w-0 kisa:flex-1 kisa:pl-0"
           >
             {seciliYer && (
               <button
@@ -521,12 +554,17 @@ function Arama() {
           fiyatlar={fiyatlar}
           seciliRota={filtreler.rota}
           onRotaSec={rotaSec}
-          vurguluRota={vurguluRota ?? sonAcikRota}
+          vurguluRota={vurguluRota ?? kartGrubu?.rota.slug ?? sonAcikRota}
           onRotaVurgula={setVurguluRota}
           kameraIstegi={kameraIstegi}
           seciliYer={filtreler.yer}
           onYerKaldir={yerKaldir}
-        />
+          kartModu={darEkranMi}
+          kartRota={kartGrubu?.rota.slug ?? null}
+          onKartAc={(slug) => (slug ? setKartRota(slug) : kartiKapat())}
+        >
+          {kartGrubu && <RotaAltKarti grup={kartGrubu} onKapat={kartiKapat} onTurlariGor={kartinTurlari} />}
+        </TurHaritasi>
 
         {/* Tur listesi */}
         <section
@@ -775,17 +813,22 @@ function Arama() {
         </section>
       </div>
 
-      {/* Telefonda liste ile harita arasında geçiş (Zillow'daki gibi alttaki düğme). */}
-      <button
-        type="button"
-        onClick={() => {
-          window.scrollTo(0, 0);
-          setGorunum((g) => (g === "liste" ? "harita" : "liste"));
-        }}
-        className="fixed bottom-7 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-ink/90 lg:hidden"
-      >
-        {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} tur)`}
-      </button>
+      {/* Telefonda liste ile harita arasında geçiş (Zillow'daki gibi alttaki düğme). Alttaki rota kartı açıkken gizli.
+          data-haritanin-ustunde: haritadaki fiyat etiketleri düğmenin altında kalmaz, noktaya döner. */}
+      {!kartGrubu && (
+        <button
+          type="button"
+          data-haritanin-ustunde=""
+          onClick={() => {
+            window.scrollTo(0, 0);
+            setKartRota(null);
+            setGorunum((g) => (g === "liste" ? "harita" : "liste"));
+          }}
+          className="fixed bottom-7 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-xl transition hover:bg-ink/90 lg:hidden"
+        >
+          {gorunum === "liste" ? "Haritada gör" : `Listeyi gör (${sirali.length} tur)`}
+        </button>
+      )}
 
       {pencere}
     </div>
@@ -828,9 +871,10 @@ function ListeAltligi() {
 export function TurAramasiIskeleti() {
   return (
     <div className="tg-arama flex flex-col bg-surface lg:min-h-0 lg:flex-1">
-      <div className="h-[6.75rem] border-b border-line lg:h-[4.25rem]" />
+      {/* Arama ve süzgeç çubuğunun yüksekliği (ölçüldü): telefonda iki satır, yatay telefonda ve geniş ekranda tek. */}
+      <div className="h-[7.4375rem] border-b border-line lg:h-[4.0625rem] kisa:h-[4.1875rem]" />
       <div className="lg:flex lg:min-h-0 lg:flex-1">
-        <div className="hidden bg-[#eceae3] lg:block lg:flex-1" />
+        <div className="hidden bg-[#d8e3e7] lg:block lg:flex-1" />
         <div className="px-4 py-6 text-sm text-ink-soft lg:w-[46%] lg:min-w-[34rem] lg:max-w-[52rem]" role="status">
           Turlar yükleniyor…
         </div>

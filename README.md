@@ -68,6 +68,8 @@ Büyük harita Turlar sayfasında (`/turlar`), Zillow'daki düzende: üstte aram
 
 - İl ve bölge sınırları belli. Bir ile tıklayınca harita oraya yakınlaşır, o ilin ilçe ve kasaba adları çıkar, liste o ilde durağı olan turlara iner; seçili il ya da bölgenin çevresinde koyu çizgi durur, dışı hafifçe koyulaşır. `Esc` önce seçili rotayı, sonra seçimi kaldırır.
 - Rotalar haritada yeşil çizgi (kalkış durağı içi dolu), en düşük fiyatları beyaz etiket. Etikete tıklayınca liste o rotanın turlarına iner; bir kartın üstüne gelince rotası haritada öne çıkar, karta tıklayınca harita rotaya yakınlaşır.
+- Etiketler üst üste binmez: yer kalmayan küçük koyu noktaya döner (önce seçili rota, sonra turu çok olan, sonra ucuz olan fiyatını gösterir), yakınlaşınca fiyat geri gelir. Noktanın üstüne gelince ya da klavyeyle odaklanınca tam etiket görünür. Ekranda "≈" ile bir fiyat varsa sol altta "≈ tahmini, her şey dahil" notu çıkar.
+- Telefon ve tablette (1024 px altı) etikete, noktaya ya da rota çizgisine dokununca alttan rotanın kartı açılır (`src/components/turlar/rota-alt-karti.tsx`): fiyat, durak sayısı, gece, en yakın kalkış ve "N turu gör" (tek tur varsa "Turu incele"). Adres değişmez; X, aşağı kaydırma, Esc ya da haritada boş yere dokunma kapatır.
 - Arama, filtreler ve sıralama adrese yazılır; adres paylaşılınca aynı görünüm açılır.
 - Telefonda liste ile harita arasında alttaki düğmeyle geçilir. Harita ancak açılınca yüklenir.
 
