@@ -9,8 +9,8 @@ import { toplamAcenta, toplamTur } from "@/data/turlar";
 
 /**
  * Ana sayfanın girişi (Zillow'daki gibi): büyük başlık ve tek bir arama kutusu. Arkada Türkiye haritası, üstünde
- * tarihi yerlerin simgeleri ve turların gittiği rotalar. Geniş ekranda başlık ortada, arama kutusu haritanın
- * simgesiz orta şeridinde; telefonda ve tablette harita aramanın altında.
+ * tarihi yerlerin simgeleri ve turların gittiği rotalar. Geniş ekranda başlık ve hazır aramalar ortada, arama kutusu
+ * haritanın Safranbolu ile Anıtkabir arasındaki simgesiz şeridinde; telefonda ve tablette harita aramanın altında.
  */
 export function Kahraman() {
   // Arama kutusu geniş ekranda haritanın boş şeridinin ortasına oturur (yüzdeler haritanın kendi ölçüsüne göre).
@@ -37,14 +37,17 @@ export function Kahraman() {
 
       <div
         style={serit}
-        className="relative pb-12 md:pb-16 xl:left-1/2 xl:mt-6 xl:w-[min(84rem,96vw)] xl:-translate-x-[var(--serit-x)] xl:pb-0"
+        className="relative pb-12 md:pb-16 xl:left-1/2 xl:mt-20 xl:w-[min(84rem,96vw)] xl:-translate-x-[var(--serit-x)] xl:pb-0"
       >
-        <div className="mx-auto mt-8 max-w-6xl px-4 md:px-6 lg:text-center xl:absolute xl:left-[var(--serit-x)] xl:top-[var(--serit-y)] xl:z-10 xl:mt-0 xl:w-[var(--serit-genislik)] xl:max-w-none xl:-translate-x-1/2 xl:-translate-y-1/2 xl:px-0 xl:text-center">
+        <div className="mx-auto mt-8 max-w-6xl px-4 md:px-6 lg:text-center xl:absolute xl:left-[var(--serit-x)] xl:top-[var(--serit-y)] xl:z-10 xl:mt-0 xl:w-[var(--serit-genislik)] xl:max-w-none xl:-translate-x-1/2 xl:-translate-y-1/2 xl:px-0">
           <AnaArama className="max-w-2xl lg:mx-auto" />
-          <HazirAramalar className="mt-3 lg:justify-center xl:mt-1.5" />
+        </div>
+        {/* Geniş ekranda hazır aramalar ve bağlantı haritanın üstünde durur: arama kutusunun altı Anıtkabir'e kalır. */}
+        <div className="mx-auto max-w-6xl px-4 md:px-6 lg:text-center xl:absolute xl:bottom-full xl:left-[var(--serit-x)] xl:mb-5 xl:flex xl:w-max xl:max-w-none xl:-translate-x-1/2 xl:items-center xl:gap-5 xl:px-0">
+          <HazirAramalar className="mt-3 lg:justify-center xl:mt-0" />
           <Link
             href="/turlar"
-            className="mt-4 inline-flex xl:mt-1 items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline"
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline xl:mt-0"
           >
             Ya da bütün turları haritada gör
             <OkIkonu className="h-4 w-4" />
