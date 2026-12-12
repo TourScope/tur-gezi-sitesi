@@ -49,10 +49,24 @@ Yukarıdan aşağıya:
    - Tip yalnızca 2. sorunun (tema) cevabından seçilir: 6 tema ve "Fark etmez" için 7 tip.
    - Metinleri İçerik ekibi yazar, cinsiyet ve yaş varsaymaz, "sen" diye hitap eder.
    - Tip yalnızca süstür, sıralamayı değiştirmez.
+   - Metinler (taslak: Fikir ekibi, İçerik ekibi açılınca gözden geçirebilir):
+
+     | Tema | Tip | Cümle |
+     | --- | --- | --- |
+     | tarih | Zaman Yolcusu | Taş sokaklarda yürüyüp her duvarın ardındaki hikâyeyi merak edersin. |
+     | doga | Yayla Ruhu | Sisli bir sabah, yeşil bir yamaç ve sıcak bir çay sana yeter. |
+     | kis | Kar Gezgini | Karla kaplı bozkırı izlemek için kışı beklersin. |
+     | deniz | Koy Kâşifi | Antik bir kentin taşlarında yürür, günü masmavi bir koyda bitirirsin. |
+     | lezzet | Lezzet Avcısı | Bir şehri önce mutfağından, sofrasından ve çarşısından tanırsın. |
+     | inanc | Huzur Arayıcısı | Eski ibadet yerlerinin sessizliğinde biraz durmak sana iyi gelir. |
+     | Fark etmez | Meraklı Gezgin | Nereye gittiğin değil, yola çıkmak önemli. Sana birkaç farklı rota seçtik. |
+
+     "Kar Gezgini" cümlesinde tren geçmez, çünkü kış rotalarının hepsi trenli değil.
 2. **"Cevapların" satırı:** cevaplar küçük çipler halinde ("Yarıyıl tatili · Kar ve kış · 1-3 gece · 20.000 TL'ye kadar · Ankara"). Bir çipe dokununca o soru yeniden açılır, cevap değiştirilince sonuç ekranına geri dönülür.
 3. **En uygun 3 rota kartı:**
    - Bütün cevaplara uyan en az bir turu olan rotalar listelenir.
    - Sıra: rotanın uyan turları içindeki en düşük her şey dahil tahmini fiyat, eşitse en yakın kalkış.
+   - Tema "Fark etmez" ise 3 kart mümkün olduğunca farklı temalardan seçilir: aynı sırayla gidilir, daha önce seçilen bir kartla aynı temadaki rota atlanır; 3'e tamamlanamazsa atlananlar sırayla eklenir.
    - Her kartta:
      - rotanın küçük haritası, rota adı;
      - "≈ X TL'den · tahmini, her şey dahil" (uyan turlardan hesaplanır);
@@ -128,7 +142,7 @@ Bir ay sonra bakılacak üç oran şunlar: başlayanların bitirme oranı, bitir
 ## Kabul ölçütleri
 
 - [ ] Ana sayfadaki düğme `/tur-bulucu`'yu açar; 5 soru klavyeyle ve telefonda (390 px) sonuna kadar çözülür.
-- [ ] Her cevap Turlar'daki bir filtre değeri. "Haritada gör"ün açtığı listedeki rotalar, bulucudaki rota kartlarıyla aynı (ilk 3'ü aynı sırada).
+- [ ] Her cevap Turlar'daki bir filtre değeri. "Haritada gör"ün açtığı liste, bulucudaki rota kartlarının hepsini içerir.
 - [ ] Bitmiş dönem ve turu olmayan seçenek görünmez.
 - [ ] Hiçbir cevap birleşiminde boş ekran çıkmaz. Gevşetme önerisi ya da popüler rotalar gösterilir.
 - [ ] Paylaşılan bağlantı aynı sonucu açar ve "Sen de çöz" düğmesini gösterir.
