@@ -379,10 +379,15 @@ export function TurHaritasi({
         const tam: [number, number, number, number] = [p.x - w / 2 - 2, p.y - y / 2 - 2, p.x + w / 2 + 2, p.y + y / 2 + 2];
         // Seçili rotanın (ya da kartı açık rotanın) fiyatı hep yazılır.
         const mini = slug !== oncelikli && cakisiyor(tam);
-        isaret.getElement().classList.toggle("tg-fiyat-kap-mini", mini);
+        // Haritanın kenarından taşan etiket yarım görünürdü (yatay telefonda üst kenarı yapışkan süzgeç çubuğunun
+        // altında kalır, ortasına dokunmak çubuğa gider): tamamı haritaya girene kadar nokta olarak görünür. Yeri yine
+        // tam etiket kadar ayrılır ki kaydırırken diğer etiketler nokta ile fiyat arasında gidip gelmesin.
+        const tasiyor = tam[0] < 0 || tam[1] < 0 || tam[2] > genislik || tam[3] > yukseklik;
+        const nokta = mini || (tasiyor && slug !== oncelikli);
+        isaret.getElement().classList.toggle("tg-fiyat-kap-mini", nokta);
         const r = NOKTA_YARICAPI;
         dolu.push(mini ? [p.x - r, p.y - r, p.x + r, p.y + r] : tam);
-        if (!mini && fiyat.tahmini && tam[2] > 0 && tam[0] < genislik && tam[3] > 0 && tam[1] < yukseklik) {
+        if (!nokta && fiyat.tahmini && tam[2] > 0 && tam[0] < genislik && tam[3] > 0 && tam[1] < yukseklik) {
           tahminiGorunur = true;
         }
       }

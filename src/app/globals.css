@@ -113,8 +113,13 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
     transform 0.15s ease;
 }
 
+/*
+ * Rota adının rengi etiketin saydamlığıyla (MapLibre işaretlerinde 0,2 s) birlikte değişir: soluk etiket eski haline
+ * dönerken ad, saydamlık bitmeden açık griye geçip okunmaz olmasın.
+ */
 .tg-fiyat .tg-fiyat-ad {
   color: var(--color-ink-soft);
+  transition: color 0.2s ease;
 }
 
 /* Başka bir rota öne çıkınca etiket %70 saydam: rota adı gri kalsaydı 4,5:1'in altına inerdi (3,7:1). */
