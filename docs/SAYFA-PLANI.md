@@ -12,6 +12,7 @@
 | Acentalar için | `/acentalar` | Yer tutucu; [tarif hazır](sayfalar/acentalar.md) |
 | İletişim | `/iletisim` | Yer tutucu; [tarif hazır](sayfalar/iletisim.md) |
 | Tur sayfası | `/turlar/[tur]` | [Tarif hazır](sayfalar/tur-detay.md): önce sayfa, sonra harita üstü pencere (Emre onayladı) |
+| Tur bulucu | `/tur-bulucu` | [Tarif hazır](sayfalar/tur-bulucu.md): 5 soruda 3 rota, yapay zeka yok (Emre onayladı, 12 Aralık 2026) |
 | Kullanım şartları, KVKK, Çerezler | `/kullanim-sartlari`, `/kvkk`, `/cerezler` | [Taslak tarif](sayfalar/hukuki-sayfalar.md); metinler yayından önce avukat okuması bekliyor |
 
 Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütün bağlantılar şimdiden çalışır.
@@ -25,6 +26,7 @@ Yer tutucu sayfalar, sayfada ne olacağını madde madde yazar. Menüdeki bütü
    - Her simgenin bir yer sayfası olur ve simge o sayfaya bağlıdır (14'ün 14'ü; Aspendos ve İshak Paşa Sarayı sayfaları PR #39 ile geliyor). Sayfası olmayan simge derlemeyi durdurur, yani tepkisiz simge siteye çıkamaz. Yeni simge eklemek için önce yer sayfası yazılır. Üstüne gelince ya da klavyeyle odaklanınca simge parlar ve altında yer sayfasının adı küçük bir etiketle çıkar; tıklayınca `/yerler/<yer>` açılır. Ekran okuyucu ve klavye için bağlantılar aramadan, çiplerden ve "bütün turları haritada gör"den sonra gelen "Haritadaki yerler" bölümündedir; çizimin kendisi gizli kalır. Odak halkası görünür, dokunmatik hedef en az 44 px. Rota çizgileri tıklanmaz.
    - Yazdıkça il, bölge, rota ve gezilecek yer önerilir. Seçince Turlar sayfası o seçimle açılır (sayfası olan bir gezilecek yer seçilirse o yere uğrayan turlarla, `?yer=<slug>`; sayfası olmayan bir durak seçilirse bulunduğu ille).
    - Aramanın altında hazır çipler (Bayramda, Kısa turlar, 10.000 TL altı, Trenle) ve “Ya da bütün turları haritada gör” bağlantısı.
+   - Çiplerin altında “Kararsız mısın? 5 soruda sana tur bulalım” düğmesi; [tur bulucu](sayfalar/tur-bulucu.md) açılır.
    - Etkileşimli büyük harita ana sayfada değil, Turlar sayfasında.
 4. **Güven şeridi:** satış yapmıyoruz, belgesi görünen acentalar, her şey dahil fiyat, son kontrol tarihi.
 5. **Popüler rotalar:** her kartta rotanın yakından haritası, tur sayısı, gece sayısı, sezon ve en düşük her şey dahil tahmini fiyat. Telefonda yana kayar.
