@@ -10,7 +10,7 @@ Bütün renkler `src/app/globals.css` dosyasındaki `@theme static` bloğunda ta
 
 | Grup | Adlar | Nerede |
 | --- | --- | --- |
-| Zemin ve yazı | `paper`, `surface`, `ink`, `ink-soft`, `line` | Sayfa zemini, kartlar, yazı, çizgiler |
+| Zemin ve yazı | `surface`, `paper`, `ink`, `ink-soft`, `line` | Sayfa ve kartlar beyaz (`surface`); `paper` ara bantlar, çipler ve üstüne gelme için çok açık gri |
 | Marka | `brand`, `brand-strong`, `brand-soft` | Düğmeler, bağlantılar, seçili durum, rota çizgileri |
 | Vurgu | `accent`, `accent-soft` | Gezilecek yerler, UNESCO gibi rozetler |
 | Uyarı | `uyari-zemin`, `uyari-cizgi`, `uyari-vurgu` | Taslak metin notları, karar bekleyen yerler |
@@ -37,7 +37,7 @@ Nasıl kullanılır:
 
 ## Yazı
 
-- Gövde ve arayüz yazısı Inter, büyük başlıklar `font-display` (bugün Fraunces). İkisi `layout.tsx` içinde yüklenir.
+- Gövde, arayüz ve başlıklar Inter (`font-sans`, başlıklarda `font-display`). Serif yazı (Fraunces, `font-logo`) yalnızca logodaki adda. İkisi `layout.tsx` içinde yüklenir.
 - Boyutlar Tailwind ölçeğinden: `text-xs` (12 px), `text-sm`, `text-base` … `text-5xl`.
 - **En küçük yazı 12 px (`text-xs`).** Rozet, etiket ve "son kontrol" gibi küçük yazılar da 12 px'in altına inmez.
 - İstisna: harita üzerindeki il ve durak adları (`text-[10.5px]`, `text-[11px]`, büyük harf, beyaz kenarlı). Harita etiketleri yer için yarıştığı için küçük kalır.
@@ -58,5 +58,6 @@ Yeni bir parça bu tablodaki rolüne göre köşe alır.
 
 ## Sırada
 
+Renk yönü 2 (Emre'nin seçimi, 12 Aralık 2026): beyaz zemin, başlıklar Inter, marka yeşili aynı.
+
 1. Ortak parçalar (`src/components/ui/`): düğme, çip, rozet, kart. Bugün bu parçalar her dosyada ayrı yazılmış.
-2. Renk yönü 2 (Emre'nin seçimi, 12 Aralık 2026): beyaz zemin, başlıklar Inter, marka yeşili aynı. Yalnızca globals.css ve `layout.tsx` değişir.

@@ -9,12 +9,15 @@
  * JavaScript'ten okuduğu için hepsi her zaman yazılsın.
  */
 @theme static {
-  /* Zemin, yüzey, yazı ve çizgi */
-  --color-paper: #f7f5f0;
+  /*
+   * Zemin, yüzey, yazı ve çizgi. Renk yönü 2 (Emre, 12 Aralık 2026): sayfa beyaz (`surface`), `paper` ara bantlar,
+   * çipler ve üstüne gelme için çok açık gri.
+   */
+  --color-paper: #f5f6f7;
   --color-surface: #ffffff;
   --color-ink: #16202e;
   --color-ink-soft: #4a5565;
-  --color-line: #e4e0d6;
+  --color-line: #e3e5e8;
 
   /* Marka: düğmeler, bağlantılar, seçili durum, rota çizgileri */
   --color-brand: #0d7666; /* açık yeşil zeminde (brand-soft) 4,5:1 kontrast için koyulaştırıldı */
@@ -76,7 +79,9 @@
 /* Yazı tipleri layout.tsx içinde yükleniyor. */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* Renk yönü 2: başlıklar da Inter. Serif yazı (Fraunces) yalnızca logodaki adda. */
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-logo: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
 /*
@@ -90,7 +95,7 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 
