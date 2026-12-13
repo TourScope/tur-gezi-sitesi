@@ -86,5 +86,4 @@ Ortak parçaya girmeyenler, kendi dosyalarında kalır: harita üstündeki düğ
 
 ## Sırada
 
-1. Harita ayrıntısı: yakınlaşınca yollar, yerleşimler ve sular açık kaynak veriden, bizim renklerimizle (Harita ve Turlar ekibi). Yeni harita renkleri globals.css'e `harita-*` adıyla girer.
-2. Yer fotoğrafları: bütün yer kartları bugün aynı çizimi kullanıyor (Yerler ve Araştırma; lisans kararı Emre'de).
+1. Yer fotoğrafları: bütün yer kartları bugün aynı çizimi kullanıyor (Yerler ve Araştırma; lisans kararı Emre'de).
