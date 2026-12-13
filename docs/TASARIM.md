@@ -17,6 +17,7 @@ Bütün renkler `src/app/globals.css` dosyasındaki `@theme static` bloğunda ta
 | Logo | `logo-vurgu` | Logo işaretindeki son durak |
 | Giriş bölümü | `giris-ust`, `giris-alt`, `giris-kara`, `giris-zemin`, `giris-simge`, `giris-rota` | Ana sayfanın koyu giriş bölümü ve Türkiye çizimi |
 | Harita | `harita-deniz`, `harita-komsu`, `harita-komsu-siniri`, `harita-kara`, `harita-il-siniri`, `harita-bolge-siniri`, `harita-ulke-siniri`, `harita-yer`, `land`, `land-edge` | Büyük ve küçük haritalar |
+| Harita ayrıntıları | `harita-anayol`, `harita-yol`, `harita-yerlesim`, `harita-korunan`, `harita-nehir`, `harita-yazi`, `harita-su-yazi` | Turlar haritasında yakınlaşınca beliren yollar, yerleşim ve korunan alanlar, nehirler, kasaba, köy ve göl adları |
 | Kategori | `kategori-tarih`, `kategori-doga`, `kategori-deniz`, `kategori-inanc` | Gezilecek yer kategorileri |
 | Bölge | `bolge-marmara` … `bolge-guneydogu-anadolu` | Bölge süzgecindeki noktalar |
 
@@ -40,7 +41,7 @@ Nasıl kullanılır:
 - Gövde, arayüz ve başlıklar Inter (`font-sans`, başlıklarda `font-display`). Serif yazı (Fraunces, `font-logo`) yalnızca logodaki adda. İkisi `layout.tsx` içinde yüklenir.
 - Boyutlar Tailwind ölçeğinden: `text-xs` (12 px), `text-sm`, `text-base` … `text-5xl`.
 - **En küçük yazı 12 px (`text-xs`).** Rozet, etiket ve "son kontrol" gibi küçük yazılar da 12 px'in altına inmez.
-- İstisna: harita üzerindeki il ve durak adları (`text-[10.5px]`, `text-[11px]`, büyük harf, beyaz kenarlı). Harita etiketleri yer için yarıştığı için küçük kalır.
+- İstisna: harita üzerindeki il ve durak adları (`text-[10.5px]`, `text-[11px]`, büyük harf, beyaz kenarlı). Harita etiketleri yer için yarıştığı için küçük kalır; yakınlaşınca beliren köy ve göl adları da 11–11,5 px.
 - Ana sayfa başlığı gibi büyük başlıklarda `text-[2.7rem]` türü özel boyutlar olabilir; başka yerde yeni özel boyut açılmaz.
 
 ## Köşeler
