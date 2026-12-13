@@ -514,10 +514,10 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
         )}
       </div>
 
-      {/* Kategori renklerinin açıklaması: renk tek başına anlam taşımasın. */}
+      {/* Kategori renklerinin açıklaması: renk tek başına anlam taşımasın. Dik telefonda "Listeyi gör"ün üstünde (globals.css). */}
       <ul
         ref={lejantRef}
-        className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-surface/90 px-3 py-2 text-xs font-medium text-ink shadow-md"
+        className="tg-yer-lejant pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-surface/90 px-3 py-2 text-xs font-medium text-ink shadow-md"
       >
         {[...kategoriBul.values()].map((k) => (
           <li key={k.id} className="flex items-center gap-1.5">

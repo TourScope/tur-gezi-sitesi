@@ -369,8 +369,13 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
     bottom: max(6.875rem, calc(var(--alt-pay, 0px) + 1.875rem));
   }
 
+  /* Gezilecek yerlerde kategori açıklaması düğmenin üstünde durur; açık kaynak yazısı da onun üstünde. */
+  .tg-yer-lejant {
+    bottom: 5.5rem;
+  }
+
   .tg-yer-haritasi .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show) {
-    bottom: 4.375rem;
+    bottom: 7.75rem;
   }
 }
 
