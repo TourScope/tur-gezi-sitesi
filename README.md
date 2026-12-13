@@ -122,7 +122,7 @@ node scripts/kucuk-harita-cevresi.mjs
 
 Etkileşimli harita yüklenirken ya da açılamazsa da bu basit harita görünür.
 
-Ana sayfanın arka planındaki Türkiye haritası ve üstündeki 14 simge (Ayasofya, Efes, Kapadokya, Nemrut…) de kodla çizildi (`src/components/anasayfa/turkiye-arka-plani.tsx` ve `turkiye-simgeleri.ts`): fotoğraf ya da başkasının çizimi yok. Türkiye sınırı yukarıdaki basit haritanınki, rotalar `src/data/rotalar.ts`'ten.
+Ana sayfanın arka planındaki Türkiye haritası ve üstündeki 15 simge (Ayasofya, Efes, Anıtkabir, Kapadokya, Nemrut…) de kodla çizildi (`src/components/anasayfa/turkiye-arka-plani.tsx` ve `turkiye-simgeleri.ts`): fotoğraf ya da başkasının çizimi yok. Türkiye sınırı yukarıdaki basit haritanınki, rotalar `src/data/rotalar.ts`'ten.
 
 ## Yayından önce
 

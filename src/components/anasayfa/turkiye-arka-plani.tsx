@@ -19,10 +19,11 @@ const GORUNUM = { x: 0, y: 10, w: 1000, h: 430 };
 
 /**
  * Geniş ekranda arama kutusunun oturduğu boş şerit (Orta Anadolu'nun kuzeyi): Safranbolu simgesinin altından
- * Kapadokya'daki balonun üstüne kadar, Ayasofya ile Sümela'nın arası. Bu kutunun içinde simge yok. Kahraman bölümü
- * arama kutusunu şeridin ortasına yerleştirir; harita burada soluklaşır.
+ * Anıtkabir'in üstüne kadar, Ayasofya ile Sümela'nın arası. Bu kutunun içinde simge yok. Kahraman bölümü arama
+ * kutusunu şeridin ortasına yerleştirir; harita burada soluklaşır. Hazır aramalar ve "bütün turlar" bağlantısı şeride
+ * sığmadığı için geniş ekranda haritanın üstünde durur.
  */
-export const ARAMA_SERIDI = { x: 203, y: 81, w: 500, h: 129 };
+export const ARAMA_SERIDI = { x: 203, y: 82, w: 500, h: 60 };
 
 /** Arama kutusu şeridin ortasında, şeridin bu kadarı genişliğinde. */
 const KUTU_ORANI = 0.9;
@@ -35,9 +36,9 @@ export const aramaSeridiYuzde = {
 };
 
 /**
- * Geniş ekranda rota çizgilerinin silindiği yer: arama kutusu (çipler ve bağlantı dahil) ve çevresinde küçük bir pay.
- * Kutu yatayda şeridin `KUTU_ORANI` kadarı, dikeyde şeridin neredeyse tamamı (1280'de). Kenarı yumuşak: çizgiler
- * kutunun altından geçip çıkıyor gibi görünür, çiplerin arkasında kalabalık olmaz.
+ * Geniş ekranda rota çizgilerinin silindiği yer: arama kutusu ve çevresinde küçük bir pay. Kutu yatayda şeridin
+ * `KUTU_ORANI` kadarı, dikeyde şeridin neredeyse tamamı (1280'de). Kenarı yumuşak: çizgiler kutunun altından geçip
+ * çıkıyor gibi görünür.
  */
 const PAY = 8;
 const SILINEN = {
@@ -173,7 +174,7 @@ export function TurkiyeArkaPlani({ telefon = false, className = "" }: Props) {
             ))}
           </g>
 
-          {/* Arama kutusunun arkası soluk: kutunun çevresindeki çiplerin ve bağlantının altında çizgi kalabalığı olmasın. */}
+          {/* Arama kutusunun arkası soluk: kutunun çevresinde çizgi kalabalığı olmasın. */}
           {!telefon && (
             <ellipse
               cx={ARAMA_SERIDI.x + ARAMA_SERIDI.w / 2}
