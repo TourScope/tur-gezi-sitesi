@@ -92,13 +92,20 @@ const satirlar = dbfOku(shpYolu.replace(/\.shp$/, ".dbf"));
 const noktalar = shpOku(shpYolu);
 if (satirlar.length !== noktalar.length) throw new Error("dbf ve shp kayıt sayıları tutmuyor");
 
+/**
+ * Geofabrik'in Türkiye dosyası sınırın biraz ötesini de içerir; il sınırları da kaba olduğu için Suriye ve Irak'taki
+ * birkaç kasaba en yakın ile bağlanıyordu. Türkiye'deki yerlerin OpenStreetMap adı Latin harfli: hiç Latin harfi
+ * olmayan ad (Arapça, Farsça, Ermenice, Gürcüce, Yunanca, Kiril) ya da Azericedeki "ə" komşu ülkedeki bir yer demek.
+ */
+const yabanciAd = (ad) => !/\p{Script=Latin}/u.test(ad) || /[əƏ]/u.test(ad);
+
 const turler = { national_capital: 0, city: 0, town: 1 };
 const gorulen = new Set();
 const yerlesimler = [];
 satirlar.forEach((satir, i) => {
   const tur = turler[satir.fclass];
   const nokta = noktalar[i];
-  if (tur === undefined || !nokta || !satir.name) return;
+  if (tur === undefined || !nokta || !satir.name || yabanciAd(satir.name)) return;
   const il = ilBul(nokta);
   const anahtar = `${satir.name}|${il}`;
   if (il === null || gorulen.has(anahtar)) return;

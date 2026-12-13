@@ -11,6 +11,7 @@ import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
 import { yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
+import { ayrintiKaynagi } from "@/lib/harita-ayrintilari";
 import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
@@ -530,8 +531,10 @@ export function TurHaritasi({
 
     async function kur() {
       setDurum("yukleniyor");
-      const [ml, veri, yerlesimler, komsular] = await Promise.all([
+      const [ml, pm, veri, yerlesimler, komsular] = await Promise.all([
         import("maplibre-gl"),
+        // Yakınlaşınca beliren ayrıntıların (yollar, göller, kasaba adları) okuyucusu. Yüklenemezse harita ayrıntısız açılır.
+        import("pmtiles").catch(() => null),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
         // İlçe adları ya da komşu ülkeler olmasa da harita açılır.
         yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
@@ -540,12 +543,13 @@ export function TurHaritasi({
       if (iptal || !kap) return;
 
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
+      const ayrinti = pm ? ayrintiKaynagi(ml, pm, TABAN) : undefined;
       veriRef.current = veri;
       yerlesimlerRef.current = yerlesimler;
 
       const h = new ml.Map({
         container: kap,
-        style: haritaStiliniKur(veri, komsular),
+        style: haritaStiliniKur(veri, komsular, ayrinti),
         bounds: TURKIYE_KUTUSU,
         fitBoundsOptions: { padding: turkiyePayi(kap) },
         maxBounds: KOMSU_KUTUSU,
@@ -555,8 +559,9 @@ export function TurHaritasi({
         touchPitch: false,
         renderWorldCopies: false,
         attributionControl: {
-          customAttribution:
-            'Sınırlar: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
+          customAttribution: ayrinti
+            ? 'Sınırlar: Natural Earth · Ayrıntılar ve yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>, <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>'
+            : 'Sınırlar: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
         },
         locale: TURKCE_METINLER,
       });
@@ -713,26 +718,25 @@ export function TurHaritasi({
       secim.tur === "turkiye" ? { type: "FeatureCollection", features: [] } : secimSiniri(veri, secim),
     );
 
-    // İlçe adları sadece seçili ilde: önce il merkezi, sonra nüfusa göre. Seçili ilin kendi adı yazılmaz.
+    // İlçe adları: il seçiliyse o ilinkiler erkenden (önce il merkezi, sonra nüfusa göre; seçili ilin kendi adı
+    // yazılmaz). İl seçili değilken de yakınlaşınca bütün Türkiye'nin şehir ve ilçe adları belirir.
     for (const etiket of ilceEtiketleriRef.current) etiket.el.remove();
-    ilceEtiketleriRef.current =
-      secim.tur !== "il"
-        ? []
-        : yerlesimlerRef.current
-            .filter((yer) => yer.il === secim.kod)
-            .map((yer, sira) => {
-              const el = noktaliEtiket(yer.ad, yer.sehir ? "sehir" : "ilce");
-              katman.appendChild(el);
-              return {
-                tur: "ilce" as const,
-                el,
-                konum: yer.konum,
-                genislik: yer.ad.length * (yer.sehir ? 7.4 : 6.7) + 14,
-                yukseklik: 16,
-                sira,
-                enAzZoom: sira < 6 ? 6 : 7.2,
-              };
-            });
+    const ilSecili = secim.tur === "il";
+    ilceEtiketleriRef.current = (
+      ilSecili ? yerlesimlerRef.current.filter((yer) => yer.il === secim.kod) : yerlesimlerRef.current
+    ).map((yer, sira) => {
+      const el = noktaliEtiket(yer.ad, yer.sehir ? "sehir" : "ilce");
+      katman.appendChild(el);
+      return {
+        tur: "ilce" as const,
+        el,
+        konum: yer.konum,
+        genislik: yer.ad.length * (yer.sehir ? 7.4 : 6.7) + 14,
+        yukseklik: 16,
+        sira,
+        enAzZoom: ilSecili ? (sira < 6 ? 6 : 7.2) : yer.sehir ? 7.4 : 8.2,
+      };
+    });
     yerlestirRef.current();
 
     const rota = seciliRotaRef.current;
