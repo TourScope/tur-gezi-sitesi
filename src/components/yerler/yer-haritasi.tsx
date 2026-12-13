@@ -4,18 +4,32 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { GeoJSONSource, Map as MaplibreHaritasi } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import {
+  yerlesimEtiketleri,
+  yerlesimEtiketleriniYerlestir,
+  type YerlesimEtiketi,
+} from "@/components/harita/yerlesim-adlari";
 import { CarpiIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId, type IlAdi } from "@/data/iller";
 import { kategoriBul, turSayisi, type Yer } from "@/data/yerler";
-import { haritaStiliniKur, TURKCE_METINLER } from "@/lib/harita-stili";
+import {
+  ayrintiKaynagi,
+  engelResimleriniEkle,
+  kaynakYazisi,
+  kaynakYazisiKatlansin,
+  kaynakYazisiniSonraKatla,
+} from "@/lib/harita-ayrintilari";
+import { engelNoktalari, haritaStiliniKur, TURKCE_METINLER, type Engel } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
   KOMSU_KUTUSU,
   komsulariYukle,
   secimSiniri,
   TURKIYE_KUTUSU,
+  yerlesimleriYukle,
   type HaritaVerisi,
   type Kutu,
+  type Yerlesim,
 } from "@/lib/harita-verisi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
@@ -39,6 +53,12 @@ type Props = {
 /** Üst üste binen noktaların sayılı kümeye toplandığı uzaklık (piksel). */
 const KUME_YARICAPI = 22;
 
+/**
+ * Yakınlaşınca MapLibre'nin yazdığı kasaba ve köy adları (harita ayrıntıları) noktaların üstüne binmesin: her noktanın
+ * yeri MapLibre'ye görünmez bir kare olarak verilir (18 px nokta ve çevresindeki boşluk).
+ */
+const yerEngelleri = (yerler: Yer[]): Engel[] => yerler.map((yer) => ({ konum: yer.konum, olcu: 26 }));
+
 const kenarPayi = (kap: HTMLElement) => Math.round(Math.min(64, Math.max(20, kap.clientWidth * 0.06)));
 
 /** Bir ilin adının hangi yakınlıktan sonra il sınırlarının içine sığdığı (kabaca; Turlar haritasıyla aynı hesap). */
@@ -55,13 +75,15 @@ const IL_ETIKETI_SINIFI =
   "tg-harita-yazi absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-ink/70";
 
 /**
- * Gezilecek yerler haritası: sadece Türkiye ve il sınırları (Turlar haritasıyla aynı çizim), üstünde her yer
- * kategori renginde bir nokta. Noktalar haritanın üstünde düğme olarak durur: klavyeyle de seçilir. Yakın noktalar
- * sayılı bir kümede toplanır; kümeye tıklayınca harita yakınlaşır. İle tıklayınca harita oraya yakınlaşır.
+ * Gezilecek yerler haritası: Turlar haritasıyla aynı çizim ve aynı adlar (yakınlaşınca yollar, göller, şehir, ilçe,
+ * kasaba ve köy adları; il seçiliyse o ilin ilçeleri erkenden), üstünde her yer kategori renginde bir nokta. Noktalar
+ * haritanın üstünde düğme olarak durur: klavyeyle de seçilir. Yakın noktalar sayılı bir kümede toplanır; kümeye
+ * tıklayınca harita yakınlaşır. İle tıklayınca harita oraya yakınlaşır.
  */
 export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurgulu, onVurgula, className = "" }: Props) {
   const kapRef = useRef<HTMLDivElement>(null);
   const ipucuRef = useRef<HTMLDivElement>(null);
+  const lejantRef = useRef<HTMLUListElement>(null);
   const haritaRef = useRef<MaplibreHaritasi | null>(null);
   const veriRef = useRef<HaritaVerisi | null>(null);
   const noktaKatmaniRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +93,9 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
   const yerlestirRef = useRef<() => void>(() => {});
   const durumRef = useRef({ yerler, il, secili, vurgulu, onIlSec, onYerSec, onVurgula });
   const ilkKameraRef = useRef(true);
+  const yerlesimlerRef = useRef<Yerlesim[]>([]);
+  /** Yazılacak şehir ve ilçe adları; il seçimi değişince yeniden kurulur. */
+  const yerlesimAdlariRef = useRef<YerlesimEtiketi[]>([]);
   const [durum, setDurum] = useState<Durum>("bekliyor");
 
   useEffect(() => {
@@ -176,7 +201,10 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
         el.setAttribute("aria-pressed", String(slug === seciliYer));
       }
 
-      // İl adları: sığdıkları yakınlıkta ve noktaların üstüne binmeden.
+      // Şehir ve ilçe adları (Turlar haritasındaki gibi), sonra il adları: sığdıkları yakınlıkta ve noktaların, önce
+      // yazılan adların üstüne binmeden.
+      const yaziKatmani = yaziKatmaniRef.current;
+      if (yaziKatmani) yerlesimEtiketleriniYerlestir(h, yaziKatmani, yerlesimAdlariRef.current, dolu, genislik, yukseklik);
       const zoom = h.getZoom();
       const seciliIl = durumRef.current.il;
       for (const etiket of ilEtiketleriRef.current) {
@@ -247,17 +275,22 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
 
     async function kur() {
       setDurum("yukleniyor");
-      const [ml, veri, komsular] = await Promise.all([
+      const [ml, pm, veri, komsular, yerlesimler] = await Promise.all([
         import("maplibre-gl"),
+        // Yakınlaşınca beliren ayrıntılar (Turlar haritasındakiler). Yüklenemezse harita ayrıntısız açılır.
+        import("pmtiles").catch(() => null),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
         komsulariYukle(`${TABAN}/harita/komsular.json`, denetleyici.signal).catch(() => null),
+        yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
       ]);
       if (iptal || !kap) return;
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
       veriRef.current = veri;
+      yerlesimlerRef.current = yerlesimler;
+      const ayrinti = pm ? ayrintiKaynagi(ml, pm, TABAN) : undefined;
 
       // Turlar haritasının çizimi; tur rotaları ve onun yer katmanı bu sayfada yok.
-      const stil = haritaStiliniKur(veri, komsular);
+      const stil = haritaStiliniKur(veri, komsular, ayrinti, { engeller: yerEngelleri(durumRef.current.yerler), gizliAdlar: [] });
       stil.layers = stil.layers.filter((katman) => !katman.id.startsWith("rota-") && katman.id !== "yer-nokta");
 
       const h = new ml.Map({
@@ -271,14 +304,31 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
-        attributionControl: { customAttribution: "Sınırlar: Natural Earth" },
+        attributionControl: {
+          compact: kaynakYazisiKatlansin(kap),
+          customAttribution: kaynakYazisi(ayrinti, yerlesimler.length > 0),
+        },
         locale: TURKCE_METINLER,
       });
       harita = h;
       haritaRef.current = h;
+      engelResimleriniEkle(h);
       h.touchZoomRotate.disableRotation();
       h.keyboard.disableRotation();
       h.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
+
+      // Kaynak yazısı (sağ altta) lejanta (sol altta) binmesin: lejantın sağında kalan yere sığar, gerekirse birkaç
+      // satır olur. Telefonda orası çok dar: yazı açıkken lejantın ve "Listeyi gör" düğmesinin yukarısında durur
+      // (globals.css), sonra "i" düğmesine katlanır.
+      const sagAlt = kap.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+      const kaynakYeri = () => {
+        const lejant = lejantRef.current;
+        if (!sagAlt || !lejant) return;
+        const yer = kap.clientWidth - lejant.offsetLeft - lejant.offsetWidth - 8;
+        sagAlt.style.maxWidth = yer >= 200 ? `${yer}px` : "";
+      };
+      h.on("resize", kaynakYeri);
+      kaynakYeri();
 
       const yaziKatmani = document.createElement("div");
       yaziKatmani.className = "pointer-events-none absolute inset-0 overflow-hidden";
@@ -303,7 +353,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
       h.once("load", () => {
         if (iptal) return;
         h.setMinZoom(Math.max(3, h.getZoom() - 0.7));
-        kap.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact")?.classList.remove("maplibregl-compact-show");
+        kaynakYazisiniSonraKatla(h);
         olaylariBagla(h);
         setDurum("hazir");
       });
@@ -331,6 +381,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
       noktaKatmaniRef.current = null;
       yaziKatmaniRef.current = null;
       ilEtiketleriRef.current = [];
+      yerlesimAdlariRef.current = [];
     };
   }, []);
 
@@ -384,6 +435,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
       katman.appendChild(el);
       noktalar.set(yer.slug, el);
     }
+    haritaRef.current?.getSource<GeoJSONSource>("engeller")?.setData(engelNoktalari(yerEngelleri(yerler)));
     yerlestirRef.current();
   }, [yerler, durum]);
 
@@ -411,6 +463,9 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
           ? secimSiniri(veri, { tur: "bolge", bolge })
           : { type: "FeatureCollection", features: [] },
     );
+    // Şehir ve ilçe adları: il seçiliyse yalnızca o ilinkiler, erkenden (Turlar haritasındaki gibi).
+    for (const etiket of yerlesimAdlariRef.current) etiket.el?.remove();
+    yerlesimAdlariRef.current = yerlesimEtiketleri(yerlesimlerRef.current, ilKodu);
     yerlestirRef.current();
     if (ilkKameraRef.current) {
       ilkKameraRef.current = false;
@@ -427,7 +482,7 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
   const secimYazisi = il ?? (bolge ? `${bolgeBul.get(bolge)?.ad} Bölgesi` : null);
 
   return (
-    <div className={`relative overflow-hidden bg-harita-deniz ${className}`}>
+    <div className={`tg-yer-haritasi relative overflow-hidden bg-harita-deniz ${className}`}>
       <div ref={kapRef} className="h-full w-full" role="region" aria-label="Gezilecek yerler haritası" />
 
       {durum !== "hazir" && (
@@ -460,7 +515,10 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
       </div>
 
       {/* Kategori renklerinin açıklaması: renk tek başına anlam taşımasın. */}
-      <ul className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-surface/90 px-3 py-2 text-xs font-medium text-ink shadow-md">
+      <ul
+        ref={lejantRef}
+        className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-surface/90 px-3 py-2 text-xs font-medium text-ink shadow-md"
+      >
         {[...kategoriBul.values()].map((k) => (
           <li key={k.id} className="flex items-center gap-1.5">
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-white shadow" style={{ backgroundColor: k.renk }} />

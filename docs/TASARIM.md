@@ -17,7 +17,7 @@ Bütün renkler `src/app/globals.css` dosyasındaki `@theme static` bloğunda ta
 | Logo | `logo-vurgu` | Logo işaretindeki son durak |
 | Giriş bölümü | `giris-ust`, `giris-alt`, `giris-kara`, `giris-zemin`, `giris-simge`, `giris-rota` | Ana sayfanın koyu giriş bölümü ve Türkiye çizimi |
 | Harita | `harita-deniz`, `harita-komsu`, `harita-komsu-siniri`, `harita-kara`, `harita-il-siniri`, `harita-bolge-siniri`, `harita-ulke-siniri`, `harita-yer`, `land`, `land-edge` | Büyük ve küçük haritalar |
-| Harita ayrıntıları | `harita-anayol`, `harita-yol`, `harita-yerlesim`, `harita-korunan`, `harita-nehir`, `harita-yazi`, `harita-su-yazi` | Turlar haritasında yakınlaşınca beliren yollar, yerleşim ve korunan alanlar, nehirler, kasaba, köy ve göl adları |
+| Harita ayrıntıları | `harita-anayol`, `harita-yol`, `harita-yerlesim`, `harita-korunan`, `harita-nehir`, `harita-yazi`, `harita-su-yazi` | Haritalarda (Turlar, Gezilecek yerler, tur sayfası) yakınlaşınca beliren yollar, yerleşim ve korunan alanlar, nehirler, kasaba, köy ve göl adları |
 | Kategori | `kategori-tarih`, `kategori-doga`, `kategori-deniz`, `kategori-inanc` | Gezilecek yer kategorileri |
 | Bölge | `bolge-marmara` … `bolge-guneydogu-anadolu` | Bölge süzgecindeki noktalar |
 
