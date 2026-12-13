@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 export function AcentaCagrisi() {
   return (
@@ -17,13 +18,13 @@ export function AcentaCagrisi() {
         <div className="flex shrink-0 flex-wrap gap-3">
           <Link
             href="/acentalar"
-            className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-soft"
+            className={dugmeSinifi("beyaz")}
           >
             İlanımı sahiplen
           </Link>
           <Link
             href="/nasil-calisir"
-            className="rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:border-white"
+            className={dugmeSinifi("beyaz-cizgili")}
           >
             Nasıl çalışır?
           </Link>

@@ -47,17 +47,43 @@ Nasıl kullanılır:
 
 | Ölçü | Nerede |
 | --- | --- |
-| `rounded-full` | Düğmeler, çipler, rozetler, arama kutusu |
+| `rounded-full` | Düğmeler ve rozetler |
 | `rounded-3xl` | Büyük koyu çağrı kutuları, ana sayfadaki büyük önizleme kutusu |
 | `rounded-2xl` | Kartlar, açılır pencereler, büyük haritalar |
 | `rounded-xl` | Kart içi kutular, küçük harita çerçeveleri |
-| `rounded-lg` | Küçük görseller ve küçük kutular |
+| `rounded-lg` | Süzgeç sırası (arama kutusu, süzgeç çipleri, sıralama seçimi, "Temizle"), küçük görseller ve küçük kutular |
 | `rounded-md`, `rounded` | Küçük etiketler (REKLAM), ipuçları, satır içi kod |
 
 Yeni bir parça bu tablodaki rolüne göre köşe alır.
 
+## Ortak parçalar
+
+Düğme, çip, rozet ve kart `src/components/ui/` içindedir. Yeni bir düğme ya da kart yazarken sınıfları elle yazmak yerine bunlar kullanılır; görünüm değişince yalnızca bu dosyalar değişir.
+
+| Parça | Dosya | Kullanım |
+| --- | --- | --- |
+| Düğme | `dugme.ts` | `className={dugmeSinifi("ana")}`; bağlantı (`Link`, `a`) ve `button` için aynı. Yerleşim sınıfları sona eklenir: `` `${dugmeSinifi("ana")} mt-4 w-full` `` |
+| Süzgeç çipi | `cip.ts` | `className={cipSinifi(secili)}`; `aria-pressed` ya da `aria-expanded` düğmenin kendisinde kalır |
+| Rozet | `rozet.tsx` | `<Rozet ton="vurgu">UNESCO</Rozet>` |
+| Kart | `kart.ts` | `` className={`${KART} p-5`} ``; kart içi kutu ve küçük açılır panel için `IC_KUTU` |
+
+Düğme türleri:
+
+| Tür | Görünüm | Nerede |
+| --- | --- | --- |
+| `ana` | Dolu marka yeşili | Bölümdeki asıl iş: "Bütün turları göster", "Acentanın sayfasına git". Bir bölümde en fazla bir tane |
+| `ikincil` | Beyaz, ince gri çerçeve | Ana düğmenin yanındaki daha az önemli seçenek |
+| `cizgili` | Koyu ince çerçeve, üstüne gelince dolar | "Daha fazla göster", "Listeden çıkar", karşılaştırmayı aç |
+| `koyu` | Dolu koyu lacivert | Telefonda ekranın altında yüzen "Haritada gör" |
+| `beyaz`, `beyaz-cizgili` | Koyu zeminde beyaz | Koyu çağrı kutuları (ana sayfa, Acentalar, Nasıl çalışır) |
+
+Boyutlar: `orta` 44 px (varsayılan, dokunmaya uygun), `kucuk` 36 px (üst çubuk, kart içi). Bütün düğmeler tam yuvarlak (`rounded-full`) ve klavyeyle gelince marka renginde (koyu zeminde beyaz) odak çizgisi alır.
+
+Rozet tonları: `marka` (öne çıkan bilgi: "En uygun"), `acik` (mevsim, belge), `vurgu` (UNESCO, dönem, "En düşük başlangıç"), `notr` (yer adı). Hepsi 20 px yüksek, 12 px yazı.
+
+Ortak parçaya girmeyenler, kendi dosyalarında kalır: harita üstündeki düğmeler ve etiketler, giriş bölümündeki cam görünümlü hazır aramalar, "Kaydet" kalbi (seçili hali farklı), tablo satırındaki küçük "Acentada incele", REKLAM gibi köşeli küçük etiketler.
+
 ## Sırada
 
-Renk yönü 2 (Emre'nin seçimi, 12 Aralık 2026): beyaz zemin, başlıklar Inter, marka yeşili aynı.
-
-1. Ortak parçalar (`src/components/ui/`): düğme, çip, rozet, kart. Bugün bu parçalar her dosyada ayrı yazılmış.
+1. Harita ayrıntısı: yakınlaşınca yollar, yerleşimler ve sular açık kaynak veriden, bizim renklerimizle (Harita ve Turlar ekibi). Yeni harita renkleri globals.css'e `harita-*` adıyla girer.
+2. Yer fotoğrafları: bütün yer kartları bugün aynı çizimi kullanıyor (Yerler ve Araştırma; lisans kararı Emre'de).

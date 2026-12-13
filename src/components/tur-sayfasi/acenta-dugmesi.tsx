@@ -1,4 +1,5 @@
 import { YonlendirIkonu } from "@/components/ikonlar";
+import { dugmeSinifi } from "@/components/ui/dugme";
 import type { Tur } from "@/data/turlar";
 
 /**
@@ -7,10 +8,13 @@ import type { Tur } from "@/data/turlar";
  */
 export function AcentaDugmesi({ tur, kisa = false, className = "" }: { tur: Tur; kisa?: boolean; className?: string }) {
   const yazi = kisa ? "Acentaya" : "Acentanın sayfasına git";
-  const sinif = `inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition ${className}`;
   if (!tur.adres) {
+    // Pasif hali ana düğmeyle aynı boyda, ama dolu değil kesik çizgili: tıklanmadığı ilk bakışta anlaşılsın.
     return (
-      <span title="Örnek veri: acentanın sayfası yok" className={`${sinif} cursor-not-allowed border-2 border-dashed border-ink-soft/40 text-ink-soft`}>
+      <span
+        title="Örnek veri: acentanın sayfası yok"
+        className={`inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-dashed border-ink-soft/40 px-5 text-sm font-semibold text-ink-soft ${className}`}
+      >
         {yazi}
         <YonlendirIkonu className="h-4 w-4" />
         <span className="sr-only">: örnek veri, {tur.acenta} sayfası yok</span>
@@ -22,7 +26,7 @@ export function AcentaDugmesi({ tur, kisa = false, className = "" }: { tur: Tur;
       href={tur.adres}
       target="_blank"
       rel={tur.reklam ? "sponsored noopener" : "noopener"}
-      className={`${sinif} bg-brand text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand`}
+      className={`${dugmeSinifi("ana")} whitespace-nowrap ${className}`}
     >
       {yazi}
       <YonlendirIkonu className="h-4 w-4" />

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AsagiIkonu, TikIkonu } from "@/components/ikonlar";
+import { cipSinifi } from "@/components/ui/cip";
 
 type Props = {
   /** Düğmede yazan: seçim yoksa filtrenin adı, varsa seçilen değer. */
@@ -73,9 +74,7 @@ export function AcilirMenu({ etiket, etkin, baslik, genis = false, children }: P
         aria-expanded={acik}
         aria-controls={kimlik}
         onClick={() => setAcik((a) => !a)}
-        className={`inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-semibold transition ${
-          etkin ? "border-brand bg-brand-soft text-brand-strong" : "border-line bg-surface text-ink hover:border-ink"
-        }`}
+        className={cipSinifi(etkin)}
       >
         {etiket}
         <AsagiIkonu className={`h-4 w-4 transition ${acik ? "rotate-180" : ""}`} />

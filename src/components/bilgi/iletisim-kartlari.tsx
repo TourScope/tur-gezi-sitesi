@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { bildirilenTur } from "@/lib/tur-aramasi";
 import { site } from "@/lib/site";
+import { KART } from "@/components/ui/kart";
 
 type Konu = "genel" | "yanlis-bilgi" | "acenta";
 
@@ -94,7 +95,7 @@ export function IletisimKartlariYedek() {
         <li key={konu.id}>
           <a
             href={mailto(konu.konuSatiri, konu.sablon)}
-            className="block rounded-2xl border border-line bg-surface p-5 transition hover:border-ink"
+            className={`${KART} block p-5 transition hover:border-ink`}
           >
             <span className="flex items-center justify-between gap-3">
               <span className="font-semibold text-ink">{konu.baslik}</span>

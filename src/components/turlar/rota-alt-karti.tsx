@@ -6,6 +6,7 @@ import { CarpiIkonu } from "@/components/ikonlar";
 import { kisaTarih } from "@/components/turlar/tur-karti";
 import { geceAraligi, tl } from "@/lib/bicim";
 import { tahminiFiyatMi, type RotaGrubu } from "@/lib/tur-aramasi";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 type Props = {
   grup: RotaGrubu;
@@ -97,8 +98,7 @@ export function RotaAltKarti({ grup, onKapat, onTurlariGor }: Props) {
   // Turlar her şey dahil fiyata göre sıralı: ilki en uygunu, haritadaki etiketle aynı rakam.
   const enUygun = turlar[0];
   const tahmini = tahminiFiyatMi(enUygun);
-  const dugmeSinifi =
-    "mt-3 flex h-11 w-full shrink-0 items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand kisa:mt-2 kisa:h-10";
+  const altDugme = `${dugmeSinifi("ana")} mt-3 w-full shrink-0 kisa:mt-2 kisa:min-h-10`;
 
   return (
     <div
@@ -149,11 +149,11 @@ export function RotaAltKarti({ grup, onKapat, onTurlariGor }: Props) {
         </p>
       </div>
       {turlar.length === 1 ? (
-        <Link href={`/turlar/${enUygun.id}/`} className={dugmeSinifi}>
+        <Link href={`/turlar/${enUygun.id}/`} className={altDugme}>
           Turu incele
         </Link>
       ) : (
-        <button type="button" onClick={() => onTurlariGor(rota.slug)} className={`${dugmeSinifi} cursor-pointer`}>
+        <button type="button" onClick={() => onTurlariGor(rota.slug)} className={`${altDugme} cursor-pointer`}>
           {turlar.length} turu gör
         </button>
       )}

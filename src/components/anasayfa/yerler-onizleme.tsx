@@ -4,6 +4,8 @@ import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { turSayisi, yerler as tumYerler, type Yer } from "@/data/yerler";
 import { yuzdeKonum } from "@/lib/cizim";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/lib/turkiye-harita";
+import { Rozet } from "@/components/ui/rozet";
+import { KART } from "@/components/ui/kart";
 
 /** Ana sayfada yalnızca öne çıkan yerler gösterilir; hepsi Gezilecek yerler sayfasında. */
 const yerler = tumYerler.filter((yer) => yer.onecikan);
@@ -57,7 +59,7 @@ export function YerlerOnizleme() {
           </p>
         </div>
 
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className={`${KART} divide-y divide-line overflow-hidden`}>
           {yerler.map((yer) => (
             <li key={yer.slug}>
               <Link
@@ -71,9 +73,7 @@ export function YerlerOnizleme() {
                     <span className="font-semibold text-ink group-hover:text-accent">{yer.ad}</span>
                     <span className="text-xs text-ink-soft">{yer.il}</span>
                     {yer.unesco && (
-                      <span className="rounded-full bg-accent-soft px-1.5 py-px text-xs font-semibold tracking-wide text-accent">
-                        UNESCO
-                      </span>
+                      <Rozet ton="vurgu">UNESCO</Rozet>
                     )}
                   </span>
                   <span className="mt-0.5 block truncate text-sm text-ink-soft">{yer.ozet}</span>

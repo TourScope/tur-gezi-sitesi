@@ -17,6 +17,7 @@ import {
 import { ulasimAdlari, type Tur, type Ulasim } from "@/data/turlar";
 import { geceAraligi, tl } from "@/lib/bicim";
 import { tahminiFiyatMi, type RotaGrubu } from "@/lib/tur-aramasi";
+import { Rozet } from "@/components/ui/rozet";
 
 const ulasimKisa: Record<Ulasim, string> = { otobus: "Otobüs", ucak: "Uçak", tren: "Tren" };
 
@@ -184,9 +185,7 @@ function enUygunMu(grup: RotaGrubu, tur: Tur): boolean {
 
 function EnUygunEtiketi() {
   return (
-    <span className="inline-block whitespace-nowrap rounded-full bg-brand px-2 py-px text-xs font-semibold leading-4 text-white">
-      En uygun
-    </span>
+    <Rozet>En uygun</Rozet>
   );
 }
 

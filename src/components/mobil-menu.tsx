@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { MenuOgesi } from "@/lib/site";
+import { IC_KUTU } from "@/components/ui/kart";
 
 /** Telefonda ve tablette üst menü: düğmeye basınca açılır, bir bağlantıya basınca kapanır. */
 export function MobilMenu({ ogeler }: { ogeler: readonly MenuOgesi[] }) {
@@ -23,7 +24,7 @@ export function MobilMenu({ ogeler }: { ogeler: readonly MenuOgesi[] }) {
         <nav
           id="mobil-menu"
           aria-label="Mobil menü"
-          className="absolute right-0 z-40 mt-2 w-60 rounded-xl border border-line bg-surface p-2 shadow-lg"
+          className={`${IC_KUTU} absolute right-0 z-40 mt-2 w-60 p-2 shadow-lg`}
         >
           <ul>
             {ogeler.map((oge) => (

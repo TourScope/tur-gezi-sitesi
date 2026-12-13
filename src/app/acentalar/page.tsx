@@ -6,6 +6,8 @@ import { ReklamEtiketi } from "@/components/bilgi/reklam-etiketi";
 import { SikSorulanlar } from "@/components/bilgi/sik-sorulanlar";
 import { KalkanIkonu, SaatIkonu, TikIkonu, YonlendirIkonu } from "@/components/ikonlar";
 import { site } from "@/lib/site";
+import { dugmeSinifi } from "@/components/ui/dugme";
+import { KART } from "@/components/ui/kart";
 
 export const metadata: Metadata = {
   title: "Acentalar için",
@@ -102,7 +104,7 @@ export default function AcentalarSayfasi() {
       <BilgiBolumu id="ne-kazanirsiniz" baslik="Ne kazanırsınız?">
         <ul className="grid gap-3 sm:grid-cols-3">
           {kazanclar.map(({ Ikon, baslik, metin, ileride }) => (
-            <li key={baslik} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={baslik} className={`${KART} p-5`}>
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
                 <Ikon className="h-5 w-5" />
               </span>
@@ -123,7 +125,7 @@ export default function AcentalarSayfasi() {
       <BilgiBolumu id="uc-adim" baslik="Üç adımda sahiplenin">
         <ol className="space-y-3">
           {adimlar.map((adim, sira) => (
-            <li key={adim.baslik} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+            <li key={adim.baslik} className={`${KART} flex gap-4 p-5`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-strong font-display text-lg font-semibold text-white">
                 {sira + 1}
               </span>
@@ -172,7 +174,7 @@ export default function AcentalarSayfasi() {
         </p>
         <Link
           href={BASVURU}
-          className="mt-5 inline-flex items-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className={`${dugmeSinifi("beyaz")} mt-5`}
         >
           Başvur
         </Link>

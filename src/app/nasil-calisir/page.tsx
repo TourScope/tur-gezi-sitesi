@@ -9,6 +9,8 @@ import { dahilAdlari, dahilSirasi } from "@/data/karsilastirma";
 import { turlar } from "@/data/turlar";
 import { tl } from "@/lib/bicim";
 import { site } from "@/lib/site";
+import { dugmeSinifi } from "@/components/ui/dugme";
+import { KART } from "@/components/ui/kart";
 
 export const metadata: Metadata = {
   title: "Nasıl çalışır",
@@ -96,7 +98,7 @@ export default function NasilCalisirSayfasi() {
       <BilgiBolumu id="uc-adim" baslik="Üç adımda doğru tur">
         <ol className="space-y-3">
           {adimlar.map((adim, sira) => (
-            <li key={adim.baslik} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+            <li key={adim.baslik} className={`${KART} flex gap-4 p-5`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-strong font-display text-lg font-semibold text-white">
                 {sira + 1}
               </span>
@@ -130,7 +132,7 @@ export default function NasilCalisirSayfasi() {
           eklenmez. Turlar sayfasındaki büyük rakam bu her şey dahil fiyattır; içinde bizim tahminimiz varsa önünde
           “≈” işareti durur ve acentanın kendi fiyatı ayrı satırda yazar.
         </p>
-        <figure className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <figure className={`${KART} overflow-hidden`}>
           <figcaption className="border-b border-line px-5 py-3 text-sm">
             <span className="font-semibold text-ink">Örnek hesap:</span> {ornek.ad}, {ornek.gece} gece, {ornek.kalkis}{" "}
             kalkışlı ({ornek.acenta}, örnek)
@@ -166,7 +168,7 @@ export default function NasilCalisirSayfasi() {
           uygun fiyata, süreye ya da acenta sayısına göre de sıralayabilir, “Tek tek göster” ile her turu ayrı kartta
           görebilirsiniz. Hiçbir acenta para ödeyerek bu sırayı gizlice değiştiremez.
         </p>
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
+        <div className={`${KART} flex flex-wrap items-center gap-3 px-5 py-4 text-sm`}>
           <ReklamEtiketi />
           <span>Ücretli bir ilan her zaman bu etiketle görünür. Etiketsiz ilanlar ücretsizdir.</span>
         </div>
@@ -199,7 +201,7 @@ export default function NasilCalisirSayfasi() {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href="/iletisim?konu=yanlis-bilgi"
-            className="inline-flex items-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className={dugmeSinifi("beyaz")}
           >
             Yanlış bilgi bildir
           </Link>

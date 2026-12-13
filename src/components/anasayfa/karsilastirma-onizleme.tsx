@@ -3,6 +3,8 @@ import { BolumBasligi } from "@/components/bolum-basligi";
 import { CarpiIkonu, KalkanIkonu, TikIkonu, YonlendirIkonu } from "@/components/ikonlar";
 import { dahilAdlari, dahilSirasi, ornekKarsilastirma } from "@/data/karsilastirma";
 import { tl } from "@/lib/bicim";
+import { dugmeSinifi } from "@/components/ui/dugme";
+import { Rozet } from "@/components/ui/rozet";
 
 // Başlık satırı ile tur satırları aynı sütun düzenini kullanır ki sütunlar alt alta hizalı dursun.
 const sutunlar = "lg:grid-cols-[minmax(0,1.5fr)_4rem_8rem_minmax(0,2.1fr)_8rem_10.5rem]";
@@ -47,13 +49,10 @@ export function KarsilastirmaOnizleme() {
                   <p className="font-semibold text-ink">{tur.ad}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
                     {tur.acenta}
-                    <span
-                      title="Acentanın TÜRSAB belge numarası kendi sitesinde görünüyor"
-                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand"
-                    >
+                    <Rozet ton="acik" title="Acentanın TÜRSAB belge numarası kendi sitesinde görünüyor">
                       <KalkanIkonu className="h-3.5 w-3.5" />
                       Belge no görünür
-                    </span>
+                    </Rozet>
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">
                     {tur.kalkis} kalkışlı · Son kontrol: {tur.sonKontrol}
@@ -69,8 +68,8 @@ export function KarsilastirmaOnizleme() {
                   <KucukEtiket>Başlangıç</KucukEtiket>
                   <span className="font-semibold text-ink">{tl(tur.baslangicFiyati)}</span>
                   {tur.id === enDusukBaslangic && (
-                    <span className="mt-1 block w-fit whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-                      En düşük başlangıç
+                    <span className="mt-1 block">
+                      <Rozet ton="vurgu">En düşük başlangıç</Rozet>
                     </span>
                   )}
                 </div>
@@ -105,15 +104,15 @@ export function KarsilastirmaOnizleme() {
                   <KucukEtiket>Her şey dahil (tahmini)</KucukEtiket>
                   <span className="text-lg font-semibold text-ink">{tl(tur.herSeyDahilFiyat)}</span>
                   {tur.id === enUygunHerSeyDahil && (
-                    <span className="mt-1 block w-fit whitespace-nowrap rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">
-                      En uygun toplam
+                    <span className="mt-1 block">
+                      <Rozet>En uygun toplam</Rozet>
                     </span>
                   )}
                 </div>
 
                 <Link
                   href={`/turlar?rota=${ornekKarsilastirma.rotaSlug}`}
-                  className="inline-flex w-fit items-center gap-1.5 self-end justify-self-end whitespace-nowrap rounded-full border border-brand px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white lg:self-center lg:justify-self-start"
+                  className={`${dugmeSinifi("cizgili", "kucuk")} w-fit self-end justify-self-end whitespace-nowrap lg:self-center lg:justify-self-start`}
                 >
                   Acentada incele
                   <YonlendirIkonu className="h-4 w-4" />

@@ -3,6 +3,8 @@ import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
 import { rotalar } from "@/data/rotalar";
 import { turSayisi, yerinTurlari, type Yer } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
+import { dugmeSinifi } from "@/components/ui/dugme";
+import { KART } from "@/components/ui/kart";
 
 const rotaBul = new Map(rotalar.map((rota) => [rota.slug, rota]));
 
@@ -21,7 +23,7 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
   const turlarAdresi = `/turlar/?yer=${yer.slug}`;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <div className={`${KART} p-5 shadow-sm`}>
       <h2 id="yer-turlari-basligi" className="text-lg font-bold text-ink">
         Buraya uğrayan turlar
       </h2>
@@ -63,7 +65,7 @@ export function YerTurKutusu({ yer, turluEnYakin, yakindakiler }: Props) {
           </ul>
           <Link
             href={turlarAdresi}
-            className="mt-2 flex w-full items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-strong"
+            className={`${dugmeSinifi("ana")} mt-2 w-full`}
           >
             {turSayisi(yer.slug)} turu haritada gör
           </Link>

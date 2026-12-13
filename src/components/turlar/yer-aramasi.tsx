@@ -3,6 +3,7 @@
 import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AraIkonu, CarpiIkonu } from "@/components/ikonlar";
 import { onerileriBul, sadelestir, type Oneri } from "@/lib/tur-aramasi";
+import { IC_KUTU } from "@/components/ui/kart";
 
 const TUR_ADLARI: Record<Oneri["tur"], string> = { il: "İl", bolge: "Bölge", rota: "Rota", yer: "Yer" };
 
@@ -161,7 +162,7 @@ export function YerAramasi({
         role="listbox"
         aria-label="Öneriler"
         hidden={!listeAcik || oneriler.length === 0}
-        className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-line bg-surface py-1.5 text-left shadow-2xl"
+        className={`${IC_KUTU} absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto py-1.5 text-left shadow-2xl`}
       >
         {oneriler.map((oneri, sira) => (
           <li
@@ -188,7 +189,7 @@ export function YerAramasi({
         ))}
       </ul>
       {listeAcik && oneriler.length === 0 && (
-        <p className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border border-line bg-surface px-4 py-3 text-left text-sm text-ink-soft shadow-2xl">
+        <p className={`${IC_KUTU} absolute inset-x-0 top-full z-50 mt-2 px-4 py-3 text-left text-sm text-ink-soft shadow-2xl`}>
           “{deger.trim()}” için bir il, bölge ya da rota bulamadık.
         </p>
       )}
