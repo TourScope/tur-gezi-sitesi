@@ -6,12 +6,13 @@ import type { FilterSpecification, GeoJSONSource, Map as MaplibreHaritasi, Marke
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
+import { noktaliEtiket, yerlesimAdiZoomu, yerlesimEtiketiGenisligi } from "@/components/harita/yerlesim-adlari";
 import { CarpiIkonu, KonumIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
 import { yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
-import { ayrintiKaynagi } from "@/lib/harita-ayrintilari";
+import { ayrintiKaynagi, kaynakYazisi, kaynakYazisiniSonraKatla } from "@/lib/harita-ayrintilari";
 import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
@@ -154,8 +155,6 @@ type Etiket = {
 
 const IL_ETIKETI_SINIFI =
   "tg-harita-yazi absolute left-0 top-0 whitespace-nowrap text-[10.5px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-ink/50";
-const NOKTALI_ETIKET_SINIFI =
-  "tg-harita-yazi absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap text-xs leading-4 text-ink";
 /** Fiyat etiketinin renkleri, gölgesi ve büyümesi globals.css'te (.tg-fiyat). */
 const FIYAT_SINIFI =
   "tg-fiyat inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -177,24 +176,6 @@ const HEP_YAZILAN_IL = 34;
 function ilAdiZoomu(ad: string, yaricap: number): number {
   const genislik = ad.length * 7.4 + 4;
   return Math.log2((0.55 * genislik * 360) / (1024 * Math.max(yaricap, 0.01)));
-}
-
-function noktaliEtiket(ad: string, tur: "sehir" | "ilce" | "yer"): HTMLElement {
-  const el = document.createElement("div");
-  el.className = NOKTALI_ETIKET_SINIFI;
-  const nokta = document.createElement("span");
-  nokta.className =
-    tur === "yer"
-      ? "h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white bg-accent shadow"
-      : tur === "sehir"
-        ? "h-2 w-2 shrink-0 rounded-full border-2 border-white bg-ink shadow"
-        : "h-1.5 w-1.5 shrink-0 rounded-full bg-ink/80 ring-2 ring-white";
-  const yazi = document.createElement("span");
-  yazi.textContent = ad;
-  yazi.className = tur === "yer" ? "font-semibold text-accent" : tur === "sehir" ? "font-semibold" : "font-medium";
-  el.append(nokta, yazi);
-  el.style.display = "none";
-  return el;
 }
 
 /**
@@ -558,11 +539,7 @@ export function TurHaritasi({
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
-        attributionControl: {
-          customAttribution: ayrinti
-            ? 'Sınırlar: Natural Earth · Ayrıntılar ve yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>, <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>'
-            : 'Sınırlar: Natural Earth · Yer adları: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap katkıda bulunanlar</a>',
-        },
+        attributionControl: { customAttribution: kaynakYazisi(ayrinti, true) },
         locale: TURKCE_METINLER,
       });
       harita = h;
@@ -666,8 +643,7 @@ export function TurHaritasi({
         if (iptal) return;
         // Türkiye ekranı doldurduktan sonra fazla uzaklaşılmasın.
         h.setMinZoom(Math.max(3, h.getZoom() - 0.7));
-        // Küçük haritada kaynak yazısı kapalı başlasın (köşedeki "i" ile açılır).
-        kap.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact")?.classList.remove("maplibregl-compact-show");
+        kaynakYazisiniSonraKatla(h);
         olaylariBagla(h);
         setDurum("hazir");
         yerlestirmeIste();
@@ -731,10 +707,10 @@ export function TurHaritasi({
         tur: "ilce" as const,
         el,
         konum: yer.konum,
-        genislik: yer.ad.length * (yer.sehir ? 7.4 : 6.7) + 14,
+        genislik: yerlesimEtiketiGenisligi(yer),
         yukseklik: 16,
         sira,
-        enAzZoom: ilSecili ? (sira < 6 ? 6 : 7.2) : yer.sehir ? 7.4 : 8.2,
+        enAzZoom: yerlesimAdiZoomu(yer, sira, ilSecili),
       };
     });
     yerlestirRef.current();

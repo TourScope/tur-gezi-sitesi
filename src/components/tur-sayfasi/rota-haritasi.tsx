@@ -2,12 +2,22 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { Map as MaplibreHaritasi } from "maplibre-gl";
+import type { GeoJSONSource, Map as MaplibreHaritasi } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { TurkiyeHaritasi } from "@/components/harita/turkiye-haritasi";
+import { yerlesimEtiketleri, yerlesimEtiketleriniYerlestir } from "@/components/harita/yerlesim-adlari";
 import type { Konum } from "@/lib/cizim";
-import { haritaStiliniKur, TURKCE_METINLER } from "@/lib/harita-stili";
-import { haritaVerisiniYukle, KOMSU_KUTUSU, komsulariYukle, yumusakHat, type Kutu } from "@/lib/harita-verisi";
+import { ayrintiKaynagi, engelResimleriniEkle, kaynakYazisi, kaynakYazisiniSonraKatla } from "@/lib/harita-ayrintilari";
+import { engelNoktalari, haritaStiliniKur, TURKCE_METINLER, type Engel } from "@/lib/harita-stili";
+import {
+  haritaVerisiniYukle,
+  KOMSU_KUTUSU,
+  komsulariYukle,
+  yerlesimleriYukle,
+  yumusakHat,
+  type Kutu,
+  type Yerlesim,
+} from "@/lib/harita-verisi";
 
 // Site GitHub Pages'te bir alt klasörde yayınlandığı için dosya adreslerinin başına o klasör eklenir.
 const TABAN = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -24,6 +34,9 @@ type Props = {
 
 /** İki numara ekranda bundan yakınsa (piksel) tek etikette birleşir: "5, 6". */
 const BIRLESME_UZAKLIGI = 26;
+
+/** Numaranın çevresinde kasaba ve köy adlarının yazılmadığı boşluk (piksel, her yanda). */
+const NUMARA_PAYI = 3;
 
 const NUMARA_SINIFI =
   "absolute left-0 top-0 flex h-6 min-w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center whitespace-nowrap rounded-full border-2 border-white bg-ink px-1.5 text-xs font-bold leading-none text-white shadow-md";
@@ -43,10 +56,11 @@ function kutuBul(konumlar: readonly Konum[]): Kutu {
 }
 
 /**
- * Tur sayfasındaki rota haritası: Turlar haritasıyla aynı çizim (yalnızca Türkiye ve il sınırları, dışarıdan altlık
- * yok), üstünde yalnızca bu turun çizgisi ve numaralı duraklar. Harita yüklenene kadar (ya da tarayıcı çizemezse)
- * aynı rotanın basit çizimi görünür. Sayfa kayarken harita kaymasın diye yakınlaştırmak için Ctrl (telefonda iki
- * parmak) gerekir.
+ * Tur sayfasındaki rota haritası: Turlar haritasıyla aynı çizim ve aynı adlar (dışarıdan altlık yok; yakınlaşınca
+ * yollar, göller, şehir, ilçe, kasaba ve köy adları), üstünde yalnızca bu turun çizgisi ve numaralı duraklar. Adlar
+ * durakların numara ve adlarının üstüne yazılmaz, durağın adı ikinci kez yazılmaz. Harita yüklenene kadar (ya da
+ * tarayıcı çizemezse) aynı rotanın basit çizimi görünür. Sayfa kayarken harita kaymasın diye yakınlaştırmak için Ctrl
+ * (telefonda iki parmak) gerekir.
  */
 export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
   const kapRef = useRef<HTMLDivElement>(null);
@@ -60,17 +74,27 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
     let harita: MaplibreHaritasi | null = null;
 
     async function kur() {
-      const [ml, veri, komsular] = await Promise.all([
+      const [ml, pm, veri, komsular, yerlesimler] = await Promise.all([
         import("maplibre-gl"),
+        // Yakınlaşınca beliren ayrıntılar (Turlar haritasındakiler). Yüklenemezse harita ayrıntısız açılır.
+        import("pmtiles").catch(() => null),
         haritaVerisiniYukle(`${TABAN}/harita/iller.topo.json`, denetleyici.signal),
         komsulariYukle(`${TABAN}/harita/komsular.json`, denetleyici.signal).catch(() => null),
+        yerlesimleriYukle(`${TABAN}/harita/yerlesimler.json`, denetleyici.signal).catch(() => [] as Yerlesim[]),
       ]);
       if (iptal || !kap) return;
       ml.setWorkerUrl(`${TABAN}/harita/maplibre-gl-worker.js?v=${ml.getVersion()}`);
+      const ayrinti = pm ? ayrintiKaynagi(ml, pm, TABAN) : undefined;
 
       const konumlar = duraklar.map((durak) => durak.konum);
       const pay = Math.round(Math.min(56, Math.max(28, kap.clientWidth * 0.07)));
-      const stil = haritaStiliniKur(veri, komsular);
+      const gizliAdlar = duraklar.map((durak) => durak.ad);
+      // Kasaba ve köy adları durakların numara ve adlarına binmesin: ilk çizimde her adın numaranın sağında olduğu
+      // varsayılır, yerleşince (aşağıda) gerçek yeri verilir.
+      const stil = haritaStiliniKur(veri, komsular, ayrinti, {
+        engeller: duraklar.map((durak) => ({ konum: durak.konum, olcu: 24 + 2 * NUMARA_PAYI, yazi: durak.ad })),
+        gizliAdlar,
+      });
       // Bütün rotalar yerine yalnızca bu turun çizgisi; duraklar aşağıda numaralı etiketlerle yazılır.
       stil.sources.rotalar = {
         type: "geojson",
@@ -91,20 +115,36 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
         touchPitch: false,
         renderWorldCopies: false,
         cooperativeGestures: true,
-        attributionControl: { compact: true, customAttribution: "Sınırlar: Natural Earth" },
+        attributionControl: { compact: true, customAttribution: kaynakYazisi(ayrinti, yerlesimler.length > 0) },
         locale: TURKCE_METINLER,
       });
       harita = h;
+      engelResimleriniEkle(h);
       h.touchZoomRotate.disableRotation();
       h.keyboard.disableRotation();
       h.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
       h.getCanvas().setAttribute("aria-label", baslik);
 
-      // Numaralar haritanın üstünde ayrı bir katmanda; ekran okuyucu durakları sayfadaki listeden okur.
+      // Numaralar haritanın üstünde ayrı bir katmanda; ekran okuyucu durakları sayfadaki listeden okur. Şehir ve ilçe
+      // adları (Turlar haritasındaki noktalı etiketler) onun altındaki katmanda.
+      const adKatmani = document.createElement("div");
+      adKatmani.className = "pointer-events-none absolute inset-0 overflow-hidden";
+      adKatmani.setAttribute("aria-hidden", "true");
       const katman = document.createElement("div");
       katman.className = "pointer-events-none absolute inset-0 overflow-hidden";
       katman.setAttribute("aria-hidden", "true");
-      h.getCanvasContainer().appendChild(katman);
+      h.getCanvasContainer().append(adKatmani, katman);
+      const yerlesimAdlari = yerlesimEtiketleri(yerlesimler, undefined, gizliAdlar);
+      // Durak etiketlerinin MapLibre'deki görünmez yerleri; yalnızca yerleşim değişince (birleşen duraklar, adın yanı)
+      // kaynağa yeniden verilir.
+      let sonEngeller = "";
+      const engelleriVer = (engeller: Engel[]) => {
+        const kaynak = h.getSource<GeoJSONSource>("engeller");
+        const imza = JSON.stringify(engeller);
+        if (!kaynak || imza === sonEngeller) return;
+        sonEngeller = imza;
+        kaynak.setData(engelNoktalari(engeller));
+      };
       // Her durağın bir numarası ve adı; bir grupta birden fazla durak olabilir (aşağıda).
       const etiketler = duraklar.map(() => {
         const numara = document.createElement("div");
@@ -118,7 +158,7 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
       /**
        * Uzaktan bakınca birbirine çok yakın duraklar (Göreme ile Avanos gibi) tek etikette toplanır: "5, 6";
        * yakınlaşınca ayrılır. Numaralar hep görünür; adlar numaranın sağına, yer yoksa soluna yazılır, orada da yer
-       * yoksa yazılmaz (adlar sayfadaki listede de var).
+       * yoksa yazılmaz (adlar sayfadaki listede de var). Sonra şehir ve ilçe adları, kalan yerlere.
        */
       const yerlestir = () => {
         const gruplar: { x: number; y: number; uyeler: number[] }[] = [];
@@ -146,7 +186,10 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
         });
         const genislik = kap.clientWidth;
         const yukseklik = kap.clientHeight;
+        const engeller: Engel[] = [];
         for (const { grup, ad, yariGenislik } of yerlesenler) {
+          const engel: Engel = { konum: duraklar[grup.uyeler[0]].konum, olcu: Math.round(2 * (yariGenislik + NUMARA_PAYI)) };
+          engeller.push(engel);
           ad.style.display = "";
           const adGenisligi = ad.offsetWidth;
           const ust = grup.y - 8;
@@ -162,15 +205,28 @@ export function RotaHaritasi({ baslik, duraklar, className = "" }: Props) {
           ad.style.left = `${sol.toFixed(1)}px`;
           ad.style.top = `${ust.toFixed(1)}px`;
           dolu.push({ sol: sol - 2, ust, sag: sol + adGenisligi + 2, alt: ust + 16 });
+          engel.yazi = ad.textContent ?? "";
+          engel.yon = sol === secenekler[0] ? "sag" : "sol";
+          // Adın yazısı numaradan 3 px boşluk ve kutunun iç payından (4 px) sonra başlar.
+          engel.kayma = yariGenislik + 7;
         }
+        engelleriVer(engeller);
+        yerlesimEtiketleriniYerlestir(
+          h,
+          adKatmani,
+          yerlesimAdlari,
+          dolu.map((d) => [d.sol, d.ust, d.sag, d.alt]),
+          genislik,
+          yukseklik,
+        );
       };
       yerlestir();
       h.on("move", yerlestir);
       h.on("resize", yerlestir);
       h.once("load", () => {
         if (iptal) return;
-        // Kaynak yazısı başta kapalı (yalnızca "i" düğmesi): küçük haritada rotanın üstüne binmesin.
-        kap.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        // Kaynak yazısı biraz sonra "i" düğmesine katlanır: küçük haritada rotanın üstünde durmasın.
+        kaynakYazisiniSonraKatla(h);
         yerlestir();
         setDurum("hazir");
       });

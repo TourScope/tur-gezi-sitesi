@@ -14,9 +14,10 @@ import {
 
 /**
  * Dışarıdan harita servisi (altlık) kullanılmaz: deniz zemin rengi, komşu ülkeler public/harita/komsular.json,
- * Türkiye ve iller public/harita/iller.topo.json dosyasından çizilir. İl ve ilçe adları ayrı bir katmanda
- * (tur-haritasi.tsx) sitenin yazı tipiyle yazılır. Turlar haritasında yakınlaşınca OpenStreetMap ayrıntıları da
- * belirir (yollar, göller, kasaba ve köy adları; public/harita/ayrintilar.pmtiles, bkz. harita-ayrintilari.ts).
+ * Türkiye ve iller public/harita/iller.topo.json dosyasından çizilir. İl, şehir ve ilçe adları ayrı bir katmanda
+ * yazılır (tur-haritasi.tsx, yerlesim-adlari.ts). Yakınlaşınca OpenStreetMap ayrıntıları da belirir (yollar, göller,
+ * kasaba ve köy adları; public/harita/ayrintilar.pmtiles, bkz. harita-ayrintilari.ts): Turlar, Gezilecek yerler ve tur
+ * sayfasındaki haritalarda.
  *
  * Zemin sakin, renk yalnızca veride (rota çizgisi, fiyat etiketi): Emre'nin seçtiği "Sade, denizler ve
  * komşularla" yönü, renkler proje dosyalarındaki turla-tasarim/harita-yonleri/tarif.md'de.
@@ -59,14 +60,75 @@ const belir = (z0: number, z1: number, son = 1): ExpressionSpecification => [
   son,
 ];
 
+/** Haritanın kendi (HTML) etiketlerinden biri: kasaba ve köy adları onun kapladığı yere yazılmaz. */
+export type Engel = {
+  konum: readonly [number, number];
+  /** Noktanın ya da numaranın kapladığı kare, piksel (çevresindeki boşlukla). */
+  olcu: number;
+  /** Noktanın yanında bir ad yazıyorsa (tur sayfasındaki durak adları) o yazının yeri de ayrılır. */
+  yazi?: string;
+  /** Adın yazıldığı yan; verilmezse sağ. */
+  yon?: "sag" | "sol";
+  /** Noktanın ortasından adın başladığı yere uzaklık, piksel. */
+  kayma?: number;
+};
+
+/** Engel yazılarının boyu (piksel): durak adlarınınki (rota-haritasi.tsx). */
+const ENGEL_YAZISI = 11;
+
+/**
+ * Kendi etiketleri olan haritalarda (tur sayfası, Gezilecek yerler) ayrıntı adlarının çekindiği etiketler. Turlar
+ * haritası bunları vermez.
+ */
+export type KendiEtiketleri = {
+  /** Etiketlerin yerleri: MapLibre bunlara görünmez bir yer ayırır, kasaba ve köy adları üstlerine binmez. */
+  engeller: Engel[];
+  /** Etiketlerde zaten yazan adlar (duraklar): aynı yer ikinci kez yazılmaz. */
+  gizliAdlar: string[];
+};
+
+/** Engellerin haritadaki noktaları (`engeller` kaynağı); etiketler değişince kaynağa yeniden verilir. */
+export function engelNoktalari(engeller: readonly Engel[]): FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: engeller.map(({ konum, olcu, yazi, yon, kayma }) => ({
+      type: "Feature",
+      properties: {
+        resim: `engel-${Math.round(olcu)}`,
+        yazi: yazi ?? "",
+        yon: yon ?? "sag",
+        kayma: (kayma ?? olcu / 2 + 4) / ENGEL_YAZISI,
+      },
+      geometry: { type: "Point", coordinates: [konum[0], konum[1]] },
+    })),
+  };
+}
+
+/**
+ * Adı haritanın kendi etiketinde yazan yerler yazılmaz: ad aynıysa ya da etiket bu adla başlıyorsa ("Göreme" ve
+ * "Göreme Açık Hava Müzesi"). Başka adın içinde geçen kısa adlar ("Kale", "Kaleiçi") gizlenmez.
+ */
+function gizliDegil(gizliAdlar: readonly string[]): ExpressionSpecification[] {
+  if (gizliAdlar.length === 0) return [];
+  const ad: ExpressionSpecification = ["to-string", ["get", "name"]];
+  return [
+    [
+      "!",
+      ["any", ...gizliAdlar.flatMap((gizli): ExpressionSpecification[] => [["==", ad, gizli], ["==", ["index-of", ["concat", ad, " "], gizli], 0]])],
+    ],
+  ];
+}
+
 /**
  * OpenStreetMap ayrıntı katmanları; haritanın kendi katmanlarının arasına girerler. Uzaktan bakınca yalnızca göller
  * görünür, harita Türkiye'nin kendi çizimiyle kalır. Yakınlık 7–8'den sonra kıyılar OpenStreetMap'ten çizilir (kaba
  * dış çizgi gizlenir, komşularla kara sınırı kalır); ana yollar, nehirler, yerleşim ve korunan alanlar belirir.
- * Kasaba adları 8'den, köy adları ve öbür yollar 9,5'tan sonra.
+ * Kasaba adları 8'den, köy adları ve öbür yollar 9,5'tan sonra. `kendi` verilirse bu adlar haritanın kendi
+ * etiketlerine binmez (bkz. KendiEtiketleri).
  */
-function ayrintiKatmanlari(RENK: Renkler) {
+function ayrintiKatmanlari(RENK: Renkler, kendi?: KendiEtiketleri) {
   const kaynak = { source: "ayrinti" } as const;
+  const gizli = gizliDegil(kendi?.gizliAdlar ?? []);
   /** Türkiye karası üstünde, seçim gölgesinin altında. */
   const karaUstu: LayerSpecification[] = [
     {
@@ -188,7 +250,11 @@ function ayrintiKatmanlari(RENK: Renkler) {
       paint: { "fill-color": RENK.deniz, "fill-opacity": belir(7, 8) },
     },
   ];
-  /** En üstte: göl, kasaba ve köy adları. Şehir ve ilçe adlarını sitenin kendi etiketleri yazar (tur-haritasi.tsx). */
+  /**
+   * En üstte: göl, kasaba ve köy adları. Şehir ve ilçe adlarını sitenin kendi etiketleri yazar (yerlesim-adlari.ts).
+   * Üstteki katmanın adları önce yerleşir, yer kalmazsa alttakiler yazılmaz: sıra yukarıdan aşağı engeller, kasaba ve
+   * köyler, göller.
+   */
   const yazilar: LayerSpecification[] = [
     {
       id: "a-su-adi",
@@ -196,7 +262,7 @@ function ayrintiKatmanlari(RENK: Renkler) {
       ...kaynak,
       "source-layer": "water",
       minzoom: 7,
-      filter: ["all", ["==", ["geometry-type"], "Point"], ["has", "name"]],
+      filter: ["all", ["==", ["geometry-type"], "Point"], ["has", "name"], ...gizli],
       layout: { "text-field": ["get", "name"], "text-font": ["Inter"], "text-size": 11.5, "text-max-width": 7 },
       paint: {
         "text-color": RENK.suYazi,
@@ -211,7 +277,7 @@ function ayrintiKatmanlari(RENK: Renkler) {
       ...kaynak,
       "source-layer": "places",
       minzoom: 8,
-      filter: ["any", ["!=", ["get", "kind_detail"], "village"], [">=", ["zoom"], 9.5]],
+      filter: ["all", ["any", ["!=", ["get", "kind_detail"], "village"], [">=", ["zoom"], 9.5]], ...gizli],
       layout: {
         "text-field": ["get", "name"],
         "text-font": ["Inter"],
@@ -228,6 +294,27 @@ function ayrintiKatmanlari(RENK: Renkler) {
       },
     },
   ];
+  if (kendi) {
+    yazilar.push({
+      // Görünmez: haritanın kendi etiketlerinin yerini ayırır (bkz. Engel). En üstte olduğu için önce yerleşir.
+      id: "a-engel",
+      type: "symbol",
+      source: "engeller",
+      layout: {
+        "icon-image": ["get", "resim"],
+        "icon-allow-overlap": true,
+        "text-field": ["get", "yazi"],
+        "text-font": ["Inter"],
+        "text-size": ENGEL_YAZISI,
+        "text-anchor": ["match", ["get", "yon"], "sol", "right", "left"],
+        // Yan çapası verilmiş yazıda uzaklık o yana doğrudur (ad numaranın sağında ya da solunda başlar).
+        "text-radial-offset": ["get", "kayma"],
+        "text-padding": 4,
+        "text-allow-overlap": true,
+      },
+      paint: { "icon-opacity": 0, "text-opacity": 0 },
+    });
+  }
   return { karaUstu, deniz, yazilar };
 }
 
@@ -252,11 +339,17 @@ export const TURKCE_METINLER: MapOptions["locale"] = {
 
 /**
  * Deniz, komşu ülkeler, Türkiye ve iller, sınırlar, tur rotaları ve gezilecek yerler. `komsular` yüklenemezse
- * Türkiye denizin ortasında tek başına çizilir. `ayrinti` verilirse yakınlaşınca OpenStreetMap ayrıntıları da belirir.
+ * Türkiye denizin ortasında tek başına çizilir. `ayrinti` verilirse yakınlaşınca OpenStreetMap ayrıntıları da belirir;
+ * `kendi` verilirse kasaba ve köy adları haritanın kendi etiketlerine binmez (bkz. KendiEtiketleri).
  */
-export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null, ayrinti?: Ayrinti): StyleSpecification {
+export function haritaStiliniKur(
+  veri: HaritaVerisi,
+  komsular: Komsular | null,
+  ayrinti?: Ayrinti,
+  kendi?: KendiEtiketleri,
+): StyleSpecification {
   const RENK = renkler();
-  const ak = ayrinti ? ayrintiKatmanlari(RENK) : AYRINTISIZ;
+  const ak = ayrinti ? ayrintiKatmanlari(RENK, kendi) : AYRINTISIZ;
   return {
     version: 8,
     ...(ayrinti && ayrinti.yazi.length > 0 ? { "font-faces": { Inter: ayrinti.yazi } } : {}),
@@ -267,6 +360,7 @@ export function haritaStiliniKur(veri: HaritaVerisi, komsular: Komsular | null, 
             "kara-siniri": { type: "geojson" as const, data: karaSiniri(veri.ulkeSiniri, komsular) },
           }
         : {}),
+      ...(ayrinti && kendi ? { engeller: { type: "geojson" as const, data: engelNoktalari(kendi.engeller) } } : {}),
       komsular: { type: "geojson", data: komsular?.ulkeler ?? bos() },
       "komsu-sinirlari": { type: "geojson", data: komsular?.sinirlar ?? bos() },
       iller: { type: "geojson", data: veri.iller, promoteId: "kod" },

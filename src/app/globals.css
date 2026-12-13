@@ -358,6 +358,21 @@ body:has(.tg-arama[data-gorunum="harita"]) > footer {
   }
 }
 
+/*
+ * Telefonda kaynak yazısı açıkken (harita açıldıktan sonraki ilk saniyeler ya da "i"ye basınca) alttaki "Listeyi gör"
+ * düğmesinin üstünde dursun, düğme yazının üstüne binmesin; katlanınca köşesine döner. Turlar haritasında düğmenin
+ * üstünde fiyat notu da var (.tg-harita-notu): yazı onun da üstünde.
+ */
+@media (max-width: 39.98rem) and (min-height: 30.01rem) {
+  .tg-tur-haritasi .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show) {
+    bottom: max(7.5rem, calc(var(--alt-pay, 0px) + 2.25rem));
+  }
+
+  .tg-yer-haritasi .maplibregl-ctrl-bottom-right:has(.maplibregl-compact-show) {
+    bottom: 5.5rem;
+  }
+}
+
 /* Harita yazıları ve düğmeleri sitenin yazı tipini kullansın. */
 .tg-tur-haritasi .maplibregl-ctrl-attrib,
 .tg-tur-haritasi .maplibregl-marker {
