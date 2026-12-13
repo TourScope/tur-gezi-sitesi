@@ -20,9 +20,19 @@ export function kaynakYazisi(ayrinti: Ayrinti | undefined, yerAdlari = false): s
 }
 
 /**
- * Dar haritada (tur sayfasında hep, öbürlerinde 640 px'ten darsa) MapLibre kaynak yazısını köşedeki "i" düğmesine
- * katlar. OpenStreetMap'in kaynak gösterme kuralı gereği yazı önce açık görünür: harita ekrana girdikten 5 saniye
- * sonra katlanır (harita kaydırılınca MapLibre kendisi katlar), "i" ile yeniden açılır.
+ * MapLibre'nin `compact` seçeneği: kaynak yazısı köşedeki "i" düğmesine katlansın mı. MapLibre kendiliğinden
+ * yalnızca 640 px'ten dar haritada katlar; alçak haritada da (yatay telefon) katlansın, yoksa uzun yazı haritanın alt
+ * şeridindeki noktaların üstünde sürekli durur. Harita kurulurken bakılır: telefon sonradan döndürülse de katlanır
+ * kalır. Büyük haritada `undefined`, MapLibre'nin kendi davranışı (yazı açık).
+ */
+export function kaynakYazisiKatlansin(kap: HTMLElement): true | undefined {
+  return kap.clientWidth <= 640 || kap.clientHeight <= 480 || undefined;
+}
+
+/**
+ * Dar ya da alçak haritada (tur sayfasında hep, öbürlerinde kaynakYazisiKatlansin ile) MapLibre kaynak yazısını
+ * köşedeki "i" düğmesine katlar. OpenStreetMap'in kaynak gösterme kuralı gereği yazı önce açık görünür: harita ekrana
+ * girdikten 5 saniye sonra katlanır (harita kaydırılınca MapLibre kendisi katlar), "i" ile yeniden açılır.
  * https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
  */
 export function kaynakYazisiniSonraKatla(h: Pick<Maplibre.Map, "getContainer" | "once">) {

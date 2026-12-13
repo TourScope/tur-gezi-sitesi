@@ -12,7 +12,12 @@ import { bolgeBul, ilKoduylaBul, iller, type Il } from "@/data/iller";
 import { rotalar } from "@/data/rotalar";
 import { yerBul, yerler } from "@/data/yerler";
 import { tl } from "@/lib/bicim";
-import { ayrintiKaynagi, kaynakYazisi, kaynakYazisiniSonraKatla } from "@/lib/harita-ayrintilari";
+import {
+  ayrintiKaynagi,
+  kaynakYazisi,
+  kaynakYazisiKatlansin,
+  kaynakYazisiniSonraKatla,
+} from "@/lib/harita-ayrintilari";
 import { haritaStiliniKur, rotaGorunurlugu, TURKCE_METINLER } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
@@ -539,7 +544,7 @@ export function TurHaritasi({
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
-        attributionControl: { customAttribution: kaynakYazisi(ayrinti, true) },
+        attributionControl: { compact: kaynakYazisiKatlansin(kap), customAttribution: kaynakYazisi(ayrinti, true) },
         locale: TURKCE_METINLER,
       });
       harita = h;

@@ -12,7 +12,13 @@ import {
 import { CarpiIkonu } from "@/components/ikonlar";
 import { bolgeBul, ilAdiylaBul, ilKoduylaBul, iller, type BolgeId, type IlAdi } from "@/data/iller";
 import { kategoriBul, turSayisi, type Yer } from "@/data/yerler";
-import { ayrintiKaynagi, engelResimleriniEkle, kaynakYazisi, kaynakYazisiniSonraKatla } from "@/lib/harita-ayrintilari";
+import {
+  ayrintiKaynagi,
+  engelResimleriniEkle,
+  kaynakYazisi,
+  kaynakYazisiKatlansin,
+  kaynakYazisiniSonraKatla,
+} from "@/lib/harita-ayrintilari";
 import { engelNoktalari, haritaStiliniKur, TURKCE_METINLER, type Engel } from "@/lib/harita-stili";
 import {
   haritaVerisiniYukle,
@@ -298,7 +304,10 @@ export function YerHaritasi({ yerler, il, bolge, onIlSec, secili, onYerSec, vurg
         pitchWithRotate: false,
         touchPitch: false,
         renderWorldCopies: false,
-        attributionControl: { customAttribution: kaynakYazisi(ayrinti, yerlesimler.length > 0) },
+        attributionControl: {
+          compact: kaynakYazisiKatlansin(kap),
+          customAttribution: kaynakYazisi(ayrinti, yerlesimler.length > 0),
+        },
         locale: TURKCE_METINLER,
       });
       harita = h;
