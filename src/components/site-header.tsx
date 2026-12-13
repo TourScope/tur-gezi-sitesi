@@ -3,10 +3,11 @@ import { Logo } from "@/components/logo";
 import { MobilMenu } from "@/components/mobil-menu";
 import { KayitliTurlarBaglantisi } from "@/components/turlar/kayitli-turlar-baglantisi";
 import { anaMenu } from "@/lib/site";
+import { dugmeSinifi } from "@/components/ui/dugme";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-6 px-4 md:px-6 lg:px-8">
         <Logo />
         {/* Menü yalnızca tek satıra sığdığı genişlikte açık durur (1024 px ve üstü); daha dar ekranda "Menü" düğmesi. */}
@@ -28,7 +29,7 @@ export function SiteHeader() {
           <KayitliTurlarBaglantisi />
           <Link
             href="/acentalar"
-            className="hidden rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand sm:inline-flex"
+            className={`${dugmeSinifi("ikincil", "kucuk")} max-sm:hidden`}
           >
             Acentalar için
           </Link>

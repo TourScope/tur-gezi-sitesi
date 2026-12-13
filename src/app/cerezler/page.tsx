@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BilgiBolumu, BilgiSayfasi } from "@/components/bilgi/bilgi-sayfasi";
 import { TaslakNotu } from "@/components/bilgi/hukuki-sayfa";
 import { site } from "@/lib/site";
+import { KART } from "@/components/ui/kart";
 
 export const metadata: Metadata = { title: "Çerez politikası" };
 
@@ -50,7 +51,7 @@ export default function CerezlerSayfasi() {
       </BilgiBolumu>
 
       <BilgiBolumu id="tablo" baslik="Özet">
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface" tabIndex={0} aria-label="Özet tablo">
+        <div className={`${KART} overflow-x-auto`} tabIndex={0} aria-label="Özet tablo">
           <table className="w-full min-w-[32rem] text-left text-sm">
             <thead className="border-b border-line text-ink">
               <tr>

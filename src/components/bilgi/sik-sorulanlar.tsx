@@ -1,4 +1,5 @@
 import { AsagiIkonu } from "@/components/ikonlar";
+import { KART } from "@/components/ui/kart";
 
 export type Soru = { soru: string; cevap: React.ReactNode };
 
@@ -8,7 +9,7 @@ export type Soru = { soru: string; cevap: React.ReactNode };
  */
 export function SikSorulanlar({ sorular }: { sorular: Soru[] }) {
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+    <div className={`${KART} divide-y divide-line overflow-hidden`}>
       {sorular.map(({ soru, cevap }) => (
         <details key={soru} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink transition hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">

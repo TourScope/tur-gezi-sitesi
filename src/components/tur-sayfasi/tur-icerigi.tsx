@@ -13,6 +13,8 @@ import { acentaKaydi, eklenenKalemler, ulasimAdlari, type Tur } from "@/data/tur
 import { tl } from "@/lib/bicim";
 import { tahminiFiyatMi } from "@/lib/tur-aramasi";
 import { ayniRotadakiTurlar, tarihinDonemleri, turOzeti, turunDuraklari } from "@/lib/tur-sayfasi";
+import { Rozet } from "@/components/ui/rozet";
+import { IC_KUTU, KART } from "@/components/ui/kart";
 
 const uzunTarih = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const gunAdi = new Intl.DateTimeFormat("tr-TR", { weekday: "long", timeZone: "UTC" });
@@ -164,7 +166,7 @@ export function TurIcerigi({ tur, rota, bugun, geri, sag, pencerede = false, bas
           <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
             <AcilirBolum id="dahil-basligi" baslik="Fiyata dahil olanlar">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-line bg-surface p-4">
+                <div className={`${IC_KUTU} p-4`}>
                   <h3 className="text-sm font-semibold text-ink">Dahil</h3>
                   <ul className="mt-2 space-y-2 text-base text-ink">
                     {dahilSirasi
@@ -177,7 +179,7 @@ export function TurIcerigi({ tur, rota, bugun, geri, sag, pencerede = false, bas
                       ))}
                   </ul>
                 </div>
-                <div className="rounded-xl border border-line bg-surface p-4">
+                <div className={`${IC_KUTU} p-4`}>
                   <h3 className="text-sm font-semibold text-ink">Dahil değil</h3>
                   {kalemler.length === 0 ? (
                     <p className="mt-2 text-base text-ink">Takip ettiğimiz kalemlerin hepsi fiyata dahil.</p>
@@ -244,7 +246,7 @@ function FiyatKutusu({
 }) {
   const kalemToplami = tur.fiyat + kalemler.reduce((toplam, kalem) => toplam + kalem.tutar, 0);
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <div className={`${KART} p-5 shadow-sm`}>
       <h2 id="fiyat-basligi" className="sr-only">
         Fiyat ve kalkışlar
       </h2>
@@ -374,7 +376,7 @@ function AyniRotadakiTurlar({
             : `Bu tur, ${rotaAdi} rotasındaki ${toplam} tur içinde her şey dahil fiyata göre ${sira}. sırada.`}
       </p>
       {toplam > 1 && (
-        <ol aria-label={`${rotaAdi}: her şey dahil fiyata göre sıralı turlar`} className="mt-4 divide-y divide-line rounded-xl border border-line bg-surface">
+        <ol aria-label={`${rotaAdi}: her şey dahil fiyata göre sıralı turlar`} className={`${IC_KUTU} mt-4 divide-y divide-line`}>
           {satirlar.map((satir, i) => {
             const buTur = satir.tur.id === tur.id;
             const arayaBosluk = i > 0 && satir.sira > satirlar[i - 1].sira + 1;
@@ -393,9 +395,7 @@ function AyniRotadakiTurlar({
                     {buTur && (
                       <>
                         {" "}
-                        <span className="ml-0.5 inline-block rounded-full bg-brand px-2 align-[1px] text-xs font-semibold leading-4 text-white">
-                          Bu tur
-                        </span>
+                        <Rozet className="ml-0.5">Bu tur</Rozet>
                       </>
                     )}
                   </p>

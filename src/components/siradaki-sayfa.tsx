@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KART } from "@/components/ui/kart";
 
 /** Hukuki sayfalarda gösterilen ortak not. */
 export const HUKUKI_NOT =
@@ -19,7 +20,7 @@ export function SiradakiSayfa({ baslik, aciklama, planlananlar, children }: Prop
       <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink">{baslik}</h1>
       <p className="mt-4 text-lg leading-relaxed text-ink-soft">{aciklama}</p>
       {children}
-      <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
+      <div className={`${KART} mt-8 p-6`}>
         <h2 className="font-semibold text-ink">Bu sayfada neler olacak?</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
           {planlananlar.map((madde) => (

@@ -24,7 +24,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link href="/" aria-label={`${site.name} ana sayfa`} className={`inline-flex items-center gap-2 ${className}`}>
       <LogoIsareti className="h-8 w-8" />
-      <span className="font-display text-[1.6rem] font-semibold leading-none tracking-tight text-ink">
+      <span className="font-logo text-[1.6rem] font-semibold leading-none tracking-tight text-ink">
         {site.name.toLocaleLowerCase("tr-TR")}
       </span>
     </Link>
