@@ -21,6 +21,20 @@ export function Kahraman() {
     "--serit-genislik": `${aramaSeridiYuzde.genislik}%`,
   } as CSSProperties;
 
+  // Hazır aramalar ve bütün turlar bağlantısı. Aşağıda iki yerde; her genişlikte yalnızca biri görünür.
+  const kisayollar = (
+    <>
+      <HazirAramalar className="mt-3 lg:justify-center xl:mt-0" />
+      <Link
+        href="/turlar"
+        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline xl:mt-0"
+      >
+        Ya da bütün turları haritada gör
+        <OkIkonu className="h-4 w-4" />
+      </Link>
+    </>
+  );
+
   return (
     <section className="relative isolate overflow-x-clip bg-gradient-to-b from-giris-ust to-giris-alt xl:pb-8">
       <div className="mx-auto max-w-6xl px-4 pt-16 md:px-6 md:pt-24 lg:pt-14 lg:text-center xl:pt-12">
@@ -39,20 +53,15 @@ export function Kahraman() {
         style={serit}
         className="relative pb-12 md:pb-16 xl:left-1/2 xl:mt-20 xl:w-[min(84rem,96vw)] xl:-translate-x-[var(--serit-x)] xl:pb-0"
       >
+        {/* Geniş ekranda hazır aramalar ve bağlantı haritanın üstünde durur: arama kutusunun altı Anıtkabir'e kalır.
+            Klavyeyle de göründükleri sırayla gelsinler diye bu kopya aramadan önce; telefon ve tablettekini aşağıda. */}
+        <div className="hidden xl:absolute xl:bottom-full xl:left-[var(--serit-x)] xl:mb-5 xl:flex xl:w-max xl:-translate-x-1/2 xl:items-center xl:gap-5">
+          {kisayollar}
+        </div>
         <div className="mx-auto mt-8 max-w-6xl px-4 md:px-6 lg:text-center xl:absolute xl:left-[var(--serit-x)] xl:top-[var(--serit-y)] xl:z-10 xl:mt-0 xl:w-[var(--serit-genislik)] xl:max-w-none xl:-translate-x-1/2 xl:-translate-y-1/2 xl:px-0">
           <AnaArama className="max-w-2xl lg:mx-auto" />
         </div>
-        {/* Geniş ekranda hazır aramalar ve bağlantı haritanın üstünde durur: arama kutusunun altı Anıtkabir'e kalır. */}
-        <div className="mx-auto max-w-6xl px-4 md:px-6 lg:text-center xl:absolute xl:bottom-full xl:left-[var(--serit-x)] xl:mb-5 xl:flex xl:w-max xl:max-w-none xl:-translate-x-1/2 xl:items-center xl:gap-5 xl:px-0">
-          <HazirAramalar className="mt-3 lg:justify-center xl:mt-0" />
-          <Link
-            href="/turlar"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 transition hover:text-white hover:underline xl:mt-0"
-          >
-            Ya da bütün turları haritada gör
-            <OkIkonu className="h-4 w-4" />
-          </Link>
-        </div>
+        <div className="mx-auto max-w-6xl px-4 md:px-6 lg:text-center xl:hidden">{kisayollar}</div>
         <TurkiyeArkaPlani telefon className="mt-8 px-1 md:hidden" />
         <TurkiyeArkaPlani className="mx-auto mt-12 hidden max-w-6xl px-6 md:block lg:mt-10 xl:mt-0 xl:max-w-none xl:px-0" />
       </div>
