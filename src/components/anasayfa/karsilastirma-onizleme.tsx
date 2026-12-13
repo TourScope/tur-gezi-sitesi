@@ -49,7 +49,7 @@ export function KarsilastirmaOnizleme() {
                   <p className="font-semibold text-ink">{tur.ad}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
                     {tur.acenta}
-                    <Rozet ton="acik" title="Acentanın TÜRSAB belge numarası kendi sitesinde görünüyor">
+                    <Rozet ton="acik" title="Acentanın Bakanlık kaydındaki belge numarası kendi sitesinde görünüyor">
                       <KalkanIkonu className="h-3.5 w-3.5" />
                       Belge no görünür
                     </Rozet>
